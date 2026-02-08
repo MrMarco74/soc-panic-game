@@ -1,0 +1,662 @@
+<div class="header-block">
+    <h1>📘 SOC-PANIC – Spielanleitung</h1>
+    <p>Kapitelübersicht & Regelwerk</p>
+</div>
+<div class="rules-content-wrapper" style="display:block; max-width:1100px; margin:auto;">
+    <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3>Inhaltsverzeichnis</h3>
+            <a href="print_rules.html" target="_blank" style="
+            background: #00C6A3; 
+            color: black; 
+            text-decoration: none; 
+            padding: 6px 12px; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            box-shadow: 0 0 10px #00C6A3;
+            font-size: 0.9rem;
+            display: inline-block;
+        ">🖨️ Regelheft drucken (A5)</a>
+        </div>
+        <ul>
+            <li><a href="#sec1">📘 SOC-PANIC – Spielanleitung</a></li>
+            <li><a href="#sec2">🔥 APT Targets (Angriffsketten)</a></li>
+            <li><a href="#sec3">🧩 Spielvorbereitung</a></li>
+            <li><a href="#sec4">Shop- &amp; Kostenmechanik</a></li>
+            <li><a href="#sec5">Balance-Regeln für kostenlose Karten (Management &amp; Insider)</a></li>
+            <li><a href="#sec6">🛡️ Kontersystem (Konter: XYZ)</a></li>
+            <li><a href="#sec7">🏆 Siegbedingungen</a></li>
+            <li><a href="#sec8">🔄 Rundenablauf (Game Loop)</a></li>
+            <li><a href="#sec9">🚫 Nicht Konterbar</a></li>
+        </ul>
+    </div>
+    <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec1">
+        <h3>📘 SOC-PANIC – Spielanleitung</h3>
+        <div class="about-text"><span class="rule-head">🧩 Einleitung</span>
+            SOC-PANIC ist ein taktisches Kartenspiel, das den realen Konflikt zwischen einem Security Operations Center
+            (SOC) und einem Advanced Persistent Threat (APT) simuliert.
+            </br>
+            Das SOC verteidigt Systeme, erkennt Angriffe und stabilisiert den Betrieb.
+            </br>
+            Die APT versucht, Schaden anzurichten, Logdaten zu manipulieren, Persistenz aufzubauen und unbemerkt zu
+            eskalieren.
+            </br>
+            Jede Partie besteht aus mehreren Runden, und jede Runde hat 4 klar definierte Phasen.
+            </br></br>
+            <strong>Die 4 Phasen im Überblick:</strong>
+            <ol>
+                <li><strong>Budget (Income):</strong> Punkte erhalten (+10 Basis + Boni).</li>
+                <li><strong>Shop (Supply):</strong> Karten kaufen (max. 2).</li>
+                <li><strong>Action (Ops):</strong> APT greift an, SOC verteidigt (Heilung durch Defense-Karten).</li>
+                <li><strong>Cleanup:</strong> Handkarten auf 7 reduzieren.</li>
+            </ol>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#ff4444; box-shadow:0 0 15px #ff444455;" id="sec2">
+        <h3>🔥 APT Targets (Angriffsketten)</h3>
+        <div class="about-text"><span class="rule-head">1. Allgemeines</span>
+            APT Targets stellen Angriffsketten dar, die ein Angreifer im Verlauf der Partie verfolgt.</br>
+            Jedes Target besteht aus mehreren Stufen („Stages“) und erzeugt mit jeder erreichten Stufe zunehmend
+            stärkere Effekte.</br>
+            Ein vollständig abgeschlossenes Target bringt der APT einen entscheidenden strategischen Vorteil und kann
+            zum MAJOR BREACH beitragen.
+            </br>
+            </br>
+            <span class="rule-head">2. Start eines Targets</span>
+            Die APT kann in ihrer Phase pro Runde genau 1 neues Target starten.</br>
+            Ein Target startet immer auf Stage 0.</br>
+            Die Karte wird offen vor der APT ausgelegt.</br>
+            Die APT darf maximal 2 Targets gleichzeitig aktiv haben.</br>
+            (Optional erweiterbar für Hard Mode.)
+            </br>
+            </br>
+            <span class="rule-head">3. Stufen (Stages)</span>
+            Ein Target besitzt Stufen von Stage 0 bis Stage 5.</br>
+            Eine Stufe steigt, wenn:</br>
+            <ul>
+                <li>die APT ein APT-Tool spielt, das den Stage-Fortschritt auslöst</li>
+                <li>eine Karte explizit sagt „Erhöhe die aktuelle Stage“</li>
+                <li>ein Karteneffekt sagt „nächste Targetkarte wirkt doppelt“ → Erhöhung +2</li>
+                <li>ein globaler Effekt gilt (z. B. Insider, Events)</li>
+            </ul>
+            Die APT darf pro Runde nur ein einzelnes Target steigern – auch wenn mehrere offen liegen.
+            </br>
+            </br>
+            <span class="rule-head">4. Stage-Effekte</span>
+            Viele Targets enthalten Effekte wie:</br>
+            „APT erhält +X Punkte pro Stage.“</br>
+            </br>
+            Regel dazu:</br>
+            Der Stage-Effekt wird sofort ausgelöst, nachdem die neue Stage erreicht wurde.</br>
+            Wenn eine Karte explizit sagt, dass der Stage-Effekt erneut ausgeführt wird, wird er nochmals
+            angewendet.</br>
+            </br>
+            Beispiel:</br>
+            Stage 3 → Effekt „+2 Punkte pro Stage“ → 6 Punkte.
+            </br>
+            </br>
+            <span class="rule-head">5. Abschluss eines Targets (Stage 5)</span>
+            Erreicht ein Target Stage 5, passiert Folgendes:</br>
+            Der Stage-5-Effekt wird sofort ausgeführt.</br>
+            Der Completion Effect des Targets wird aktiviert.</br>
+            Das Target gilt als abgeschlossen und wandert in den APT-Abgabestapel.</br>
+            </br>
+            In der Regel bedeutet ein abgeschlossenes Target:</br>
+            </br>
+            Fortschritt +1 Richtung MAJOR BREACH</br>
+            oder</br>
+            ein besonders starker Effekt (je nach Karte)</br>
+            </br>
+            Standardregel:</br>
+            3 abgeschlossene Targets = MAJOR BREACH = APT gewinnt sofort.
+            </br>
+            </br>
+            <span class="rule-head">6. Kontermechanik</span>
+            Jedes Target besitzt einen Konter-Typ, z. B. Defense, Tool, Event, Management oder Insider.</br>
+            Wenn das SOC eine Karte spielt, die den angegebenen Konter-Typ besitzt:</br>
+            <ul>
+                <li>das Target steigt diese Runde nicht</li>
+                <li>Stage-Effekte werden nicht ausgelöst</li>
+                <li>zusätzliche Kontertexte der SOC-Karte gelten wie beschrieben</li>
+            </ul>
+            Manche Konter können ein Target vollständig zurücksetzen oder entfernen, falls die Kartenbeschreibung dies
+            vorsieht
+            </br>
+            </br>
+            <span class="rule-head">7. Abbruch eines Targets</span>
+            Ein Target wird abgebrochen, wenn:</br>
+            <ul>
+                <li>eine SOC-Karte es entfernt oder zurücksetzt</li>
+                <li>die APT mehr als 2 aktive Targets überschreitet (das älteste Target wird abgelegt)</li>
+                <li>ein Event explizit ein Target stoppt</li>
+                <li>ein Insider-Effekt die APT blockiert</li>
+            </ul>
+            Abgebrochene Targets geben keinen Stage-Effekt und keinen Completion Effect.
+            </br>
+            </br>
+            <span class="rule-head">8. Übersicht</span>
+            <ul>
+                <li>Max. 2 Targets gleichzeitig</li>
+                <li>1 Target pro Runde steigern</li>
+                <li>Stage 0–5</li>
+                <li>Stage-Effekte sofort</li>
+                <li>Stage 5 = abgeschlossen</li>
+                <li>3 abgeschlossene Targets = MAJOR BREACH</li>
+                <li>Konter verhindert jede Steigerung in dieser Runde</li>
+            </ul>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec3">
+        <h3>🧩 Spielvorbereitung</h3>
+        <div class="about-text"><span class="rule-head">1. Kartenstapel vorbereiten</span>
+            Alle Karten werden nach Kartentypen sortiert.</br>
+            Es entstehen sechs verdeckte Stapel:</br>
+            <ul>
+                <li>Tools</li>
+                <li>APT-Tools</li>
+                <li>Event</li>
+                <li>Management</li>
+                <li>Defense</li>
+                <li>Insider</li>
+            </ul>
+            APT erhält zusätzlich seinen Start-Angriffspool (Basis-Angriffe).</br>
+            SOC erhält seinen Start-Tool-Pool (Basis-Verteidigungen).
+            </br>
+            </br>
+            <span class="rule-head">2. Startressourcen (Update v2.0)</span>
+            <ul>
+                <li>SOC startet mit <b>5 Punkten</b> (Initial-Budget).</li>
+                <li>APT startet mit <b>5 Punkten</b> (Initial-Funding).</li>
+                <li>Weitere Punkte werden ab Runde 1 durch die <b>Einkommens-Phase</b> generiert.</li>
+                <li>Die Punkte dienen als Währung (Kauf/Aktionen) UND als Lebensenergie.</li>
+            </ul>
+            </br>
+            <span class="rule-head">3. Shop vorbereiten</span>
+            Der Shop besteht ausschließlich aus verdeckten Shop-Stapeln.</br>
+            Pro Kartentyp gibt es einen verdeckten Shop-Stapel.</br>
+            Karten werden blind gekauft, um Unsicherheit und Spannung zu erzeugen. (Das simuliert realistische
+            Informationsasymmetrie: Man weiß nie genau, was man bekommt.)
+            </br>
+            </br>
+            <span class="rule-head">4. Startspieler</span>
+            Der APT beginnt die Partie.</br>
+            Begründung: In der realen Welt agiert der Angreifer zuerst, das SOC reagiert. (Das verändert den Spielfluss
+            strategisch und macht das Spiel realistischer.)
+            </br>
+            </br>
+            <span class="rule-head">5. Ablagebereiche</span>
+            Jeder Spieler hat seinen eigenen Ablagestapel, verdeckt.</br>
+            Permanente Karten bleiben offen im Spielbereich.</br>
+            Temporäre Karten wandern am Ende ihrer Wirkung auf den Ablagestapel.
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#ffb703; box-shadow:0 0 15px #ffb70355;" id="sec4">
+        <h3>🛒 Shop- &amp; Kostenmechanik</h3>
+        <div class="about-text">
+            Der Shop ist die zentrale Quelle für neue Karten. Hier kaufen SOC und APT Karten, um ihre Strategien
+            auszubauen.</br>
+            Der Shop besteht aus sechs verdeckten Stapeln, jeweils einer pro Kartentyp:</br>
+            <ul>
+                <li>Tools</li>
+                <li>APT Tools</li>
+                <li>Event</li>
+                <li>Management</li>
+                <li>Defense</li>
+                <li>Insider</li>
+            </ul>
+            Alle Shop-Stapel bleiben verdeckt.
+            </br>
+            </br>
+            <span class="rule-head">1. Shopkosten vs. Spielkosten</span>
+            Jede Karte besitzt einen Zahlenwert im Feld „cost“.</br>
+            Dieser Wert gilt ausschließlich für das Ausspielen einer Karte, nicht für den Kauf.
+            </br>
+            </br>
+            Wichtig:</br>
+            👉 Shopkosten ≠ Spielkosten
+            </br>
+            </br>
+            Beispiel:</br>
+            Eine Karte mit cost = 4 kostet 4 Punkte beim Ausspielen, aber ihre Shopkosten sind unabhängig davon.
+            </br>
+            </br>
+            <span class="rule-head">2. Shopkosten pro Kategorie</span>
+            Die Shopkosten sind fest, damit das Spiel planbar, fair und ausgewogen bleibt.</br>
+            </br>
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>Kategorie</th>
+                        <th>Shopkosten</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Tools / APT Tools</td>
+                        <td>4 Punkte</td>
+                    </tr>
+                    <tr>
+                        <td>Event / Management</td>
+                        <td>3 Punkte</td>
+                    </tr>
+                    <tr>
+                        <td>Defense</td>
+                        <td>5 Punkte</td>
+                    </tr>
+                    <tr>
+                        <td>Insider</td>
+                        <td>4 Punkte</td>
+                    </tr>
+                </tbody>
+            </table>
+            Diese Kosten gelten immer für den Kauf, unabhängig von der Kartenstärke oder dem „cost“-Wert.
+            </br>
+            </br>
+            <span class="rule-head">3. Kartenkauf im Shop</span>
+            Eine Karte kaufen bedeutet:</br>
+            <ul>
+                <li>Ein Spieler wählt einen der sechs Stapel</li>
+                <li>Er bezahlt die Shopkosten</li>
+                <li>Die oberste Karte wird verdeckt gezogen</li>
+                <li>Die Karte geht auf die Hand</li>
+                <li>Sie ist ab der nächsten Runde spielbar</li>
+            </ul>
+            Der Kauf löst keine Effekte aus.
+            </br>
+            </br>
+            <span class="rule-head">4. Kauf-Limit pro Runde</span>
+            Um die Balance zu bewahren:</br>
+            </br>
+            👉 Jeder Spieler darf pro Shopping-Phase maximal 2 Karten kaufen.</br>
+            </br>
+            Unabhängig von:</br>
+            <ul>
+                <li>Kategorie</li>
+                <li>Kosten</li>
+                <li>Anzahl der Handkarten</li>
+            </ul>
+            </br>
+            <span class="rule-head">5. Handkartenlimit</span>
+            👉 Jede Seite darf maximal 7 Handkarten besitzen.
+            </br>
+            </br>
+            Wird das Limit überschritten:</br>
+            <ul>
+                <li>sofort Karten abwerfen</li>
+                <li>bis wieder 7 Karten übrig sind</li>
+                <li>Abwerfen löst keine Effekte aus</li>
+            </ul>
+            </br>
+            <span class="rule-head">6. Kostenlose Karten (cost = 0)</span>
+            Kostenfreie Karten (z. B. viele Management- und Insiderkarten):</br>
+            <ul>
+                <li>Haben 0 Spielkosten</li>
+                <li>Haben trotzdem Shopkosten (siehe Tabelle)</li>
+            </ul>
+            Das verhindert, dass eine Seite 6–10 kostenlose Karten pro Runde spielt.
+            </br>
+            </br>
+            <span class="rule-head">7. Kostenmodifikationen</span>
+            Karten können Spielkosten verändern:</br>
+            <ul>
+                <li>„nächste Karte kostet 2 weniger“</li>
+                <li>„Kosten der aktuellen Runde verdoppeln sich“</li>
+                <li>„Diese Karte wird kostenlos gespielt“</li>
+            </ul>
+            Regeln:</br>
+            <ul>
+                <li>Diese Modifikatoren gelten nur für Spielkosten, nicht für den Shop</li>
+                <li>Kosten können nicht unter 0 fallen</li>
+                <li>Alle Kostenmodifikatoren verfallen am Ende der Runde, sofern nicht anders angegeben</li>
+            </ul>
+            </br>
+            <span class="rule-head">8. APT in der Shopping-Phase</span>
+            Die APT nutzt den Shop genauso wie das SOC:</br>
+            <ul>
+                <li>verdeckter Kauf</li>
+                <li>max. 2 Karten pro Runde</li>
+                <li>muss positiv im Punktebereich sein</li>
+                <li>Karten gelten ab der nächsten Runde</li>
+            </ul>
+            </br>
+            <span class="rule-head">9. Leere Shop-Stapel</span>
+            Wenn ein Shop-Stapel leer ist:</br>
+            <ul>
+                <li>bleibt er leer</li>
+                <li>wird nicht gemischt</li>
+                <li>erhöht den taktischen Druck auf beide Seiten</li>
+            </ul>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#9ef014; box-shadow:0 0 15px #9ef01455;" id="sec5">
+        <h3>⚖️ Balance-Regeln für kostenlose Karten (Management &amp; Insider)</h3>
+        <div class="about-text">
+            Einige Kartentypen besitzen Spielkosten = 0.</br>
+            Dazu gehören vor allem:</br>
+            <ul>
+                <li>Management</li>
+                <li>Insider</li>
+                <li>einige Events</li>
+            </ul>
+            Um das Spiel strategisch fair und ausgewogen zu halten, gelten folgende Regeln:
+            </br>
+            </br>
+            <span class="rule-head">1. Kostenlos heißt nicht unbegrenzt</span>
+            Kostenlose Karten können sonst beliebig kombiniert werden (z. B. 5 Management-Karten hintereinander), was
+            das Spiel sofort unfair machen würde.
+            </br>
+            </br>
+            Daher:</br>
+            👉 Jede Seite darf pro Runde maximal 2 kostenlose Karten spielen.
+            </br>
+            </br>
+            Dies gilt unabhängig vom Kartentyp.
+            </br>
+            </br>
+            <span class="rule-head">2. Shopkosten gelten weiterhin</span>
+            Auch wenn eine Karte Spielkosten = 0 besitzt:</br>
+            </br>
+            👉 Shopkosten müssen trotzdem bezahlt werden.
+            </br>
+            </br>
+            Beispiel:</br>
+            Managementkarte → 0 Spielkosten, aber 3 Shop-Punkte.
+            </br>
+            </br>
+            <span class="rule-head">3. Kostenlose Karten lösen Effekte normal aus</span>
+            Alle Effekte werden exakt wie beschrieben durchgeführt:</br>
+            <ul>
+                <li>Sofortige Punkteänderungen</li>
+                <li>Kostenmodifikationen</li>
+                <li>„Nächste Karte“-Effekte</li>
+                <li>Verdopplungen</li>
+                <li>Trigger</li>
+                <li>Counter-Mechaniken</li>
+            </ul>
+            Kostenlos bedeutet nicht abgeschwächt.
+            </br>
+            </br>
+            <span class="rule-head">4. Kostenlos ≠ „kann immer gespielt werden“</span>
+            Kostenlose Karten unterliegen allen normalen Regeln:</br>
+            <ul>
+                <li>Handlimit (7 Karten)</li>
+                <li>Phasen-Regeln (SOC- oder APT-Phase)</li>
+                <li>Counter-Regeln</li>
+                <li>Timing-Regeln</li>
+                <li>Reaktionsfenster</li>
+            </ul>
+            </br>
+            <span class="rule-head">5. Stapeln von kostenlosen Effekten</span>
+            Einige kostenlose Karten im JSON stacken Effekte:</br>
+            ("nächste Karte wirkt doppelt", "Kosten verdoppeln sich", "APT verliert 2 Punkte pro Runde", etc.)
+            </br>
+            </br>
+            Regel:</br>
+            👉 Kostenlose Karten können Effekte stapeln, aber DU darfst pro Runde nur 2 davon aktivieren.
+            </br>
+            </br>
+            Beispiel:</br>
+            SOC spielt 2 Management-Karten → ok</br>
+            SOC spielt eine 3. → darf NICHT gespielt werden → bleibt auf der Hand
+            </br>
+            </br>
+            <span class="rule-head">6. Konter gegen kostenlose Karten</span>
+            Kostenlose Karten können kontert werden wie jede andere Karte.</br>
+            Sie haben keine Sonderbehandlung.
+            </br>
+            </br>
+            <span class="rule-head">7. Warum das Limit 2 ideal ist</span>
+            <ul>
+                <li>Verhindert Karten-Spam</li>
+                <li>Erlaubt trotzdem strategische Kombinationen</li>
+                <li>Gibt Managementkarten echte Bedeutung</li>
+                <li>Macht Insider chaotisch, aber kontrollierbar</li>
+                <li>Stärkt das SOC etwas weniger als die APT (gut für Balance)</li>
+                <li>Macht Kostenmodifikatoren fair</li>
+                <li>Passt perfekt zur Shopphase (max. 2 Käufe + max. 2 Free Plays)</li>
+            </ul>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec6">
+        <h3>🛡️ Kontersystem (Konter: XYZ)</h3>
+        <div class="about-text">
+            Viele Karten im Spiel besitzen im unteren Bereich die Angabe:</br>
+            „Konter: &lt;Kartentyp&gt;“ (z. B. „Konter: Tools“, „Konter: Defense“, „Konter: Insider“)</br>
+            Dieses System definiert, wie bestimmte Karten gezielt andere Karten oder Effekte blockieren, negieren oder
+            neutralisieren können — ganz so wie in einem echten SOC, das Angriffe erkennt und unterbindet.
+            </br>
+            </br>
+            <span class="rule-head">1. Grundidee des Kontersystems</span>
+            Ein „Konter“ bedeutet:
+            </br>
+            </br>
+            👉 Die entsprechende Karte oder Aktion wird in dieser Runde neutralisiert.
+            </br>
+            </br>
+            Ein Konter wirkt immer gegen einen bestimmten Kartentyp, nicht gegen eine einzelne Karte.
+            </br>
+            </br>
+            Beispiele:</br>
+            <ul>
+                <li>„Konter: Tools“ → neutralisiert Toolkarten</li>
+                <li>„Konter: Defense“ → neutralisiert Defensekarten</li>
+                <li>„Konter: APT Tools“ → verhindert Stage-Aufstieg</li>
+                <li>„Konter: Management“ → unterbindet Kostenmodifikatoren</li>
+                <li>„Konter: Insider“ → verhindert Chaos- oder Doppel-Effekte</li>
+            </ul>
+            </br>
+            <span class="rule-head">2. Wie wird ein Konter gespielt? (Timing)</span>
+            Ein Konter ist technisch ein reaktiver Effekt.</br>
+            Eine Konter-Karte kann gespielt werden:</br>
+            <ul>
+                <li>sofort, nachdem der Gegner die passende Karte spielt</li>
+                <li>in derselben Phase</li>
+                <li>auch dann, wenn man nicht am Zug ist</li>
+                <li>vor Ausführung des Effekts der gegnerischen Karte</li>
+            </ul>
+            </br>
+            <span class="rule-head">3. Was genau passiert beim Kontern?</span>
+            Wenn ein Konter erfolgreich ist:
+            </br>
+            </br>
+            👉 Die gegnerische Karte wird gespielt, aber ihr Effekt verpufft vollständig.
+            </br>
+            </br>
+            Die Karte selbst wird NICHT verhindert — nur der Effekt.Das bedeutet:</br>
+            <ul>
+                <li>kein Effekt</li>
+                <li>keine Punkteänderung</li>
+                <li>kein „nächste Karte“-Trigger</li>
+                <li>kein Stage-Aufstieg</li>
+                <li>keine Kostenmodifikation</li>
+                <li>kein Draw</li>
+                <li>kein Schaden</li>
+                <li>keine Doppelung</li>
+                <li>keine Reaktion</li>
+            </ul>
+            Die Karte geht danach ganz normal in den Ablagestapel.
+            </br>
+            </br>
+            <span class="rule-head">4. Konter gegen APT-Targets</span>
+            Besonders wichtig:
+            </br>
+            </br>
+            Wenn eine Karte „Konter: APT Target“ besitzt und sie gespielt wird:</br>
+            <ul>
+                <li>Das Target steigt diese Runde nicht.</li>
+                <li>Der Stage-Effekt wird nicht ausgelöst.</li>
+                <li>Der Completion-Effekt kann nicht ausgelöst werden.</li>
+                <li>Eventuelle „doppelt“-Effekte verpuffen.</li>
+            </ul>
+            Das ist essenziell, um APT daran zu hindern, Targets zu rushen.
+            </br>
+            </br>
+            <span class="rule-head">5. Konter gegen SOC-Karten</span>
+            Viele APT-Karten besitzen Konter gegen:</br>
+            <ul>
+                <li>Tools</li>
+                <li>Defense</li>
+                <li>Management</li>
+                <li>Insider</li>
+            </ul>
+            Genau wie das SOC darf auch die APT reaktiv spielen.
+            </br>
+            </br>
+            Beispiel:</br>
+            SOC versucht, ein Defense-Rollback zu spielen → APT spielt „Konter: Defense“ → Defense wirkt nicht → SOC
+            verliert die Runde.
+            </br>
+            </br>
+            <span class="rule-head">6. Konterketten (Konter kontern)</span>
+            SOC-PANIC unterstützt Konterketten, aber einfach gehalten:
+            </br>
+            </br>
+            Wenn eine Seite einen Konter spielt, darf die andere Seite:
+            </br>
+            </br>
+            👉 einen „Konter: &lt;Gegnertyp&gt;“-Konter dagegen spielen.
+            </br>
+            </br>
+            Das führt zu:</br>
+            Karte A wird gespielt</br>
+            Karte B kontert A</br>
+            Karte C kontert B</br>
+            Karte D kontert C</br>
+            … usw.</br>
+            Konterketten enden, sobald niemand mehr einen passenden Konter hat.
+            </br>
+            </br>
+            Regeln:</br>
+            ✔ Immer die zuletzt gespielte Karte entscheidet, welcher Effekt zählt.
+            </br>
+            </br>
+            <span class="rule-head">7. Konter-Ende</span>
+            Sobald die Kette endet:</br>
+            <ul>
+                <li>Alle nicht gekonterten Effekte werden ausgeführt</li>
+                <li>Alle gekonterten Effekte verpuffen</li>
+                <li>Alle Karten gehen in die Ablage</li>
+                <li>Der Rest der Phase geht normal weiter</li>
+            </ul>
+            </br>
+            <span class="rule-head">8. Kontertypen im Überblick</span>
+            Hier eine klare Übersicht:
+            </br>
+            </br>
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>Konter gegen</th>
+                        <th>Blockiert</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Tools</td>
+                        <td>Schaden, Manipulation, SOC-Aktionen</td>
+                    </tr>
+                    <tr>
+                        <td>APT Tools</td>
+                        <td>Stage-Aufstieg, APT-Effekte</td>
+                    </tr>
+                    <tr>
+                        <td>Defense</td>
+                        <td>Verteidigung, SOC-Rollbacks</td>
+                    </tr>
+                    <tr>
+                        <td>Management</td>
+                        <td>Kostenmodifikatoren, Multiplikatoren</td>
+                    </tr>
+                    <tr>
+                        <td>Insider</td>
+                        <td>Chaos, Doppelungen, Abwerfen, Bonuskarten</td>
+                    </tr>
+                    <tr>
+                        <td>Event</td>
+                        <td>Globale Sofort-Effekte</td>
+                    </tr>
+                    <tr>
+                        <td>APT Target</td>
+                        <td>Blockiert die Stage, verhindert Abschluss</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#ff0000; box-shadow:0 0 15px #ff000055;" id="sec7">
+        <h3>🏆 Siegbedingungen</h3>
+        <div class="about-text">
+            Das Spiel endet sofort, sobald eine der folgenden Bedingungen ("Exit Codes") erfüllt ist.
+            <br><br>
+            <span class="rule-head">🔴 APT-Sieg: "Major Breach"</span>
+            Der Angreifer gewinnt sofort, wenn er erfolgreich in das Herz des Systems eingedrungen ist.
+            <ul>
+                <li><b>Bedingung:</b> Die APT hat erfolgreich <b>3 APT Targets</b> vollständig abgeschlossen (Stage 5
+                    erreicht und den Completion-Effekt ausgelöst).</li>
+            </ul>
+            <br>
+            <span class="rule-head">🔵 SOC-Sieg: "Containment"</span>
+            Das SOC gewinnt, wenn es den Angriff so lange abwehrt, bis dem Angreifer die Ressourcen ausgehen
+            (Zermürbung).
+            <ul>
+                <li><b>Bedingung A:</b> Der Nachziehstapel der <b>APT Targets</b> ist leer (keine neuen Angriffsvektoren
+                    mehr).</li>
+                <li><b>Bedingung B:</b> Die APT ist handlungsunfähig (keine Karten mehr auf der Hand/im Stapel und keine
+                    Punkte).</li>
+            </ul>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec8">
+        <h3>🔄 Der Rundenablauf (Game Loop)</h3>
+        <div class="about-text">
+            Jede Runde besteht aus 4 festen Phasen.
+            <br><br>
+            <span class="rule-head">1. Budget & Income</span>
+            <ul>
+                <li><b>Anti-Lockout:</b> Wer < 5 Punkte hat, wird auf 5 gesetzt.</li>
+                <li><b>Basis:</b> Beide erhalten +10 Punkte.</li>
+                <li><b>Bonus:</b> APT erhält Punkte für offene Targets (siehe Karten-Footer). SOC erhält nur Punkte
+                    durch ausgespielte Defense-Karten (in Phase 3).</li>
+                <li><b>Limit:</b> Max. 99 Punkte.</li>
+            </ul>
+            <div
+                style="background:rgba(255,0,0,0.15); padding:8px; border-radius:4px; margin-top:10px; border:1px dashed #ff4444;">
+                <strong>🚨 Notfall-Kreditlinie (SOC):</strong> 1x pro Spiel Punkte auf 40 setzen. Kosten: Alle
+                Handkarten bis auf 1 abwerfen.
+            </div>
+            <br>
+            <span class="rule-head">2. Shop (Supply Chain)</span>
+            <ul>
+                <li>Jeder darf max. <b>2 Karten</b> verdeckt kaufen.</li>
+                <li>Es gelten die festen Shop-Kosten.</li>
+            </ul>
+            <br>
+            <span class="rule-head">3. Action (Operations)</span>
+            <ul>
+                <li><b>APT beginnt:</b> Target erhöhen (1x kostenlos), Angriffe spielen.</li>
+                <li><b>SOC reagiert:</b> Defense spielen (bringt Punkte/Heilung!), Tools spielen.</li>
+                <li><b>Limit:</b> Max. 2 kostenlose Karten pro Spieler/Runde.</li>
+            </ul>
+            <br>
+            <span class="rule-head">4. Cleanup</span>
+            <ul>
+                <li>Handkarten auf max. 7 reduzieren.</li>
+                <li>Cooldowns resetten.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="rules-section" style="border-color:#666; box-shadow:0 0 15px #66666655;" id="sec9">
+        <h3>🚫 Nicht Konterbar</h3>
+        <div class="about-text">
+            Folgende Dinge sind nicht konterbar:
+            <ul>
+                <li>bereits ausgelöste Effekte</li>
+                <li>End-of-Round-Effekte</li>
+                <li>Stapel-Aktionen, die vollständig abgehandelt wurden</li>
+                <li>Kartenziehen durch die Zufallsphase</li>
+                <li>Kauf im Shop</li>
+            </ul>
+        </div>
+    </div>
+    <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+</div>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>SOC-PANIC – SOC-Spieler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SOC-PANIC Styles -->
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/rules.css" />
+</head>
+<body>
+
+  <!-- Logout oben rechts -->
+  <div class="logout">
+    <button>Logout</button>
+  </div>
+
+  <!-- Header / Szenario-Info -->
+  <header class="header-block">
+    <h1>SOC-PANIC – <span style="color:#00C6A3;">SOC-Spieler</span></h1>
+    <p>
+      Szenario: <strong>RansomStorm 2.0</strong> · Runde <strong>3 / 12</strong> · 
+      Bedrohungsstufe: <strong style="color:#ff8800;">4 – Hoch</strong>
+    </p>
+    <p>
+      Deine Rolle: <strong>Lead Analyst</strong> · Team-Score: 
+      <strong style="color:#9EF014;">12 Punkte</strong>
+    </p>
+  </header>
+
+  <!-- Tabs / Navigation – nutzt die bestehenden Tab-Farben -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-soc">🛡️ SOC Dashboard</button>
+    <button class="tab-btn" data-tab="tab-tool">🧰 SOC Tools</button>
+    <button class="tab-btn" data-tab="tab-management">📣 Management</button>
+    <button class="tab-btn" data-tab="tab-event">📊 Ereignislog</button>
+  </nav>
+
+  <!-- TAB: SOC Dashboard -->
+  <section id="tab-soc" class="tab-content active">
+    <h2 class="rule-head">SOC Überblick – Aktuelle Lage</h2>
+
+    <div class="about-container">
+      <!-- Platzhalterbild (z.B. SOC-PANIC Board / Punktezähler) -->
+      <img
+        src="images/soc_panic_scoreboard.png"
+        alt="SOC-PANIC Punktezähler (Platzhalter)"
+        class="about-image"
+      />
+
+      <div class="about-text cyber-panel">
+        <p>
+          Du siehst hier eine kompakte Übersicht über die aktuelle Bedrohungslage
+          und deine aktiven Effekte. Diese Ansicht ist rein fürs Mockup und
+          zeigt beispielhafte Werte.
+        </p>
+        <ul>
+          <li><strong>Bedrohungsstufe 4</strong> – mehrere Systeme betroffen</li>
+          <li><strong>Offene Incidents:</strong> 3 (Webserver, AD, Fileshare)</li>
+          <li><strong>Aktive SOC-Karten:</strong> Forensik, Notfall-Runbook</li>
+        </ul>
+
+        <div class="cyber-divider"></div>
+
+        <p>
+          Nutze die Reiter oben, um zwischen <strong>SOC Dashboard</strong>,
+          <strong>SOC Tools</strong>, <strong>Management</strong> und
+          <strong>Ereignislog</strong> zu wechseln.
+        </p>
+      </div>
+    </div>
+
+    <div class="cyber-panel" style="margin-top: 2rem;">
+      <h3>Aktive SOC-Effekte</h3>
+      <table class="rules-table">
+        <thead>
+          <tr>
+            <th>Effekt</th>
+            <th>Beschreibung</th>
+            <th>Dauer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Forensik-Team aktiviert</strong></td>
+            <td>Du darfst pro Runde eine zusätzliche SOC-Karte ziehen.</td>
+            <td>noch 2 Runden</td>
+          </tr>
+          <tr>
+            <td><strong>Incident Bridge</strong></td>
+            <td>Management-Punkte zählen doppelt, solange der Call aktiv ist.</td>
+            <td>noch 1 Runde</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB: SOC Tools / Handkarten (nutzt card-tool / card-soc) -->
+  <section id="tab-tool" class="tab-content">
+    <h2 class="rule-head">SOC Tools & Handkarten</h2>
+
+    <p>
+      Unten siehst du eine Beispiel-Hand des SOC-Spielers mit verschiedenen
+      <strong>SOC-</strong>, <strong>Tool-</strong> und
+      <strong>Management-Karten</strong>. Alle Karten sind Dummy-Daten
+      zur Visualisierung.
+    </p>
+
+    <div class="card-grid">
+
+      <!-- Beispielkarte: SOC -->
+      <article class="card card-soc">
+        <div class="card-content">
+          <div class="card-top-row">
+            <span class="card-category-label">SOC</span>
+            <!-- Icon-Pfad an dein PNG-Set anpassen -->
+            <img
+              src="/images/icons/soc_icon.png"
+              alt="SOC Icon"
+              class="card-top-icon"
+            />
+          </div>
+
+          <h3 class="card-title">Tier-1 Playbook</h3>
+
+          <p class="card-body">
+            Du darfst in dieser Runde <strong>zwei Logs zusätzlich</strong> prüfen
+            und einen APT-Alarm ignorieren. Ideal, um den ersten Sturm abzufangen.
+          </p>
+
+          <div class="card-meta">
+            <span>Playbook · On-Prem SIEM</span>
+            <span>Einmal pro Runde</span>
+          </div>
+
+          <div class="card-bottom-row">
+            <span class="card-footer-text">
+              Spiele vor der APT-Aktion, um eingehende Alarme zu filtern.
+            </span>
+            <div class="card-points-circle">
+              +2
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Beispielkarte: Tool -->
+      <article class="card card-tool">
+        <div class="card-content">
+          <div class="card-top-row">
+            <span class="card-category-label">Tool</span>
+            <img
+              src="/images/icons/tool_siemplify.png"
+              alt="Tool Icon"
+              class="card-top-icon"
+            />
+          </div>
+
+          <h3 class="card-title">EDR Deep Scan</h3>
+
+          <p class="card-body">
+            Wähle ein System. Du deckst alle dort aktiven APT-Effekte auf
+            und darfst <strong>einen Effekt neutralisieren</strong>.
+          </p>
+
+          <div class="card-meta">
+            <span>EDR · Endpoint</span>
+            <span>Einmalig · Sofort</span>
+          </div>
+
+          <div class="card-bottom-row">
+            <span class="card-footer-text">
+              Ideal, wenn der APT-Spieler bereits persistiert hat.
+            </span>
+            <div class="card-points-circle">
+              +3
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Beispielkarte: Management -->
+      <article class="card card-management">
+        <div class="card-content">
+          <div class="card-top-row">
+            <span class="card-category-label">Management</span>
+            <img
+              src="/images/icons/management_briefing.png"
+              alt="Management Icon"
+              class="card-top-icon"
+            />
+          </div>
+
+          <h3 class="card-title">Krisen-Update</h3>
+
+          <p class="card-body">
+            Du erhältst <strong>+1 Punkt</strong> pro aktivem SOC-Effekt auf dem
+            Board. Management versteht, wie hart das Team arbeitet.
+          </p>
+
+          <div class="card-meta">
+            <span>Kommunikation · Vorstand</span>
+            <span>Nur einmal pro Spiel</span>
+          </div>
+
+          <div class="card-bottom-row">
+            <span class="card-footer-text">
+              Spiele, wenn mehrere SOC-Effekte aktiv sind.
+            </span>
+            <div class="card-points-circle">
+              +4
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Beispielkarte: Defense / SOC -->
+      <article class="card card-soc">
+        <div class="card-content">
+          <div class="card-top-row">
+            <span class="card-category-label">SOC</span>
+            <img
+              src="images/icons/firewall_rule.png"
+              alt="Firewall Icon"
+              class="card-top-icon"
+            />
+          </div>
+
+          <h3 class="card-title">Notfall-Block</h3>
+
+          <p class="card-body">
+            Du blockierst einen <strong>ausgehenden Command-&amp;-Control Kanal</strong>.
+            Der APT-Spieler verliert seine nächste APT-Tool-Aktion.
+          </p>
+
+          <div class="card-meta">
+            <span>Firewall · Netzwerk</span>
+            <span>Reaktiv · Nach APT-Ansage</span>
+          </div>
+
+          <div class="card-bottom-row">
+            <span class="card-footer-text">
+              Reagiere direkt auf einen auffälligen APT-Move.
+            </span>
+            <div class="card-points-circle">
+              +2
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- TAB: Management-Kommunikation (nutzt card-management, Tabellen etc.) -->
+  <section id="tab-management" class="tab-content">
+    <h2 class="rule-head">Management & Kommunikation</h2>
+
+    <div class="cyber-panel">
+      <p>
+        Dieser Bereich ist nur ein Mockup und zeigt, wie der SOC-Spieler
+        seine Management-relevanten Aktionen im Blick behält.
+      </p>
+      <ul>
+        <li><strong>Vorstands-Update vorbereitet</strong></li>
+        <li><strong>PR-Abstimmung</strong> in 2 Runden geplant</li>
+        <li><strong>Regulatorische Meldung</strong> ab Runde 5 möglich</li>
+      </ul>
+    </div>
+
+    <div class="cyber-panel" style="margin-top: 2rem;">
+      <h3>Management-Punkte (Beispiel)</h3>
+      <table class="rules-table">
+        <thead>
+          <tr>
+            <th>Aktion</th>
+            <th>Effekt</th>
+            <th>Punkte</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Vorstands-Briefing</td>
+            <td>Alle offenen Incidents sind bekannt, keine Überraschungen.</td>
+            <td><strong>+2</strong></td>
+          </tr>
+          <tr>
+            <td>Presse-Statement</td>
+            <td>Verhindert einen zusätzlichen Malus durch Medien-Druck.</td>
+            <td><strong>+3</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB: Ereignislog (nutzt tab-event Styles) -->
+  <section id="tab-event" class="tab-content">
+    <h2 class="rule-head">Ereignislog – Beispielrunde</h2>
+
+    <div class="cyber-panel">
+      <p>
+        Das Ereignislog ist hier nur als statischer Verlauf visualisiert.
+        Im echten Spiel könnte dieser Bereich z. B. über eine Web-App
+        automatisch aktualisiert werden.
+      </p>
+
+      <div class="accordion-item">
+        <button class="accordion-button">Runde 3 – Aktuelle Ereignisse</button>
+        <div class="accordion-content" style="display:block;">
+          <ul>
+            <li><strong>APT</strong> spielt Karte <i>„Lateral Movement – AD“</i></li>
+            <li><strong>SOC</strong> reagiert mit <i>„EDR Deep Scan“</i></li>
+            <li><strong>Management</strong> erhält Zwischenstatus</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-button">Runde 2 – Historie</button>
+        <div class="accordion-content">
+          <ul>
+            <li>Phishing-Welle erkannt, erste Accounts kompromittiert</li>
+            <li>SOC aktiviert Notfall-Runbook für E-Mail-Gateways</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-button">Runde 1 – Historie</button>
+        <div class="accordion-content">
+          <ul>
+            <li>Unauffälliger Start – nur Grundrauschen im SIEM</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Einfache Tab-Steuerung & Accordion (reines Mockup) -->
+  <script>
+    // Tabs umschalten
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+
+        // Button-Active-Status
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Content-Active-Status
+        tabContents.forEach(tc => {
+          if (tc.id === targetId) {
+            tc.classList.add('active');
+          } else {
+            tc.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    // Accordion für Ereignislog
+    const accButtons = document.querySelectorAll('.accordion-button');
+    accButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const content = button.nextElementSibling;
+        const isOpen = content.style.display === 'block';
+        content.style.display = isOpen ? 'none' : 'block';
+      });
+    });
+  </script>
+</body>
+</html>

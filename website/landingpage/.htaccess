@@ -1,0 +1,38 @@
+# ================================================================
+# SOC-PANIC! .htaccess – Hetzner-kompatibel + CSS/JS Fix
+# ================================================================
+
+Options -Indexes
+RewriteEngine On
+
+# --- 1. HTTPS erzwingen ----------------------------------------
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# --- 2. Root-Redirect (soc-panic.de → /login.php) ---------------
+RewriteCond %{REQUEST_URI} ^/?$
+RewriteRule ^$ /login.php [L,R=302]
+
+# --- 3. Ausnahmen für statische Dateien -------------------------
+# Nichts umschreiben für CSS, JS, Images oder Fonts
+RewriteCond %{REQUEST_URI} !^/(css|js|images|fonts)/ [NC]
+
+# --- 4. Clean URLs (.php-Endungen verbergen) --------------------
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^/]+)/?$ $1.php [L,QSA]
+
+# --- 5. Optional: Browser-Caching für statische Dateien ---------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/gif "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
+
+# ================================================================

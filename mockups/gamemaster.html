@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC-PANIC – GameMaster</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="inner inner--wide">
+
+      <!-- HEADER -->
+      <section class="status-header status-header--gm">
+        <h1 class="status-header-title">SOC-PANIC GameMaster</h1>
+        <div class="status-header-row">
+          <div class="pill pill--gm">
+            <span class="pill-label">Spielcode</span>
+            <span class="pill-value" style="letter-spacing:0.15em; font-family:'Courier New',monospace;">X7K9P2</span>
+          </div>
+          <div class="pill pill--gm">
+            <span class="pill-label">Runde</span>
+            <span class="pill-value">4</span>
+          </div>
+          <div class="pill pill--gm phase">
+            <span class="pill-label">Phase</span>
+            <span class="pill-value">Action</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO COLUMN LAYOUT -->
+      <div class="gm-columns">
+
+        <!-- LEFT COLUMN: Game State -->
+        <div>
+          <!-- SOC Mini Panel -->
+          <section class="panel panel--soc">
+            <div class="panel-title">&#128737; SOC Status</div>
+            <div class="status-header-row" style="margin-top:6px;">
+              <div class="pill pill--soc" style="flex:1 1 45%;">
+                <span class="pill-label">Punkte</span>
+                <span class="pill-value">38</span>
+              </div>
+              <div class="pill pill--soc" style="flex:1 1 45%;">
+                <span class="pill-label">Handkarten</span>
+                <span class="pill-value">7</span>
+              </div>
+            </div>
+            <p style="margin:6px 0 0; font-size:0.85rem; opacity:0.8;">Aktive Effekte: 3 (EDR, Asset Scanner, SOAR)</p>
+          </section>
+
+          <!-- APT Mini Panel -->
+          <section class="panel panel--apt">
+            <div class="panel-title">&#128128; APT Status</div>
+            <div class="status-header-row" style="margin-top:6px;">
+              <div class="pill pill--apt" style="flex:1 1 45%;">
+                <span class="pill-label">Punkte</span>
+                <span class="pill-value">24</span>
+              </div>
+              <div class="pill pill--apt" style="flex:1 1 45%;">
+                <span class="pill-label">Handkarten</span>
+                <span class="pill-value">7</span>
+              </div>
+            </div>
+            <p style="margin:6px 0 0; font-size:0.85rem; opacity:0.8;">Target: Smash and Grab – Stage 3/5</p>
+          </section>
+
+          <!-- Round + Phase indicator -->
+          <section class="panel panel--gm" style="text-align:center;">
+            <div style="font-size:2.5rem; font-weight:900; color:#f28c28; text-shadow:0 0 20px rgba(242,140,40,0.4);">Runde 4</div>
+            <div style="font-size:1.2rem; font-weight:700; opacity:0.8; margin-top:4px;">Phase: Action</div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Controls -->
+        <div>
+          <!-- Phase Control -->
+          <section class="panel panel--gm">
+            <div class="panel-title">Phasensteuerung</div>
+            <div class="phase-control">
+              <button class="phase-control-btn">Budget</button>
+              <button class="phase-control-btn">Shop</button>
+              <button class="phase-control-btn active">Action</button>
+              <button class="phase-control-btn">Cleanup</button>
+            </div>
+            <button class="phase-next-btn">Nachste Phase &#9654;</button>
+          </section>
+
+          <!-- Timer -->
+          <section class="panel panel--gm">
+            <div class="panel-title">Timer</div>
+            <div class="timer-display">03:00</div>
+            <div class="timer-controls">
+              <button class="timer-btn timer-btn--start">Start</button>
+              <button class="timer-btn timer-btn--pause">Pause</button>
+              <button class="timer-btn timer-btn--reset">Reset</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL WIDTH: Game Log -->
+        <div class="gm-full-width">
+          <section class="panel panel--gm">
+            <div class="panel-title">Spielprotokoll</div>
+            <div class="game-log">
+              <div class="game-log-entry">
+                <span class="log-time">14:32:15</span>
+                <span class="log-msg log-msg--system">Runde 4 gestartet – Budget-Phase</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:32:20</span>
+                <span class="log-msg log-msg--soc">SOC erhalt +8 Einkommen (Budget)</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:32:22</span>
+                <span class="log-msg log-msg--apt">APT erhalt +6 Einkommen (Budget)</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:33:01</span>
+                <span class="log-msg log-msg--system">Shop-Phase gestartet</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:33:45</span>
+                <span class="log-msg log-msg--soc">SOC kauft 1x DEFENSE (Kosten: 5)</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:33:52</span>
+                <span class="log-msg log-msg--apt">APT kauft 1x APT TOOL (Kosten: 4)</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:34:10</span>
+                <span class="log-msg log-msg--system">Action-Phase gestartet</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:34:30</span>
+                <span class="log-msg log-msg--apt">APT spielt "Eternal Recon Scanner" – SOC verliert 4 Punkte</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:34:45</span>
+                <span class="log-msg log-msg--soc">SOC spielt "Phishing Awareness Training" – SOC gewinnt 4 Punkte</span>
+              </div>
+              <div class="game-log-entry">
+                <span class="log-time">14:35:02</span>
+                <span class="log-msg log-msg--apt">APT erhoht Stage auf 3 (Exfil)</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL WIDTH: Card Browser -->
+        <div class="gm-full-width">
+          <section class="panel panel--gm">
+            <div class="panel-title">Kartenbrowser</div>
+            <input type="text" class="card-browser-search" placeholder="Karte suchen...">
+            <div class="card-browser-tabs">
+              <button class="card-browser-tab active">Alle</button>
+              <button class="card-browser-tab">Defense</button>
+              <button class="card-browser-tab">Tool</button>
+              <button class="card-browser-tab">Event</button>
+              <button class="card-browser-tab">Mgmt</button>
+              <button class="card-browser-tab">APT Tool</button>
+              <button class="card-browser-tab">Insider</button>
+              <button class="card-browser-tab">Bug</button>
+              <button class="card-browser-tab">Target</button>
+            </div>
+            <div class="card-browser-grid">
+              <div class="mini-card defense" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/defense.png" class="mini-card-icon" alt=""><span>Defense</span></div>
+                <div class="mini-card-title">Phishing Awareness Training</div>
+                <div class="mini-card-cost">+4 Punkte</div>
+              </div>
+              <div class="mini-card defense" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/defense.png" class="mini-card-icon" alt=""><span>Defense</span></div>
+                <div class="mini-card-title">Secure Backup Restore</div>
+                <div class="mini-card-cost">+13 Punkte</div>
+              </div>
+              <div class="mini-card tool" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/tool.png" class="mini-card-icon" alt=""><span>Tool</span></div>
+                <div class="mini-card-title">SOAR Plattform</div>
+                <div class="mini-card-cost">Kosten: 20</div>
+              </div>
+              <div class="mini-card apttool" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/apttool.png" class="mini-card-icon" alt=""><span>APT Tool</span></div>
+                <div class="mini-card-title">Eternal Recon Scanner</div>
+                <div class="mini-card-cost">Kosten: 4</div>
+              </div>
+              <div class="mini-card event" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/event.png" class="mini-card-icon" alt=""><span>Event</span></div>
+                <div class="mini-card-title">NOC/SOC Zusammenarbeit</div>
+                <div class="mini-card-cost">Wurfel</div>
+              </div>
+              <div class="mini-card insider" style="height:auto;">
+                <div class="mini-card-header"><img src="icons/insider.png" class="mini-card-icon" alt=""><span>Insider</span></div>
+                <div class="mini-card-title">Service Account mit Domain Admin</div>
+                <div class="mini-card-cost">APT: +6</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL WIDTH: Rule Reference -->
+        <div class="gm-full-width">
+          <section class="panel panel--gm">
+            <div class="panel-title">Regelreferenz</div>
+
+            <div class="rule-section">
+              <div class="rule-section-title">Phasen-Regeln</div>
+              <div class="rule-section-body">
+                <strong>1. Budget:</strong> Beide Teams erhalten Einkommen basierend auf ihren aktiven Karten.<br>
+                <strong>2. Shop:</strong> Karten kaufen aus dem offenen Vorrat. SOC: Defense (5), Tools (4), Events (3), Mgmt (3). APT: APT Tools (4), Events (3), Insider (4).<br>
+                <strong>3. Action:</strong> Karten ausspielen, Stages erhohen, Kontern.<br>
+                <strong>4. Cleanup:</strong> Handkartenlimit prufen, abwerfen, Rundenende-Effekte.
+              </div>
+            </div>
+
+            <div class="rule-section">
+              <div class="rule-section-title">Konter-Regeln</div>
+              <div class="rule-section-body">
+                Wenn ein Spieler eine Karte spielt, kann der Gegner mit einer passenden Konter-Karte reagieren.<br>
+                Konter negiert den Effekt der gespielten Karte teilweise oder vollstandig.<br>
+                Pro Zug ist maximal ein Konter erlaubt.
+              </div>
+            </div>
+
+            <div class="rule-section">
+              <div class="rule-section-title">Siegbedingungen</div>
+              <div class="rule-section-body">
+                <strong>APT gewinnt:</strong> Target-Stage 5 erreicht ODER SOC-Punkte auf 0.<br>
+                <strong>SOC gewinnt:</strong> Nach 8 Runden, wenn SOC-Punkte &gt; 0 und APT die maximale Stage nicht erreicht hat.
+              </div>
+            </div>
+
+            <div class="rule-section">
+              <div class="rule-section-title">Shop-Kosten</div>
+              <div class="rule-section-body">
+                Defense: 5 | Tool: 4 | Event: 3 | Management: 3<br>
+                APT Tool: 4 | Insider: 4 | APT Target: nur Startkarte
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="game-footer">game.soc-panic.de</div>
+
+    </div>
+  </div>
+
+  <!-- Floating Pause Button -->
+  <button class="floating-btn" id="pause-btn">&#9208; Pause</button>
+
+  <script src="js/api.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script>
+    // Pause toggle
+    document.getElementById('pause-btn').addEventListener('click', function() {
+      if (this.textContent.includes('Pause')) {
+        this.innerHTML = '&#9654; Fortsetzen';
+        this.style.borderColor = '#00ff99';
+        this.style.color = '#00ff99';
+      } else {
+        this.innerHTML = '&#9208; Pause';
+        this.style.borderColor = '#f28c28';
+        this.style.color = '#f28c28';
+      }
+    });
+  </script>
+</body>
+</html>

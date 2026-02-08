@@ -1,0 +1,322 @@
+<script>
+function toggleAccordion(id) {
+  var el = document.getElementById(id);
+  el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+</script>
+
+<h1>SOC-PANIC – Regelwerk v2 (CYREM-Edition)</h1>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc0')">0. Einordnung & Ziel des Spiels</button>
+  <div id="acc0" class="accordion-content">
+    <p>
+      SOC-PANIC simuliert den Konflikt zwischen einem Angreifer (APT) und einem Verteidiger (SOC).
+      Das Spiel ist so aufgebaut, dass typische Situationen aus Incident Response, Threat Hunting
+      und Management-Kommunikation abgebildet werden und sich gut für CYREM-Workshops, Awareness
+      und Trainings eignet.
+    </p>
+    <p>
+      Eine Seite spielt die <b>APT</b> (Angriff, Täuschung, Eskalation), die andere das <b>SOC</b>
+      (Erkennung, Abwehr, Stabilisierung). Beide Seiten verwalten Ressourcen, spielen Karten mit
+      Punkten und Effekten und versuchen, ihre Siegbedingungen zu erreichen.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc1')">1. Kartentypen im Überblick</button>
+  <div id="acc1" class="accordion-content">
+    <p>
+      Es gibt sechs zentrale Kartentypen:
+    </p>
+    <ul>
+      <li><b>APT TARGETS</b> – Angriffsziele und Angriffsketten (Domänencontroller, VPN-Gateway, Cloud-Tenant …)</li>
+      <li><b>APT TOOLS</b> – Werkzeuge der Angreifer (Exploits, Lateral Movement, Ransomware, Exfiltration …)</li>
+      <li><b>DEFENSE (SOC)</b> – Verteidigung, Erkennung und Response (EDR, Firewall, Forensik, IR-Team …)</li>
+      <li><b>EVENT</b> – Zufallsereignisse, die positiv oder negativ für eine Seite ausfallen können</li>
+      <li><b>INSIDER</b> – menschliche oder organisatorische Störungen (Fehlkonfigurationen, Unachtsamkeit, Sabotage)</li>
+      <li><b>MANAGEMENT</b> – Entscheidungen, Budget, Priorisierungen, politische Einflüsse</li>
+    </ul>
+    <p>
+      Alle Karten besitzen im JSON u. a. die Felder <code>category</code>, <code>card_type</code>,
+      <code>cost</code> und einen Regeltext – diese Anleitung beschreibt, wie diese Felder im Spiel zu lesen sind.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc2')">2. Ressourcen & Punkte</button>
+  <div id="acc2" class="accordion-content">
+    <p>
+      Beide Seiten verfügen über eigene Ressourcen:
+    </p>
+    <ul>
+      <li><b>SOC-Punkte</b> – werden vom SOC genutzt, um Karten zu spielen und Verteidigungen aufzubauen.</li>
+      <li><b>APT-Punkte</b> – werden von der APT genutzt, um Angriffe zu fahren und Tools zu aktivieren.</li>
+    </ul>
+    <p>
+      Das Feld <code>cost</code> auf einer Karte gibt an, wie sich der Punktestand verändert, wenn der
+      Karteneffekt ausgeführt wird:
+    </p>
+    <ul>
+      <li>Positive Werte (<code>cost &gt; 0</code>): Das SOC verliert diese Anzahl Punkte (APT setzt erfolgreich an).</li>
+      <li>Negative Werte (<code>cost &lt; 0</code>): Das SOC gewinnt diese Anzahl Punkte (Defense oder positives Event).</li>
+    </ul>
+    <p>
+      <b>Wichtig:</b> Shopkosten zum Kartenkauf (falls verwendet) sind konzeptionell getrennt.
+      Das Regelwerk hier bezieht sich auf die <b>Spielkosten / Punktewirkung</b>, nicht auf einen In-Game-Shop.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc3')">3. APT Targets & Stufen (Stages)</button>
+  <div id="acc3" class="accordion-content">
+    <p>
+      APT TARGETS bilden die Angriffskette auf ein bestimmtes Zielsystem ab (z. B. „Active Directory
+      kompromittieren“). Jedes Target durchläuft typischerweise <b>Stage 0 bis Stage 5</b>:
+    </p>
+    <ul>
+      <li><b>Stage 0 – Sichtung / Recon</b>: Das Ziel ist identifiziert, aber noch nicht kompromittiert.</li>
+      <li><b>Stage 1 – Initial Access</b>: Erster Fuß in der Tür – Phishing, Exploit, Zugang.</li>
+      <li><b>Stage 2 – Lateral Movement</b>: Ausbreitung im Zielnetz, weitere Systeme werden erreicht.</li>
+      <li><b>Stage 3 – Privilege Escalation</b>: Höhere Rechte, stabilere Persistenz.</li>
+      <li><b>Stage 4 – Tiefe Kompromittierung</b>: Kritische Kontrolle über relevante Systeme.</li>
+      <li><b>Stage 5 – Abschluss / Voller Erfolg</b>: Ziel ist vollständig unter Kontrolle – oft MAJOR BREACH-Gefahr.</li>
+    </ul>
+    <p>
+      Pro APT-Spieler ist in der Standardvariante nur <b>ein Target gleichzeitig aktiv</b>. Die APT arbeitet
+      sich also von Stage 0 nach oben – jede Stufe kann Effekte auslösen oder andere Karten verstärken.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc4')">4. APT Tools & Klassen (RECON / LATERAL / IMPACT)</button>
+  <div id="acc4" class="accordion-content">
+    <p>
+      APT TOOLS sind in der JSON-Datei über das Feld <code>tool_class</code> in drei Klassen eingeteilt.
+      Diese Klassen spiegeln typische Phasen eines Angriffs wider:
+    </p>
+    <ul>
+      <li><b>RECON</b> – Aufklärung, Scans, Informationsgewinn (z. B. Scanner, Mapping, Phishing-Kampagnen).</li>
+      <li><b>LATERAL</b> – Bewegung und Ausbreitung im Zielnetz (z. B. Lateral Movement, Privilege Escalation).</li>
+      <li><b>IMPACT</b> – eigentlicher Schaden / Wirkung (z. B. Ransomware, Wiper, Data Exfiltration).</li>
+    </ul>
+    <p>
+      Die Kosten und die Wirkung der Tools sind für Workshops hart und realitätsnah kalibriert:
+    </p>
+    <ul>
+      <li><b>RECON</b>: 3–6 Punkte Schaden (leichte, aber wichtige Vorarbeit).</li>
+      <li><b>LATERAL</b>: 6–12 Punkte Schaden (spürbare Vertiefung des Angriffs).</li>
+      <li><b>IMPACT</b>: 10–20 Punkte Schaden (massive Auswirkungen, Datenverlust, Verschlüsselung …).</li>
+    </ul>
+    <p>
+      Zusätzlich besitzen viele Tools im JSON ein Feld <code>requires_target_stage</code>. Es gibt an,
+      ab welcher Target-Stage ein Tool sinnvoll / zulässig ist (RECON meist ab 0, LATERAL ab 1, IMPACT ab 2 oder höher).
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc5')">5. Synergien zwischen APT Tools</button>
+  <div id="acc5" class="accordion-content">
+    <p>
+      In der JSON ist über <code>synergy_with</code> hinterlegt, wie sich bestimmte Tool-Klassen
+      gegenseitig verstärken. Für CYREM- und Workshop-Szenarien empfehlen wir:
+    </p>
+    <ul>
+      <li><b>RECON → LATERAL</b>: Wenn zuvor ein RECON-Tool auf dasselbe Target gespielt wurde,
+          erhält das nächste LATERAL-Tool einen Bonus von ca. +2 Punkten.</li>
+      <li><b>LATERAL → IMPACT</b>: Wird ein IMPACT-Tool gespielt, nachdem LATERAL erfolgreich war,
+          kann das IMPACT-Tool ca. +3 zusätzliche Punkte verursachen.</li>
+      <li><b>IMPACT + hohe Target-Stage</b>: Befindet sich ein Target auf Stage 3 oder höher,
+          können IMPACT-Tools um bis zu 50&nbsp;% verstärkt werden (im Workshop frei skalierbar).</li>
+    </ul>
+    <p>
+      Diese Synergien bilden echte Angriffsketten ab: Recon → Lateral → Impact. Im Regelwerk können sie
+      als optionale Module verwendet oder für verschiedene Schwierigkeitsgrade skaliert werden.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc6')">6. DEFENSE (SOC-Karten)</button>
+  <div id="acc6" class="accordion-content">
+    <p>
+      DEFENSE-Karten repräsentieren Maßnahmen des SOC, Incident Response-Teams oder technischer Schutzsysteme.
+      Sie haben im JSON in der Regel negative Kosten (<code>cost &lt; 0</code>) – das SOC gewinnt Punkte.
+    </p>
+    <p>
+      Für das harte Balancing sind drei Kategorien vorgesehen:
+    </p>
+    <ul>
+      <li><b>Soft Defense</b> – Awareness, kleinere Maßnahmen, Monitoring-Anpassungen
+          (typisch ca. 4 Punkte Gewinn).</li>
+      <li><b>Hard Defense</b> – EDR-Block, Forensik, Netzwerkisolation
+          (typisch ca. 8 Punkte Gewinn).</li>
+      <li><b>Critical Response</b> – vollständige IR-Maßnahmen, Notfall-Prozesse, starke Isolierung
+          (typisch ca. 13 Punkte Gewinn für ausgewählte Schlüsselkarten).</li>
+    </ul>
+    <p>
+      Viele DEFENSE-Karten können:
+    </p>
+    <ul>
+      <li>eine APT TOOL-Karte blockieren oder negieren,</li>
+      <li>die Stage eines Targets zurücksetzen,</li>
+      <li>weitere Angriffe in der laufenden Runde erschweren.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc7')">7. EVENT-Karten & Würfelsystem</button>
+  <div id="acc7" class="accordion-content">
+    <p>
+      EVENT-Karten repräsentieren zufällige Einflüsse – sowohl positiv als auch negativ. Im JSON
+      besitzen sie neben <code>cost</code> häufig das Feld <code>dice_effect</code> mit drei Pfaden:
+    </p>
+    <ul>
+      <li><code>on_1</code> – kritischer Fehlschlag (Würfelwurf = 1).</li>
+      <li><code>on_normal</code> – normaler Effekt (Würfelwurf = 2–5).</li>
+      <li><code>on_6</code> – kritischer Erfolg (Würfelwurf = 6).</li>
+    </ul>
+    <p>
+      Allgemeine Leitplanken:
+    </p>
+    <ul>
+      <li><b>Negative Events</b> (SOC verliert Punkte) liegen im Bereich von ca. 2–8 Punkten
+          und können bei einer 6 ggf. auf die APT „zurückprallen“.</li>
+      <li><b>Positive Events</b> (SOC gewinnt Punkte) liegen im Bereich von ca. 2–5 Punkten
+          und erhalten bei einer 6 oft einen Bonus (z. B. +2 Punkte und eine zusätzliche SOC-Aktion).</li>
+    </ul>
+    <p>
+      Für Workshops reicht oft die einfache Faustregel: <b>1 = Pech, 2–5 = normal, 6 = Glück</b>.
+      Die konkreten Texte auf den Karten beschreiben den jeweiligen Effekt genauer.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc8')">8. INSIDER & MANAGEMENT</button>
+  <div id="acc8" class="accordion-content">
+    <p>
+      <b>INSIDER</b>-Karten zeigen menschliche Faktoren: Fehler, Sabotage, Unwissen, Politik. Sie können
+      sowohl der APT helfen (z. B. durch Leichtsinn) als auch dem SOC schaden (z. B. durch Misconfig).
+    </p>
+    <p>
+      <b>MANAGEMENT</b>-Karten repräsentieren Entscheidungen, Budgetverschiebungen und Priorisierungen.
+      Typische Effekte:
+    </p>
+    <ul>
+      <li>Budget wird freigegeben → SOC erhält einmalig Punkte oder zusätzliche DEFENSE-Aktionen.</li>
+      <li>Unsichere Ausnahme wird genehmigt → APT erhält Vorteile oder SOC verliert Punkte.</li>
+      <li>Neue Richtlinie wird eingeführt → bestimmte Kartentypen werden in der nächsten Runde verstärkt oder geschwächt.</li>
+    </ul>
+    <p>
+      Diese Karten sind im Balancing bewusst flexibler gehalten, damit sie im Workshop-Kontext
+      situativ interpretiert und als Diskussionsanlass genutzt werden können.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc9')">9. Rundenablauf (vereinfachte Standardsequenz)</button>
+  <div id="acc9" class="accordion-content">
+    <p>
+      Für Trainings und CYREM-Workshops empfiehlt sich ein klarer, aber nicht zu kleinteiliger
+      Rundenablauf. Eine typische Runde besteht aus:
+    </p>
+    <ol>
+      <li><b>Phase 1 – Vorbereitung</b><br>
+          Karten ziehen, bestehende dauerhafte Effekte prüfen, Stages und Marker aktualisieren.</li>
+      <li><b>Phase 2 – APT-Aktion</b><br>
+          APT spielt APT TOOLS (unter Beachtung von <code>tool_class</code> und
+          <code>requires_target_stage</code>) und versucht, das aktuelle Target zu eskalieren.</li>
+      <li><b>Phase 3 – SOC-Reaktion</b><br>
+          SOC spielt DEFENSE-, EVENT-, MANAGEMENT- und ggf. INSIDER-Karten zur Abwehr,
+          Schadensbegrenzung oder Stabilisierung.</li>
+      <li><b>Phase 4 – Auswertung</b><br>
+          Punkte anpassen, Stages von Targets aktualisieren, Würfelwürfe für Events ausführen,
+          MAJOR BREACH / INCIDENT CONTROL prüfen.</li>
+      <li><b>Phase 5 – Aufräumen</b><br>
+          temporäre Effekte entfernen, Ablagestapel organisieren, nächste Runde vorbereiten.</li>
+    </ol>
+    <p>
+      Für komplexere Szenarien (z. B. mehrere gleichzeitige Targets, zusätzliche Ressourcen)
+      können weitere Phasen oder Unterphasen ergänzt werden – das Grundgerüst bleibt jedoch stabil.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc10')">10. Siegbedingungen (APT & SOC)</button>
+  <div id="acc10" class="accordion-content">
+    <p>
+      SOC-PANIC kennt mehrere optionale Siegbedingungen, die je nach Workshop-Szenario gewählt werden können.
+      Typische Endbedingungen sind:
+    </p>
+    <ul>
+      <li><b>APT-Sieg</b>, wenn
+        <ul>
+          <li>ein oder mehrere APT TARGETS Stage 5 erreichen (MAJOR BREACH), oder</li>
+          <li>die SOC-Punkte unter 0 fallen und bis zum Rundenende negativ bleiben.</li>
+        </ul>
+      </li>
+      <li><b>SOC-Sieg</b>, wenn
+        <ul>
+          <li>die APT-Punkte unter 0 fallen und bis zum Rundenende negativ bleiben, oder</li>
+          <li>die Bedingung „INCIDENT CONTROL“ erreicht wird (z. B. durch bestimmte Schlüsselkarten),
+              und anschließend mehrere Runden lang gehalten werden kann.</li>
+        </ul>
+      </li>
+    </ul>
+    <p>
+      Für kurze Runden (z. B. 30–45 Minuten) kann eine feste Rundenzahl definiert werden. Nach Ablauf
+      der letzten Runde gewinnt dann die Seite mit der besseren Gesamtlage oder höherem Punktestand.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc11')">11. Einsatz in CYREM-Workshops</button>
+  <div id="acc11" class="accordion-content">
+    <p>
+      Für CYREM- und ähnliche Trainingsumgebungen kann SOC-PANIC auf unterschiedliche
+      Schwierigkeitsgrade angepasst werden:
+    </p>
+    <ul>
+      <li><b>Einsteiger</b>: nur ein Target, reduzierte Kartenauswahl, weniger Kontereffekte.</li>
+      <li><b>Fortgeschritten</b>: volle Kartensets, Synergien (RECON → LATERAL → IMPACT) aktiv nutzen.</li>
+      <li><b>Experten</b>: mehrere parallele Targets, begrenzte Ressourcen, strenge Siegbedingungen.</li>
+    </ul>
+    <p>
+      Die JSON-Felder (<code>tool_class</code>, <code>requires_target_stage</code>,
+      <code>synergy_with</code>, <code>dice_effect</code>) sind so gestaltet, dass sie in
+      digitalen Umsetzungen, automatisierten Auswertungen oder begleitenden Dashboards
+      direkt weiterverwendet werden können.
+    </p>
+  </div>
+</div>
+
+<div class="accordion-item">
+  <button class="accordion-button" onclick="toggleAccordion('acc12')">12. Glossar & Schlüsselwörter</button>
+  <div id="acc12" class="accordion-content">
+    <p>
+      Wichtige Begriffe im Überblick:
+    </p>
+    <ul>
+      <li><b>MAJOR BREACH</b> – Schwere Kompromittierung, meist über Stage-5-Targets oder bestimmte IMPACT-Karten.</li>
+      <li><b>INCIDENT CONTROL</b> – Zustand, in dem das SOC die Lage beherrscht und Angriffe effektiv eindämmt.</li>
+      <li><b>CHAIN</b> – Karteneffekt, der sich verstärkt, wenn mehrere Karten mit demselben Schlüsselwort im Spiel sind.</li>
+      <li><b>REAKTION</b> – Karte, die außerhalb der normalen Reihenfolge als Antwort auf eine gegnerische Aktion gespielt wird.</li>
+      <li><b>Konter</b> – Effekte, die gegnerische Karten neutralisieren oder deren Effekte verhindern.</li>
+    </ul>
+    <p>
+      Alle weiteren Details werden künftig in Ergänzungsblättern, Beispiel-Szenarien und
+      Karten-Referenzen vertieft. Dieses Regelwerk bildet den klaren, reduzierten Kern
+      für realistische SOC-vs-APT-Simulationen.
+    </p>
+  </div>
+</div>

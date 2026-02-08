@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SOC-PANIC – Mobile Mockup V9</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* =========================
+       GLOBAL / BACKGROUND
+       ========================= */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 140vw;
+      height: 140vh;
+      background: url("/images/soc-panic_logo_background_04.png") no-repeat center center;
+      background-size: cover;
+      opacity: 0.12;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 120vw;
+      height: 120vh;
+      background: url("/images/soc-panic_logo_02.png") no-repeat center center;
+      background-size: contain;
+      opacity: 0.18;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: 10px 0 30px;
+    }
+
+    .inner {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 8px;
+    }
+
+    /* =========================
+       HEADER "SOC Übersicht"
+       ========================= */
+    .soc-header {
+      border-radius: 18px;
+      border: 2px solid #00C6A3;
+      box-shadow: 0 0 18px rgba(0,198,163,0.45);
+      background: radial-gradient(circle at top left, rgba(0,198,163,0.25), rgba(0,0,0,0.9));
+      padding: 14px 16px 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .soc-header-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      text-shadow: 0 0 10px rgba(0,0,0,0.9);
+    }
+
+    .soc-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .soc-pill {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 2px solid rgba(0,198,163,0.4);
+      background: rgba(0,0,0,0.7);
+      font-size: 0.95rem;
+    }
+
+    .soc-pill-label {
+      opacity: 0.9;
+    }
+
+    .soc-pill-value {
+      font-weight: 800;
+      color: #00ff99;
+      text-shadow: 0 0 8px rgba(0,255,153,0.7);
+    }
+
+    .soc-pill.phase .soc-pill-value {
+      color: #00C6FF;
+    }
+
+    .soc-subline {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .section-title {
+      margin: 12px 2px 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(0,0,0,0.8);
+    }
+
+/* =========================
+   MINI-KARTEN GRID (3 pro Reihe wie vorher)
+   ========================= */
+/* MINI-KARTEN GRID: Breite wie vorher */
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* HARDCODED Mini-Karten, absolut identische Höhe */
+.mini-card {
+  width: 100%;
+  height: 92px;                 /* ← exakt gleiche Höhe */
+  border-radius: 14px;
+  padding: 6px 6px 8px;
+  border: 2px solid #6bcf63;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;             /* ← verhindert Überlauf */
+  box-shadow: 0 0 8px rgba(0,0,0,0.6);
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.mini-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 14px rgba(255,255,255,0.25);
+}
+
+/* Icon + Kategorie */
+.mini-card-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  line-height: 0.9rem;          /* ← feste Zeilenhöhe */
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.mini-card-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Titel (2 Zeilen, exakt gleiche Höhe) */
+.mini-card-title {
+  height: 28px;                 /* ← fixe Höhe = immer identisch */
+  line-height: 1.05rem;         /* ← Safari-safe */
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;             /* ← niemals wachsen */
+}
+
+/* Kosten/Info (fixe Höhe) */
+.mini-card-cost {
+  font-size: 0.72rem;
+  line-height: 0.9rem;          /* ← wichtig für Einheitlichkeit */
+  height: 14px;                 /* ← fixe Footer-Texthöhe */
+  opacity: 0.85;
+}
+
+/* Randfarben */
+.mini-card.soc        { border-color: #6bcf63; }
+.mini-card.tool       { border-color: #1a1aff; }
+.mini-card.event      { border-color: #f45b5b; }
+.mini-card.insider    { border-color: #f2c94c; }
+.mini-card.management { border-color: #9ef014; }
+
+    /* =========================
+       GROSSE KARTE – ORIGINAL LAYOUT
+       ========================= */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 63 / 88;
+      border-radius: 22px;
+      overflow: hidden;
+      color: #f5f7fa;
+      display: flex;
+      flex-direction: column;
+      background: #021015 url("/images/background01.png") center/cover no-repeat;
+      box-shadow: 0 0 18px rgba(0,0,0,0.7);
+      transition: transform .25s ease, box-shadow .25s ease;
+      border: 4px solid #f28c28;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.14);
+      z-index: 1;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      padding: 8px 10px 64px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .card-cost-badge {
+      min-width: 32px;
+      height: 32px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid currentColor;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-category-title {
+      flex: 1;
+      text-align: center;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      opacity: 0.95;
+      padding: 0 4px;
+    }
+
+    .card-header-icon {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px rgba(0,0,0,0.7));
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 4px 0;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .card-body {
+      margin-top: 4px;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid var(--meta-color, #00faff);
+      border-radius: 10px;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.03) 0px,
+          rgba(255,255,255,0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      color: #ffffff;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .card-bottom-row {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-footer-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #e0e6ee;
+    }
+
+    .card-points-circle {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      background: rgba(4,21,28,0.9);
+    }
+
+    /* Rahmenfarben je Typ */
+    .card-event      { border-color: #f45b5b; box-shadow: 0 0 20px rgba(244,91,91,0.35); --meta-color:#f45b5b; }
+    .card-soc        { border-color: #6bcf63; box-shadow: 0 0 20px rgba(107,207,99,0.28); --meta-color:#6bcf63; }
+    .card-tool       { border-color: #1a1aff; box-shadow: 0 0 20px rgba(26,26,255,0.35); --meta-color:#1a1aff; }
+    .card-management { border-color: #9ef014; box-shadow: 0 0 20px rgba(158,240,20,0.35); --meta-color:#9ef014; }
+    .card-insider    { border-color: #f2c94c; box-shadow: 0 0 20px rgba(242,201,76,0.35); --meta-color:#f2c94c; }
+
+    .card-dice-flex {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid var(--meta-color, #00faff);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.04) 0px,
+        rgba(255,255,255,0.04) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      color: #ffffff;
+    }
+
+    .dice-icon {
+      font-size: 2rem;
+      line-height: 1;
+      margin-top: 4px;
+    }
+
+    .dice-lines div {
+      font-size: 0.85rem;
+      line-height: 1.25;
+    }
+
+    /* =========================
+       EFFEKTE-PANELS
+       ========================= */
+    .panel {
+      border-radius: 16px;
+      border: 2px solid #00C6A3;
+      padding: 10px 12px 12px;
+      margin-top: 10px;
+      background: rgba(0,0,0,0.8);
+      box-shadow: 0 0 16px rgba(0,198,163,0.35);
+      font-size: 0.95rem;
+    }
+
+    .panel-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .effect-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .effect-list li {
+      margin-bottom: 3px;
+    }
+
+    .apt-panel {
+      border-color: #f45b5b;
+      box-shadow: 0 0 16px rgba(244,91,91,0.35);
+    }
+
+    .apt-phase-label {
+      font-weight: 700;
+      color: #ff7777;
+    }
+
+    /* =========================
+       OVERLAY (GROßE KARTE)
+       ========================= */
+    .card-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-overlay.active {
+      display: flex;
+    }
+
+    .card-overlay-inner {
+      position: relative;
+      max-width: min(420px, 94vw);
+      width: 94vw;
+    }
+
+    .overlay-close {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0,0,0,0.7);
+      z-index: 5;
+    }
+
+    .overlay-card-slot .card {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    /* =========================
+       RESPONSIVE
+       ========================= */
+    @media (min-width: 700px) {
+      .inner {
+        max-width: 640px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <div class="inner">
+            <!-- SOC STATUS -->
+            <section class="soc-header">
+                <h1 class="soc-header-title">SOC Übersicht – aktuelle Runde</h1>
+                <div class="soc-header-row">
+                    <div class="soc-pill">
+                        <span class="soc-pill-label">SOC-Punkte</span>
+                        <span class="soc-pill-value">38</span>
+                    </div>
+                    <div class="soc-pill">
+                        <span class="soc-pill-label">Runde</span>
+                        <span class="soc-pill-value">4</span>
+                    </div>
+                    <div class="soc-pill phase">
+                        <span class="soc-pill-label">Phase</span>
+                        <span class="soc-pill-value">SOC Action</span>
+                    </div>
+                </div>
+                <p class="soc-subline">Handkartenlimit: 7 • APT ist in Phase: <strong>Execution</strong></p>
+            </section>
+            <!-- MINI-KARTEN GRID -->
+            <h2 class="section-title">Handkarten (7/7)</h2>
+            <div class="mini-grid">
+                <button class="mini-card soc" data-card-id="card1">
+                    <div class="mini-card-header">
+                        <img src="/icons/defense.png" class="mini-card-icon" alt="DEFENSE">
+                        <span>Defense</span>
+                    </div>
+                    <div class="mini-card-title">Phishing Awareness Training</div>
+                    <div class="mini-card-cost">Wert: +4</div>
+                </button>
+                <button class="mini-card soc" data-card-id="card2">
+                    <div class="mini-card-header">
+                        <img src="/icons/defense.png" class="mini-card-icon" alt="DEFENSE">
+                        <span>Defense</span>
+                    </div>
+                    <div class="mini-card-title">Secure Backup Restore</div>
+                    <div class="mini-card-cost">Wert: +13</div>
+                </button>
+                <button class="mini-card tool" data-card-id="card3">
+                    <div class="mini-card-header">
+                        <img src="/icons/tool.png" class="mini-card-icon" alt="TOOL">
+                        <span>Tool</span>
+                    </div>
+                    <div class="mini-card-title">SOAR Plattform</div>
+                    <div class="mini-card-cost">Kosten: 20</div>
+                </button>
+                <button class="mini-card tool" data-card-id="card4">
+                    <div class="mini-card-header">
+                        <img src="/icons/tool.png" class="mini-card-icon" alt="TOOL">
+                        <span>Tool</span>
+                    </div>
+                    <div class="mini-card-title">Asset Inventory Scanner</div>
+                    <div class="mini-card-cost">Kosten: 8</div>
+                </button>
+                <button class="mini-card event" data-card-id="card5">
+                    <div class="mini-card-header">
+                        <img src="/icons/event.png" class="mini-card-icon" alt="EVENT">
+                        <span>Event</span>
+                    </div>
+                    <div class="mini-card-title">NOC/SOC Zusammenarbeit</div>
+                    <div class="mini-card-cost">Würfel-Effekt</div>
+                </button>
+                <button class="mini-card insider" data-card-id="card6">
+                    <div class="mini-card-header">
+                        <img src="/icons/insider.png" class="mini-card-icon" alt="INSIDER">
+                        <span>Insider</span>
+                    </div>
+                    <div class="mini-card-title">Service Account mit Domain Admin</div>
+                    <div class="mini-card-cost">APT: +6</div>
+                </button>
+                <button class="mini-card management" data-card-id="card7">
+                    <div class="mini-card-header">
+                        <img src="/icons/management.png" class="mini-card-icon" alt="MANAGEMENT">
+                        <span>Mgmt</span>
+                    </div>
+                    <div class="mini-card-title">Der Kuchenmeister</div>
+                    <div class="mini-card-cost">SOC-Boost</div>
+                </button>
+            </div>
+            <!-- SOC-EFFEKTE -->
+            <section class="panel">
+                <div class="panel-title">🛡️ Aktive SOC-Effekte</div>
+                <ul class="effect-list">
+                    <li><strong>EDR Plattform</strong> negiert die nächste INSIDER/BUG-Karte.</li>
+                    <li><strong>Asset Inventory Scanner</strong> gibt aktuell <strong>+2 Punkte</strong> (2 DEFENSE-Karten aktiv).</li>
+                    <li><strong>SOAR Plattform</strong> ist bereit, einen negativen Eventeffekt zu überspringen.</li>
+                </ul>
+            </section>
+            <!-- APT-STATUS -->
+            <section class="panel apt-panel">
+                <div class="panel-title">💀 APT – Aktuelle Phase</div>
+                <p>
+                    <span class="apt-phase-label">Phase:</span> Execution • APT-Punkte: <strong>24</strong>
+                </p>
+                <p style="margin-top:4px;">
+                    Nächste erwartete Aktion: Einsatz von <strong>APT Tools</strong> gegen deine Perimeter-Defense.
+                </p>
+            </section>
+            <!-- VERSTECKTE ORIGINAL-KARTEN FÜR OVERLAY -->
+            <div id="full-cards" style="display:none;">
+                <!-- 1: DEFENSE – Phishing Awareness Training -->
+                <div id="card1" class="card card-soc">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">-4</div>
+                            <div class="card-category-title">DEFENSE</div>
+                            <img class="card-header-icon" src="/icons/defense.png" alt="DEFENSE">
+                        </div>
+                        <h3 class="card-title">Phishing Awareness Training</h3>
+                        <p class="card-body">
+                            Mitarbeiter senden verdächtige E-Mails deutlich schneller an das SOC.<br>
+                            Die Erfolgsquote von Angriffen sinkt drastisch.<br><br>
+                            Das SOC-Team gewinnt 4 Punkte.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Sicherheitskultur</span>
+                    </div>
+                </div>
+                <!-- 2: DEFENSE – Secure Backup Restore -->
+                <div id="card2" class="card card-soc">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">-13</div>
+                            <div class="card-category-title">DEFENSE</div>
+                            <img class="card-header-icon" src="/icons/defense.png" alt="DEFENSE">
+                        </div>
+                        <h3 class="card-title">Secure Backup Restore</h3>
+                        <p class="card-body">
+                            Mehrere Systeme werden erfolgreich aus gesicherten Backups wiederhergestellt.<br>
+                            Datenverlust bleibt minimal.<br><br>
+                            Das SOC-Team gewinnt 13 Punkte.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Datenwiederherstellung</span>
+                    </div>
+                </div>
+                <!-- 3: TOOL – SOAR Plattform -->
+                <div id="card3" class="card card-tool">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">20</div>
+                            <div class="card-category-title">TOOL</div>
+                            <img class="card-header-icon" src="/icons/tool.png" alt="TOOL">
+                        </div>
+                        <h3 class="card-title">SOAR Plattform</h3>
+                        <p class="card-body">
+                            Automatisiert Abläufe und Tickets – du gewinnst wertvolle Zeit.<br><br>
+                            Effekt: +5 Punkte und überspringe einen negativen Eventeffekt.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Kosten: 20 Punkte</span>
+                    </div>
+                </div>
+                <!-- 4: TOOL – Asset Inventory Scanner -->
+                <div id="card4" class="card card-tool">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">8</div>
+                            <div class="card-category-title">TOOL</div>
+                            <img class="card-header-icon" src="/icons/tool.png" alt="TOOL">
+                        </div>
+                        <h3 class="card-title">Asset Inventory Scanner</h3>
+                        <p class="card-body">
+                            Du findest endlich heraus, was wirklich alles im Netzwerk hängt.<br><br>
+                            Effekt: Alle weiteren Event/Glitch-Karten kosten 1 Punkt weniger.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Kosten: 8 Punkte</span>
+                    </div>
+                </div>
+                <!-- 5: EVENT – NOC/SOC Zusammenarbeit -->
+                <div id="card5" class="card card-event">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">-2</div>
+                            <div class="card-category-title">EVENT</div>
+                            <img class="card-header-icon" src="/icons/event.png" alt="EVENT">
+                        </div>
+                        <h3 class="card-title">NOC/SOC Zusammenarbeit</h3>
+                        <p class="card-body">
+                            NOC und SOC koordinieren sich hervorragend bei einem Zwischenfall.<br><br>
+                            Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt.
+                        </p>
+                        <div class="card-dice-flex">
+                            <div class="dice-icon">🎲</div>
+                            <div class="dice-lines">
+                                <div>1: SOC –2 Punkte</div>
+                                <div>2–5: Nichts</div>
+                                <div>6: Bonus +6 Punkte</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Positives Ereignis</span>
+                    </div>
+                </div>
+                <!-- 6: INSIDER – Service Account -->
+                <div id="card6" class="card card-insider">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">0</div>
+                            <div class="card-category-title">INSIDER</div>
+                            <img class="card-header-icon" src="/icons/insider.png" alt="INSIDER">
+                        </div>
+                        <h3 class="card-title">Service Account mit Domain Admin</h3>
+                        <p class="card-body">
+                            Ein Dienstaccount hat mehr Rechte als dein SOC-Lead.<br><br>
+                            Effekt: APT erhält +6 Punkte.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Konter: Privilege Review</span>
+                    </div>
+                </div>
+                <!-- 7: MANAGEMENT – Der Kuchenmeister -->
+                <div id="card7" class="card card-management">
+                    <div class="card-content">
+                        <div class="card-header-line">
+                            <div class="card-cost-badge">0</div>
+                            <div class="card-category-title">MANAGEMENT</div>
+                            <img class="card-header-icon" src="/icons/management.png" alt="MANAGEMENT">
+                        </div>
+                        <h3 class="card-title">Der Kuchenmeister</h3>
+                        <p class="card-body">
+                            Das Management bringt Kuchen ins SOC. Motivationsschub für das gesamte Team.<br><br>
+                            Das SOC-Team gewinnt 4 Punkte.<br>
+                            Eine DEFENSE-Karte der Wahl kostet diese Runde 0.
+                        </p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">Kostenlos, aber mächtig</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- OVERLAY -->
+    <div id="card-overlay" class="card-overlay" aria-hidden="true">
+        <div class="card-overlay-inner">
+            <button class="overlay-close" type="button" aria-label="Karte schließen">×</button>
+            <div class="overlay-card-slot"></div>
+        </div>
+    </div>
+    <script>
+    (function() {
+        const miniCards = document.querySelectorAll('.mini-card');
+        const overlay = document.getElementById('card-overlay');
+        const slot = overlay.querySelector('.overlay-card-slot');
+        const closeBtn = overlay.querySelector('.overlay-close');
+        const fullCardsContainer = document.getElementById('full-cards');
+
+        function openCard(cardId) {
+            const original = fullCardsContainer.querySelector('#' + cardId);
+            if (!original) return;
+            const clone = original.cloneNode(true);
+            slot.innerHTML = "";
+            slot.appendChild(clone);
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeOverlay() {
+            overlay.classList.remove('active');
+            overlay.setAttribute('aria-hidden', 'true');
+            slot.innerHTML = "";
+        }
+
+        miniCards.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-card-id');
+                openCard(id);
+            });
+        });
+
+        closeBtn.addEventListener('click', closeOverlay);
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                closeOverlay();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                closeOverlay();
+            }
+        });
+    })();
+    </script>
+</body>
+
+</html>

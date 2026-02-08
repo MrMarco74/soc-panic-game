@@ -1,0 +1,231 @@
+/* =========================================
+   SOC-PANIC – CARDS EFFECTS PACK
+   Effects: Glitch Text, Holo Icons, Circuit Glow
+   ========================================= */
+
+
+
+/* ================================
+   2) HOLO ICONS (HOLOGRAPHIC SHIMMER)
+   ================================ */
+
+.holo-icon {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+}
+
+.holo-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.2) 0%,
+        rgba(255,255,255,0) 40%,
+        rgba(255,255,255,0.35) 60%,
+        rgba(255,255,255,0) 100%
+    );
+    background-size: 200% 200%;
+    mix-blend-mode: screen;
+    animation: holoShimmer 3.5s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes holoShimmer {
+    0%   { background-position: 200% 0%; }
+    100% { background-position: -200% 0%; }
+}
+
+/* Use this with card-header-icon or card-top-icon */
+.card-header-icon.holo-icon,
+.card-top-icon.holo-icon {
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.2));
+}
+
+
+
+/* ================================
+   3) CIRCUIT GLOW (PCB PULSE) – OPTIMIERT
+   ================================ */
+
+.circuit-glow {
+    position: relative;
+    background-blend-mode: lighten;
+
+    animation: circuitPulse 9s infinite ease-in-out;
+    opacity: 0.85;
+}
+
+@keyframes circuitPulse {
+    0%, 100% {
+        filter: brightness(1.02) saturate(1.02);
+        background-position: center;
+    }
+    50% {
+        filter: brightness(1.08) saturate(1.05);
+        background-position: calc(50% + 3px) calc(50% + 3px);
+    }
+}
+
+
+
+/* =========================================
+   KATEGORIE-BASIERTER HOLO-FARBWECHSEL
+   ========================================= */
+
+.card .holo-icon::after {
+    mix-blend-mode: screen;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 6px var(--meta-color));
+}
+
+/* optionaler Farbtint */
+.card .holo-icon {
+    filter: hue-rotate(0deg) saturate(1.4);
+    animation: holoColorShift 6s infinite linear;
+}
+
+@keyframes holoColorShift {
+    0%   { filter: hue-rotate(0deg)   saturate(1.3); }
+    50%  { filter: hue-rotate(20deg)  saturate(1.8); }
+    100% { filter: hue-rotate(0deg)   saturate(1.3); }
+}
+
+
+
+/* =========================================
+   DATASTREAM EFFECT (CYBER MATRIX SCAN)
+   ========================================= */
+
+.data-stream {
+    position: relative;
+    overflow: hidden;
+}
+
+.data-stream::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -6px;
+    height: 100%;
+    width: 4px;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        var(--meta-color),
+        transparent
+    );
+    opacity: 0.4;
+    animation: datastreamMove 3.5s infinite linear;
+}
+
+@keyframes datastreamMove {
+    0%   { left: -6px; }
+    100% { left: calc(100% + 6px); }
+}
+
+
+
+/* =========================================
+   HOVER HOLOGRAM SWEEP
+   ========================================= */
+
+.holo-hover {
+    position: relative;
+    overflow: hidden;
+}
+
+.holo-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255,255,255,0.25) 35%,
+        transparent 70%
+    );
+    opacity: 0;
+    transform: translateX(-120%);
+    transition: all 0.5s ease;
+}
+
+.holo-hover:hover::after {
+    opacity: 0.9;
+    transform: translateX(120%);
+}
+
+
+
+/* =========================================
+   VERSION 2 – ANIMATED PCB TRACES
+   ========================================= */
+
+.pcb-anim {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Leuchtpunkte (Elektronenimpulse) */
+.pcb-anim::before {
+    content: "";
+    position: absolute;
+    width: 140%;
+    height: 140%;
+    top: -20%;
+    left: -20%;
+    pointer-events: none;
+
+	background:
+	    radial-gradient(circle, color-mix(in srgb, var(--meta-color) 30%, transparent) 0%, transparent 70%) 0 0,
+	    radial-gradient(circle, color-mix(in srgb, var(--meta-color) 25%, transparent) 0%, transparent 75%) 40% 25%,
+	    radial-gradient(circle, color-mix(in srgb, var(--meta-color) 20%, transparent) 0%, transparent 75%) 70% 60%,
+	    radial-gradient(circle, color-mix(in srgb, var(--meta-color) 20%, transparent) 0%, transparent 75%) 25% 80%;
+
+    background-size: 8px 8px;
+    background-repeat: no-repeat;
+    opacity: 0.18;
+
+    animation: pcbTraceMove 8s infinite linear;
+}
+
+/* Leichte Lichtstriche (Stromimpulse) */
+.pcb-anim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background:
+        linear-gradient(130deg,
+            transparent 0%,
+            color-mix(in srgb, var(--meta-color) 40%, transparent) 20%,
+            transparent 40%),
+        linear-gradient(200deg,
+            transparent 20%,
+            color-mix(in srgb, var(--meta-color) 35%, transparent) 35%,
+            transparent 70%);
+
+    opacity: 0.12;
+    mix-blend-mode: lighten;
+
+    animation: pcbSweep 9s infinite ease-in-out;
+}
+
+@keyframes pcbTraceMove {
+    0%   { transform: translate(0%, 0%); }
+    100% { transform: translate(20%, 10%); }
+}
+
+@keyframes pcbSweep {
+    0%   { opacity: 0.2; transform: scale(1); }
+    50%  { opacity: 0.35; transform: scale(1.03); }
+    100% { opacity: 0.2; transform: scale(1); }
+}
+
+
+
+/* ================================
+   END EFFECT PACK
+   ================================ */

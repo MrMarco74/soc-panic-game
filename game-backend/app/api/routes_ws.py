@@ -1,0 +1,320 @@
+import logging
+import uuid
+
+from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import Settings
+from app.database import async_session_factory
+from app.api.deps import get_settings
+from app.engine.game_engine import GameEngine
+from app.models.db_models import GameState, Player, Room
+from app.recorder import recorder
+from app.rooms import room_manager
+from app.ws.broadcaster import manager
+
+logger = logging.getLogger("recorder")
+
+RECORDED_ACTIONS = frozenset({
+    "play_card", "buy_card", "advance_phase", "advance_stage",
+    "choose_target", "counter", "decline_counter", "dice_roll", "discard",
+})
+
+router = APIRouter()
+
+
+@router.websocket("/ws/{room_code}/{player_id}")
+async def websocket_endpoint(
+    ws: WebSocket,
+    room_code: str,
+    player_id: str,
+    token: str = Query(...),
+):
+    await ws.accept()
+
+    settings = Settings()
+
+    # Validate connection
+    async with async_session_factory() as db:
+        try:
+            player = await room_manager.reconnect(db, room_code, uuid.UUID(player_id), token)
+        except ValueError as e:
+            await ws.send_json({"type": "error", "data": {"message": str(e)}})
+            await ws.close()
+            return
+
+    manager.connect(room_code, player_id, ws)
+
+    # Send initial state
+    async with async_session_factory() as db:
+        await manager.broadcast_state(db, room_code)
+
+    try:
+        while True:
+            data = await ws.receive_json()
+            msg_type = data.get("type", "")
+            msg_data = data.get("data", {})
+
+            async with async_session_factory() as db:
+                try:
+                    # --- Recording: capture state before action ---
+                    snapshot_before = None
+                    gs_id_for_rec = None
+                    if msg_type in RECORDED_ACTIONS:
+                        room_q = await db.execute(
+                            select(Room).where(Room.room_code == room_code)
+                        )
+                        room_obj = room_q.scalar_one_or_none()
+                        if room_obj:
+                            gs_q = await db.execute(
+                                select(GameState).where(
+                                    GameState.room_id == room_obj.id
+                                )
+                            )
+                            gs_obj = gs_q.scalar_one_or_none()
+                            if gs_obj:
+                                gs_id_for_rec = gs_obj.id
+                                snapshot_before = await recorder.snapshot(
+                                    db, gs_id_for_rec
+                                )
+
+                    result = await _handle_message(
+                        db, settings, room_code, player_id, msg_type, msg_data
+                    )
+
+                    # --- Recording: capture state after action ---
+                    if (
+                        snapshot_before is not None
+                        and gs_id_for_rec is not None
+                        and result is not None
+                        and not result.get("error")
+                    ):
+                        snapshot_after = await recorder.snapshot(db, gs_id_for_rec)
+                        if snapshot_after:
+                            # Determine player role from snapshot
+                            p_role = "UNKNOWN"
+                            for p in snapshot_before.players:
+                                if p.player_id == player_id:
+                                    p_role = p.role
+                                    break
+                            await recorder.record_turn(
+                                game_id=str(gs_id_for_rec),
+                                player_id=player_id,
+                                player_role=p_role,
+                                action_type=msg_type,
+                                action_data=msg_data,
+                                state_before=snapshot_before,
+                                state_after=snapshot_after,
+                                result=result,
+                            )
+
+                    if result and result.get("error"):
+                        await ws.send_json({"type": "error", "data": result})
+                    else:
+                        # Broadcast updated state after any state change
+                        await manager.broadcast_state(db, room_code)
+
+                        # Send specific events
+                        if result:
+                            if result.get("pending_dice"):
+                                await manager.broadcast_event(
+                                    room_code, "dice_needed", {"card": result.get("card")}
+                                )
+                            if result.get("game_over"):
+                                if gs_id_for_rec:
+                                    await recorder.end_game(str(gs_id_for_rec))
+                                await manager.broadcast_event(
+                                    room_code, "game_over", result["game_over"]
+                                )
+                            if result.get("countered"):
+                                await manager.broadcast_event(
+                                    room_code, "counter_result",
+                                    {"countered": True, "card": result.get("counter_card")}
+                                )
+                except ValueError as e:
+                    await ws.send_json({"type": "error", "data": {"message": str(e)}})
+
+    except WebSocketDisconnect:
+        manager.disconnect(room_code, player_id)
+        async with async_session_factory() as db:
+            await room_manager.disconnect(db, room_code, uuid.UUID(player_id))
+            await manager.broadcast_event(room_code, "player_left", {"player_id": player_id})
+
+
+async def _handle_message(
+    db: AsyncSession,
+    settings: Settings,
+    room_code: str,
+    player_id: str,
+    msg_type: str,
+    msg_data: dict,
+) -> dict:
+    """Route incoming WebSocket messages to handlers."""
+    engine = GameEngine(db, settings)
+    pid = uuid.UUID(player_id)
+
+    # Get game state
+    room_result = await db.execute(select(Room).where(Room.room_code == room_code))
+    room = room_result.scalar_one_or_none()
+    if not room:
+        return {"error": "Room not found"}
+
+    gs_result = await db.execute(select(GameState).where(GameState.room_id == room.id))
+    gs = gs_result.scalar_one_or_none()
+
+    # Auto-resolve expired counter windows
+    if gs:
+        expired = await engine.resolve_expired_counters(gs.id)
+        if expired:
+            await db.commit()
+            for exp in expired:
+                await manager.broadcast_event(
+                    room_code, "counter_expired",
+                    {"card": exp.get("card", {})},
+                )
+
+    if msg_type == "choose_target":
+        target_id = msg_data.get("target_card_id")
+        await engine.apt_choose_target(gs.id, pid, target_id)
+        return {}
+
+    elif msg_type == "advance_phase":
+        new_phase = await engine.advance_phase(gs.id)
+        return {"phase": new_phase}
+
+    elif msg_type == "buy_card":
+        category = msg_data.get("category")
+        card = await engine.buy_card(gs.id, pid, category)
+        return {"card": card}
+
+    elif msg_type == "play_card":
+        card_instance_id = msg_data.get("card_instance_id")
+        return await engine.play_card(gs.id, pid, card_instance_id)
+
+    elif msg_type == "advance_stage":
+        target_stage = msg_data.get("target_stage")
+        return await engine.advance_stage(gs.id, pid, target_stage)
+
+    elif msg_type == "counter":
+        card_instance_id = msg_data.get("card_instance_id")
+        return await engine.attempt_counter(gs.id, pid, card_instance_id)
+
+    elif msg_type == "decline_counter":
+        return await engine.decline_counter(gs.id)
+
+    elif msg_type == "dice_roll":
+        roll = msg_data.get("roll")
+        result = await engine.resolve_dice(gs.id, roll)
+        await manager.broadcast_event(room_code, "dice_result", result)
+        return result
+
+    elif msg_type == "discard":
+        card_ids = msg_data.get("card_instance_ids", [])
+        return await engine.discard_cards(gs.id, pid, card_ids)
+
+    elif msg_type == "cyrem_select":
+        scenario_id = msg_data.get("scenario_id")
+        room.active_scenario_id = scenario_id
+        await db.commit()
+        return {}
+
+    elif msg_type == "cyrem_inject":
+        from app.models.db_models import GameLog
+        text = msg_data.get("text", "")
+        if gs:
+            log = GameLog(
+                game_state_id=gs.id,
+                entry_type="cyrem",
+                message=f"[CYREM Inject] {text}",
+                visible_to=["GM", "CYREM"],
+            )
+            db.add(log)
+            await db.commit()
+        return {}
+
+    elif msg_type == "cyrem_eval_toggle":
+        key = msg_data.get("key")
+        value = msg_data.get("value")
+        checklist = dict(room.eval_checklist or {})
+        checklist[key] = value
+        room.eval_checklist = checklist
+        await db.commit()
+        return {}
+
+    elif msg_type == "cyrem_notes":
+        room.cyrem_notes = msg_data.get("text", "")
+        await db.commit()
+        return {}
+
+    elif msg_type == "ready":
+        # Toggle ready state
+        player = await db.get(Player, pid)
+        if not player:
+            return {"error": "Player not found"}
+        player.ready = not player.ready
+        await db.flush()
+
+        # Check if all players are ready (need at least SOC + APT)
+        from sqlalchemy.orm import selectinload
+        room_result = await db.execute(
+            select(Room).where(Room.room_code == room_code).options(selectinload(Room.players))
+        )
+        fresh_room = room_result.scalar_one()
+        players = fresh_room.players
+        has_soc = any(p.role == "SOC" for p in players)
+        has_apt = any(p.role == "APT" for p in players)
+        all_ready = all(p.ready for p in players if p.role in ("SOC", "APT"))
+
+        if has_soc and has_apt and all_ready and fresh_room.status == "LOBBY":
+            # Auto-start the game
+            fresh_room.status = "IN_GAME"
+            engine = GameEngine(db, settings)
+            await engine.setup_game(fresh_room.id)
+            await db.commit()
+            await manager.broadcast_state(db, room_code)
+
+            # Start recording
+            gs_q = await db.execute(
+                select(GameState).where(GameState.room_id == fresh_room.id)
+            )
+            gs_for_rec = gs_q.scalar_one_or_none()
+            if gs_for_rec:
+                player_ids = [str(p.id) for p in players if p.role in ("SOC", "APT")]
+                await recorder.start_game(
+                    str(gs_for_rec.id), room_code, player_ids
+                )
+
+            return {"auto_started": True}
+
+        await db.commit()
+        return {"ready": player.ready}
+
+    elif msg_type == "end_game":
+        if gs:
+            await recorder.end_game(str(gs.id))
+            gs.phase = "GAME_OVER"
+            gs.winner = "NONE"
+            gs.win_reason = "game_ended_by_player"
+            room.status = "FINISHED"
+            await db.commit()
+            await manager.broadcast_event(
+                room_code, "game_over",
+                {"winner": "NONE", "reason": "Spiel wurde manuell beendet."},
+            )
+        return {}
+
+    elif msg_type == "pause":
+        room.paused = True
+        await db.commit()
+        await manager.broadcast_event(room_code, "game_paused", {})
+        return {}
+
+    elif msg_type == "resume":
+        room.paused = False
+        await db.commit()
+        await manager.broadcast_event(room_code, "game_resumed", {})
+        return {}
+
+    else:
+        return {"error": f"Unknown message type: {msg_type}"}

@@ -1,0 +1,1496 @@
+[
+  {
+    "id": "event_mit_der_falschen_spur",
+    "category": "EVENT",
+    "title": "Mit der falschen Spur",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das SOC-Team interpretiert eine harmlose Warnung als kritisches Ereignis.",
+      "Du nutzt die Gelegenheit und lenkst die Aufmerksamkeit vom eigentlichen Angriff ab.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Ablenkung",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_kpi_terror",
+    "category": "EVENT",
+    "title": "KPI Terror",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Management fordert pl\u00f6tzlich t\u00e4gliche KPI-Berichte \u00fcber Sicherheitsvorf\u00e4lle.",
+      "SOC-Analysten verbringen mehr Zeit mit Excel als mit der Abwehr.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Management-Druck",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_gebrauchtgeraete_falle",
+    "category": "EVENT",
+    "title": "Gebraucht Ger\u00e4te Falle",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Mitarbeiter kauft ein g\u00fcnstiges, gebrauchtes Firmenhandy von eBay.",
+      "Darauf befindet sich bereits eine Backdoor.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Hardware-Risiko",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_intranet_aktualisierung",
+    "category": "EVENT",
+    "title": "Intranet Aktualisierung",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Das Intranet wird ohne Vorwarnung umgestellt.",
+      "Wichtige Dokumentationen sind pl\u00f6tzlich verschwunden.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Informationsverlust",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_falscher_alarm",
+    "category": "EVENT",
+    "title": "Falscher Alarm",
+    "icon": "event.png",
+    "cost": 2,
+    "text": [
+      "Ein externer Scanner wird f\u00fcr einen Angriff gehalten.",
+      "Das Team verbringt unn\u00f6tig Zeit in der Analyse.",
+      "Das SOC-Team verliert 1 Punkt."
+    ],
+    "footer": "Fehlinterpretation",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_bug_in_ticket_system",
+    "category": "EVENT",
+    "title": "Bug im Ticket System",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das Ticketsystem sortiert Vorf\u00e4lle falsch zu.",
+      "Analysten bearbeiten unwichtige Tickets zuerst.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Priorisierungsfehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_passwort_reset_chaos",
+    "category": "EVENT",
+    "title": "Passwort Reset Chaos",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Ein fehlerhaftes Update setzt zuf\u00e4llig Passw\u00f6rter zur\u00fcck.",
+      "Die Supporthotline wird \u00fcberrannt.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Update-Fehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_monitoring_ausfall",
+    "category": "EVENT",
+    "title": "Monitoring Ausfall",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Das zentrale Monitoring-System f\u00e4llt f\u00fcr mehrere Stunden aus.",
+      "Angriffe bleiben in dieser Zeit unbemerkt.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Blindflug",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_ausserplanmaessiges_audit",
+    "category": "EVENT",
+    "title": "Au\u00dferplanm\u00e4\u00dfiges Audit",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Die Revision k\u00fcndigt ein unangek\u00fcndigtes Audit an.",
+      "Das SOC-Team verliert Arbeitszeit f\u00fcr Dokumentationsaufbereitung.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Audit-Druck",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_usb_stick_im_flur",
+    "category": "EVENT",
+    "title": "USB-Stick im Flur",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Ein Mitarbeiter findet einen USB-Stick und steckt ihn an seinen Rechner.",
+      "Der Stick enth\u00e4lt Malware.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Social Engineering",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_fehlkonfigurierte_firewall",
+    "category": "EVENT",
+    "title": "Fehlkonfig. Firewall",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Firewall-Update \u00f6ffnet unbeabsichtigt einen Port nach au\u00dfen.",
+      "Angreifer nutzen die L\u00fccke sofort.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Konfigurationsfehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_patchday_verzoegerung",
+    "category": "EVENT",
+    "title": "Patchday Verz\u00f6gerung",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Mehrere kritische Patches k\u00f6nnen nicht rechtzeitig eingespielt werden.",
+      "Angriffsfl\u00e4che vergr\u00f6\u00dfert sich.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Patchproblem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_wechsel_des_ciso",
+    "category": "EVENT",
+    "title": "Wechsel des CISO",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Die Sicherheitsstrategie wird spontan neu ausgerichtet.",
+      "Das Team ist mehrere Wochen unklar \u00fcber Priorit\u00e4ten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Strategiewechsel",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_shadow_it",
+    "category": "EVENT",
+    "title": "Shadow IT",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Mehrere Teams nutzen unautorisierte Cloud-Dienste.",
+      "Angreifer finden offene Angriffsfl\u00e4chen.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Schatten-IT",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_dns_missconfiguration",
+    "category": "EVENT",
+    "title": "DNS Fehlkonfiguration",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Eine falsche DNS-Zone leitet internen Traffic nach au\u00dfen.",
+      "Angreifer sniffen Metadaten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "DNS-Problem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_phishing_welle",
+    "category": "EVENT",
+    "title": "Phishing Welle",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Hundert Mitarbeiter erhalten gleichzeitig gef\u00e4lschte Mails.",
+      "Mehrere klicken.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Phishing-Kampagne",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_verlorenes_notebook",
+    "category": "EVENT",
+    "title": "Verlorenes Notebook",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Ein Mitarbeiter verliert sein unverschl\u00fcsseltes Notebook im Zug.",
+      "Sensible Daten geraten in Gefahr.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Ger\u00e4temissbrauch",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_unerkannter_malwarefund",
+    "category": "EVENT",
+    "title": "Unerkannter Malwarefund",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Endpoint meldet verd\u00e4chtige Dateien \u2014 aber niemand reagiert.",
+      "Die Malware verbreitet sich weiter.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "\u00dcbersehenes IOC",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_vpn_ausfall",
+    "category": "EVENT",
+    "title": "VPN-Ausfall",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das VPN bricht f\u00fcr mehrere Stunden zusammen.",
+      "Remote-Mitarbeiter arbeiten ungesichert weiter.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Infrastrukturproblem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_lucky_patchday",
+    "category": "EVENT",
+    "title": "Gl\u00fccklicher Patchday",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Mehrere kritische Sicherheitsl\u00fccken werden fr\u00fcher als geplant geschlossen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_user_reports_phishing",
+    "category": "EVENT",
+    "title": "Aufmerksamer Mitarbeiter",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Eine Mitarbeiterin meldet sofort eine verd\u00e4chtige Phishing-Mail.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_early_ioc_detection",
+    "category": "EVENT",
+    "title": "Fr\u00fcher IOC-Fund",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein neues IOC wird im Log fr\u00fchzeitig entdeckt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_successful_pentest",
+    "category": "EVENT",
+    "title": "Erfolgreicher Pentest",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein externer Pentest deckt Schwachstellen rechtzeitig auf.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_quick_ir_response",
+    "category": "EVENT",
+    "title": "Schnelle IR-Reaktion",
+    "icon": "event.png",
+    "cost": -5,
+    "text": [
+      "Das Incident-Response-Team reagiert vorbildlich schnell.",
+      "Das SOC-Team gewinnt 5 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_clean_backup",
+    "category": "EVENT",
+    "title": "Saubere Backups",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Die Backup-Validierung zeigt: Alle wichtigen Systeme sind wiederherstellbar.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_user_awareness",
+    "category": "EVENT",
+    "title": "Gute Security Awareness",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Die letzte Awareness-Kampagne zeigt Wirkung bei den Mitarbeitenden.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_threat_hunting",
+    "category": "EVENT",
+    "title": "Erfolgreiches Threat Hunting",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein Threat-Hunting-Ansatz entdeckt eine versteckte Aktivit\u00e4t.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_vendor_patch_hotfix",
+    "category": "EVENT",
+    "title": "Schneller Hotfix vom Hersteller",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Der Hersteller liefert binnen Stunden einen kritischen Patch.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_blue_team_drill",
+    "category": "EVENT",
+    "title": "Blue-Team \u00dcbung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Eine interne \u00dcbung st\u00e4rkt die Zusammenarbeit im SOC.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_ciso_support",
+    "category": "EVENT",
+    "title": "Starker CISO-Support",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Der CISO priorisiert Sicherheitsma\u00dfnahmen klar und eindeutig.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_board_budget_boost",
+    "category": "EVENT",
+    "title": "Budget-Booster",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Das Board genehmigt zus\u00e4tzliches Budget f\u00fcr wichtige Security-Projekte.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_hw_upgrade",
+    "category": "EVENT",
+    "title": "Hardware-Upgrade",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Monitoring- und SIEM-Hardware werden rechtzeitig erweitert.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_log_source_added",
+    "category": "EVENT",
+    "title": "Neue Logquelle integriert",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine zuvor blinde Systemgruppe liefert nun Logs.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_automation_workflow",
+    "category": "EVENT",
+    "title": "Neuer Automations-Workflow",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Runbook wird automatisiert und spart wertvolle Analystenzeit.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_edr_rule_hit",
+    "category": "EVENT",
+    "title": "Treffer im EDR",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Eine neue EDR-Regel schl\u00e4gt genau im richtigen Moment an.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_successful_containment",
+    "category": "EVENT",
+    "title": "Erfolg bei der Eind\u00e4mmung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein Angriff wird auf eine kleine Zone begrenzt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_cloud_hardening",
+    "category": "EVENT",
+    "title": "Cloud Hardening",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Fehlkonfigurationen in der Cloud werden rechtzeitig erkannt und behoben.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_successful_tabletop",
+    "category": "EVENT",
+    "title": "Tabletop Exercise Erfolg",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine Krisen\u00fcbung deckt L\u00fccken auf, bevor ein echter Vorfall auftritt.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_password_policy",
+    "category": "EVENT",
+    "title": "Gute Passwort-Policy",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Starke Passwort-Richtlinien erschweren Account-Kompro\u00admit\u00adtie\u00adrungen.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_new_honeypot",
+    "category": "EVENT",
+    "title": "Neuer Honeypot",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Honeypot lockt Angreifer an und liefert wertvolle Telemetrie.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_noc_soc_collab",
+    "category": "EVENT",
+    "title": "NOC/SOC Zusammenarbeit",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "NOC und SOC koordinieren sich hervorragend bei einem Zwischenfall.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_fast_patch_approval",
+    "category": "EVENT",
+    "title": "Schnelle Patchfreigabe",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Das Change-Management gibt kritische Patches sofort frei.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_devsecops_pipeline",
+    "category": "EVENT",
+    "title": "DevSecOps Pipeline",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Sicherheitschecks in der CI/CD-Pipeline verhindern unsichere Deployments.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_config_baseline",
+    "category": "EVENT",
+    "title": "Saubere Konfig-Baseline",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Standardisierte Baselines verhindern Konfigurationsdrift.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_external_ioc_share",
+    "category": "EVENT",
+    "title": "IOC-Sharing Community",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Threat-Intel-Austausch liefert fr\u00fchzeitig verwertbare IOCs.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_noisy_attacker_spotted",
+    "category": "EVENT",
+    "title": "Unvorsichtiger Angreifer",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein lauter Angreifer macht es dem SOC leicht, Spuren zu verfolgen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_lucky_log_retention",
+    "category": "EVENT",
+    "title": "Lange Logaufbewahrung",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Alte Logs sind noch vorhanden und helfen bei der Forensik.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_ir_runbook_followed",
+    "category": "EVENT",
+    "title": "IR-Runbook befolgt",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Das Team h\u00e4lt sich konsequent an das Incident-Runbook.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_network_visibility",
+    "category": "EVENT",
+    "title": "Gute Netztransparenz",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Netzwerk-Flow-Logs geben ein klares Bild der Angriffe.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_email_gateway_filter",
+    "category": "EVENT",
+    "title": "Starker Mail-Filter",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Der E-Mail-Gateway-Filter blockiert eine gro\u00dfe Phishing-Welle.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_endpoint_isolation",
+    "category": "EVENT",
+    "title": "Schnelle Endpoint-Isolation",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Verd\u00e4chtige Endpoints werden automatisch isoliert.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_backup_network_segment",
+    "category": "EVENT",
+    "title": "Abgetrenntes Backup-Netz",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Backups liegen in einem getrennten Segment und bleiben unber\u00fchrt.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_fast_comms",
+    "category": "EVENT",
+    "title": "Klare Krisenkommunikation",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Kommunikation in der Krise l\u00e4uft sauber und ohne Missverst\u00e4ndnisse.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_successful_recovery",
+    "category": "EVENT",
+    "title": "Erfolgreiche Wiederherstellung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Systeme werden z\u00fcgig und kontrolliert wiederhergestellt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_policy_exception_denied",
+    "category": "EVENT",
+    "title": "Abgelehnte Ausnahme",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine unsichere Ausnahmegenehmigung wird nicht erteilt.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_clean_asset_inventory",
+    "category": "EVENT",
+    "title": "Aktuelles Asset-Inventar",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein sauberes Inventar erleichtert die Zuordnung von Vorf\u00e4llen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_fast_klassifizierung",
+    "category": "EVENT",
+    "title": "Schnelle Ticket-Klassifizierung",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Alarme werden schnell priorisiert und klassifiziert.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_lucky_port_block",
+    "category": "EVENT",
+    "title": "Gl\u00fccklicher Port-Block",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Ein versehentlich geschlossener Port verhindert einen Angriff.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  },
+  {
+    "id": "event_positive_successful_deception",
+    "category": "EVENT",
+    "title": "Gelungene T\u00e4uschung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Deception-Technologie lenkt Angreifer gezielt in Fallen.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "SOC -2 Punkte",
+      "on_normal": "Nichts",
+      "on_6": "Bonus +6 Punkte"
+    }
+  }
+]

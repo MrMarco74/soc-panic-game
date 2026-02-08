@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC-PANIC – CYREM Coordinator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="inner inner--medium">
+
+      <!-- HEADER -->
+      <section class="status-header status-header--cyrem">
+        <h1 class="status-header-title">CYREM Coordinator</h1>
+        <div class="status-header-row">
+          <div class="pill pill--cyrem">
+            <span class="pill-label">Aktives Spiel</span>
+            <span class="pill-value">X7K9P2</span>
+          </div>
+          <div class="pill pill--cyrem">
+            <span class="pill-label">Runde</span>
+            <span class="pill-value">4</span>
+          </div>
+          <div class="pill pill--cyrem">
+            <span class="pill-label">Phase</span>
+            <span class="pill-value">Action</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENARIO SELECTOR -->
+      <h2 class="section-title">Szenario wahlen</h2>
+      <div class="scenario-grid">
+        <!-- Complex Scenarios -->
+        <div class="scenario-card" data-scenario="cyrem_training_complex_01">
+          <div class="scenario-card-title">Large-Scale Ransomware Tabletop</div>
+          <div class="scenario-card-desc">Grossflachiger Ransomware-Ausbruch, mehrere Systeme betroffen</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_complex_02">
+          <div class="scenario-card-title">Supply-Chain Breach Simulation</div>
+          <div class="scenario-card-desc">Bosartiges Update eines Drittanbieters, unklare Angriffskette</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <div class="scenario-card selected" data-scenario="cyrem_training_complex_03">
+          <div class="scenario-card-title">Insider Threat Incident</div>
+          <div class="scenario-card-desc">Interner Mitarbeiter exfiltriert sensible Daten</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_complex_04">
+          <div class="scenario-card-title">Zero-Day Vulnerability Response</div>
+          <div class="scenario-card-desc">Kritischer Zero-Day wird offentlich, Patch- und Mitigationsstrategien</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_complex_05">
+          <div class="scenario-card-title">Cloud Credential Leak Exercise</div>
+          <div class="scenario-card-desc">API-Key kompromittiert, Cloud-Missbrauch erkennen</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_complex_06">
+          <div class="scenario-card-title">Cross-Team Response Drill</div>
+          <div class="scenario-card-desc">CSIRT + SOC + HR + Legal mussen zusammenarbeiten</div>
+          <span class="scenario-card-badge scenario-card-badge--complex">Komplex</span>
+        </div>
+        <!-- Simple Scenarios -->
+        <div class="scenario-card" data-scenario="cyrem_training_simple_01">
+          <div class="scenario-card-title">Phishing Awareness Exercise</div>
+          <div class="scenario-card-desc">Simulierte Phishing-Mail an Mitarbeiter</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_02">
+          <div class="scenario-card-title">Basic Log Analysis Drill</div>
+          <div class="scenario-card-desc">Verdachtige Logzeilen analysieren</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_03">
+          <div class="scenario-card-title">Password Policy Workshop</div>
+          <div class="scenario-card-desc">Passwortrichtlinien uberprufen und bewerten</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_04">
+          <div class="scenario-card-title">Incident Comms Basics</div>
+          <div class="scenario-card-desc">Strukturierte Incident-Kommunikation uben</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_05">
+          <div class="scenario-card-title">Network Segment Discussion</div>
+          <div class="scenario-card-desc">Kleines Netzsegment bewerten</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_06">
+          <div class="scenario-card-title">SIEM Rule Tuning</div>
+          <div class="scenario-card-desc">SIEM-Regel uberprufen und optimieren</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_07">
+          <div class="scenario-card-title">Backup Integrity Check</div>
+          <div class="scenario-card-desc">Backup-Meldungen uberprufen</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_08">
+          <div class="scenario-card-title">Endpoint Isolation Decision</div>
+          <div class="scenario-card-desc">Verdachtiges Endgerat isolieren?</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_09">
+          <div class="scenario-card-title">DNS Anomaly Quick-Check</div>
+          <div class="scenario-card-desc">Verdachtige DNS-Requests analysieren</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+        <div class="scenario-card" data-scenario="cyrem_training_simple_10">
+          <div class="scenario-card-title">Threat Intel Digest Review</div>
+          <div class="scenario-card-desc">Threat-Intel-Reports bewerten</div>
+          <span class="scenario-card-badge scenario-card-badge--simple">Einfach</span>
+        </div>
+      </div>
+
+      <!-- ACTIVE SCENARIO PANEL -->
+      <div id="active-scenario">
+        <section class="panel panel--cyrem">
+          <div class="panel-title">Aktives Szenario: Insider Threat Incident</div>
+
+          <h3 class="section-title" style="margin-top:8px;">Szenario</h3>
+          <ul class="effect-list">
+            <li>Ein interner Mitarbeiter wird verdachtigt, sensible Daten zu exfiltrieren.</li>
+            <li>Der Moderator spielt Sicherheitsbeauftragten, Personalabteilung und APT.</li>
+          </ul>
+
+          <h3 class="section-title">Lernziele</h3>
+          <ul class="effect-list">
+            <li>Erkennen schwacher Indikatoren.</li>
+            <li>Bewertung sensibler interner Situationen.</li>
+            <li>Koordination mit HR, Legal und Management.</li>
+          </ul>
+
+          <h3 class="section-title">Team-Aktionen</h3>
+          <ul class="effect-list">
+            <li>SOC untersucht verdachtige Logins.</li>
+            <li>CSIRT pruft Datenbewegungen auf File-Servern.</li>
+            <li>HR liefert Hintergrundinformationen.</li>
+          </ul>
+
+          <h3 class="section-title">Moderator-Aktionen</h3>
+          <ul class="effect-list">
+            <li>Kann widerspruchliche Aussagen einspielen.</li>
+            <li>Kann fehlende Logs simulieren.</li>
+            <li>Kann Management-Druck erhohen.</li>
+          </ul>
+        </section>
+
+        <!-- INJECT BUTTONS -->
+        <h2 class="section-title">Injects auslosen</h2>
+        <div class="inject-bar">
+          <button class="inject-btn">Neues verdachtiges Verhalten</button>
+          <button class="inject-btn">Weiterer verdachtiger Account</button>
+          <button class="inject-btn inject-btn--warning">HR fordert sofortiges Handeln</button>
+        </div>
+
+        <!-- EVALUATION CHECKLIST -->
+        <section class="panel panel--cyrem mt-12">
+          <div class="panel-title">Evaluation</div>
+          <ul class="eval-checklist">
+            <li>
+              <label class="eval-toggle">
+                <input type="checkbox">
+                <span class="eval-toggle-slider"></span>
+              </label>
+              <span>Richtiger Umgang mit unsicheren Informationen?</span>
+            </li>
+            <li>
+              <label class="eval-toggle">
+                <input type="checkbox">
+                <span class="eval-toggle-slider"></span>
+              </label>
+              <span>Einhaltung interner Policies?</span>
+            </li>
+            <li>
+              <label class="eval-toggle">
+                <input type="checkbox">
+                <span class="eval-toggle-slider"></span>
+              </label>
+              <span>Transparente Entscheidungsfindung?</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- GAME LINK PANEL -->
+        <section class="panel panel--cyrem mt-12">
+          <div class="panel-title">Aktives Spiel</div>
+          <div class="status-header-row" style="margin-top:6px;">
+            <div class="pill pill--cyrem" style="flex:1 1 45%;">
+              <span class="pill-label">Runde</span>
+              <span class="pill-value">4</span>
+            </div>
+            <div class="pill pill--cyrem" style="flex:1 1 45%;">
+              <span class="pill-label">Phase</span>
+              <span class="pill-value">Action</span>
+            </div>
+          </div>
+          <div class="status-header-row" style="margin-top:6px;">
+            <div class="pill pill--soc" style="flex:1 1 45%;">
+              <span class="pill-label">SOC</span>
+              <span class="pill-value">38</span>
+            </div>
+            <div class="pill pill--apt" style="flex:1 1 45%;">
+              <span class="pill-label">APT</span>
+              <span class="pill-value">24</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTES -->
+        <h2 class="section-title">Notizen</h2>
+        <textarea class="notes-area" placeholder="Beobachtungen und Notizen hier eingeben..."></textarea>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="game-footer">game.soc-panic.de</div>
+
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

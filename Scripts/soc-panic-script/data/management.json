@@ -1,0 +1,202 @@
+[
+  {
+    "id": "mgmt_redteam",
+    "category": "MANAGEMENT",
+    "title": "RedTeam",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Bundesbank liegt viel daran, mal so richtig auf den Putz zu hauen \u2026",
+      "Du sorgst f\u00fcr Chaos und Ablenkung im gesamten SOC."
+    ],
+    "footer": "Konter: Purple Team",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_kpi_terror",
+    "category": "MANAGEMENT",
+    "title": "KPI Terror",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das obere Management verlangt neue KPIs.",
+      "Das SOC-Team analysiert nun Daten, die f\u00fcr den Vorfall v\u00f6llig nutzlos sind."
+    ],
+    "footer": "Konter: Hinter dir, ein dreik\u00f6pfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_reorg",
+    "category": "MANAGEMENT",
+    "title": "ReOrg",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Nach der ReOrg ist vor der ReOrg.",
+      "Eine Beratungsbude ruft 'Heureka' und pl\u00f6tzlich ist alles ganz wichtig.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Keine",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_golfplatzaquise",
+    "category": "MANAGEMENT",
+    "title": "Golfplatz Aquise",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das Management verlangt, dass ihr euch das 'ultra gute' Tool des Golfplatzfreundes anseht.",
+      "Alles andere bleibt liegen.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_budget_kuerzung",
+    "category": "MANAGEMENT",
+    "title": "Budget K\u00fcrzung",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Vorstand streicht kurzfristig das Budget f\u00fcr ein wichtiges Monitoring-Projekt.",
+      "Nun muss das SOC improvisieren oder riskante L\u00f6sungen w\u00e4hlen."
+    ],
+    "footer": "Konter: Emergency-Fund (falls vorhanden)",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_compliance_blitz",
+    "category": "MANAGEMENT",
+    "title": "Compliance Blitz",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Revision k\u00fcndigt eine unangek\u00fcndigte Pr\u00fcfung an.",
+      "Das SOC muss Logs sichern, Berichte erstellen und Nachweise liefern."
+    ],
+    "footer": "Konter: Kein Backup, kein Mitleid",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_lieferanten_review",
+    "category": "MANAGEMENT",
+    "title": "Lieferanten Review",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Alle Drittanbieter sollen neu bewertet werden.",
+      "Meetings, Formulare und Access-Reviews kosten wertvolle SOC-Zeit."
+    ],
+    "footer": "Konter: DevSecOP",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_executive_training",
+    "category": "MANAGEMENT",
+    "title": "Executive Training",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Gesch\u00e4ftsf\u00fchrung will ein Security-Awareness-Training inklusive Live-Phishing.",
+      "Nebenwirkung: pl\u00f6tzlich haben ganz viele ihr Passwort 'vergessen'."
+    ],
+    "footer": "Konter: Hinter dir, ein dreik\u00f6pfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_kuchenmeister",
+    "category": "MANAGEMENT",
+    "title": "Der Kuchenmeister",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der f\u00fcr die gute Stimmung zust\u00e4ndige Kollege hat in seinem Backlog festgestellt, dass heute Kuchentag ist und somit jeder vom ultraleckeren Kuchen abgelenkt wird, was die Kosten der n\u00e4chsten Karte verdoppeln wird."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_offsite",
+    "category": "MANAGEMENT",
+    "title": "Offsite",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das gesamte Team schlie\u00dft sich f\u00fcr zwei Tage in einem Offsite ein und verbringt eine gute Zeit mit Planung des n\u00e4chsten Jahres. Dadurch ist der aktuelle Zug erschwert und die Kosten verdreifacht."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  }
+]

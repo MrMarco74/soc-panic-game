@@ -1,0 +1,17 @@
+# IDE / Editor
+*.sublime-workspace
+*.sublime-project
+
+# Game recordings (generated output)
+recordings/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

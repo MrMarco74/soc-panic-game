@@ -1,0 +1,4150 @@
+[
+  {
+    "id": "apt_target_smash_and_grab",
+    "category": "APT TARGETS",
+    "title": "Smash and Grab",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: L\u00f6segeld (Optional)",
+      "Stage 4: Cryptotrojaner",
+      "Stage 3: Exfil",
+      "Stage 2: Backdoor (Optional)",
+      "Stage 1: Recon",
+      "Stage 0: Infiltration"
+    ],
+    "footer": "+5 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_money_laundering",
+    "category": "APT TARGETS",
+    "title": "Money Laundering",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Licht aus (Optional)",
+      "Stage 4: Data Manipulation",
+      "Stage 3: Lateral Movement",
+      "Stage 2: Backdoor (Optional)",
+      "Stage 1: Recon",
+      "Stage 0: Phishing"
+    ],
+    "footer": "+5 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_supply_chain",
+    "category": "APT TARGETS",
+    "title": "Supply Chain Compromise",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Widerruf & Schadensbegrenzung (Optional)",
+      "Stage 4: Lieferanten-Infiltration",
+      "Stage 3: Manipulation von Updates/Artefakten",
+      "Stage 2: Persistenz in Partner-Systemen",
+      "Stage 1: Zielidentifikation",
+      "Stage 0: Initial Compromise"
+    ],
+    "footer": "+6 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_ip_theft",
+    "category": "APT TARGETS",
+    "title": "Steal Intellectual Property",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Monetarisierung / Verkauf (Optional)",
+      "Stage 4: Bulk Exfiltration",
+      "Stage 3: Creep-Lateral to Research Areas",
+      "Stage 2: Create Covert Channels",
+      "Stage 1: Map IP Locations",
+      "Stage 0: Initial Access (insider/remote)"
+    ],
+    "footer": "+5 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_ransom_cloud",
+    "category": "APT TARGETS",
+    "title": "Ransom the Cloud",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Service Disruption (Optional)",
+      "Stage 4: Escalate Privileges in Cloud",
+      "Stage 3: Snapshot / Exfil of Data",
+      "Stage 2: Deploy Hold/Encrypt Mechanism",
+      "Stage 1: Identify Critical Resources",
+      "Stage 0: Initial Access to Cloud Account"
+    ],
+    "footer": "+6 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_sabotage_ics",
+    "category": "APT TARGETS",
+    "title": "Sabotage ICS / OT",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Kaskadierende Ausf\u00e4lle (Optional)",
+      "Stage 4: Manipulate Control Logic",
+      "Stage 3: Disrupt Monitoring",
+      "Stage 2: Lateral Movement to OT Segment",
+      "Stage 1: Recon Physical/Logical Topology",
+      "Stage 0: Initial Access (third-party/insider)"
+    ],
+    "footer": "+8 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_credential_harvesting",
+    "category": "APT TARGETS",
+    "title": "Credential Harvesting & Privilege Escalation",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Sell Credentials (Optional)",
+      "Stage 4: Access High-Value Accounts",
+      "Stage 3: Escalate Privileges",
+      "Stage 2: Harvest & Consolidate Credentials",
+      "Stage 1: Target Admin Vectors",
+      "Stage 0: Initial Phishing / Access"
+    ],
+    "footer": "+4 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_target_long_game",
+    "category": "APT TARGETS",
+    "title": "Long Game \u2014 Silent Persistence",
+    "icon": "apttarget.png",
+    "cost": null,
+    "text": [
+      "Stage 5: Full Objectives Achieved (Optional)",
+      "Stage 4: Covert Data Collection",
+      "Stage 3: Maintain Low-Profile Access",
+      "Stage 2: Re-establish Persistence",
+      "Stage 1: Lateral Reconnaissance",
+      "Stage 0: Quiet Initial Compromise"
+    ],
+    "footer": "+3 Punkte * Stage",
+    "card_type": "APT_TARGETS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "apt_tool_log_wiper_pro",
+    "category": "APT TOOLS",
+    "title": "Log-Wiper Pro",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Ein automatisiertes Skript l\u00f6scht zeitgesteuert kritische Logdateien.",
+      "Das SOC-Team verliert 10 Punkte, da forensische Spuren fehlen."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_shadow_keylogger",
+    "category": "APT TOOLS",
+    "title": "Shadow - Keylogger",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Ein unentdeckter Keylogger liefert dir sensible Zugangsdaten.",
+      "Das SOC-Team verliert 6 Punkte, da mehrere Accounts kompromittiert wurden."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_eternal_recon_scanner",
+    "category": "APT TOOLS",
+    "title": "Eternal Recon Scanner",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein Deep-Recon-Tool sammelt Netzwerkdetails.",
+      "Es er\u00f6ffnet dir neue Angriffswege. Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_token_hijacker",
+    "category": "APT TOOLS",
+    "title": "Token Hijacker",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Gestohlene Session-Tokens erlauben dir unbemerkt lateral zu gehen.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_dll_ghost_injection",
+    "category": "APT TOOLS",
+    "title": "DLL Ghost Injection",
+    "icon": "apttool.png",
+    "cost": 9,
+    "text": [
+      "Du injizierst sch\u00e4dlichen Code in legitime Prozesse.",
+      "Das SOC-Team verliert 9 Punkte, da die Analyse erschwert wird."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_c2_beacon",
+    "category": "APT TOOLS",
+    "title": "Command & Control Beacon",
+    "icon": "apttool.png",
+    "cost": 5,
+    "text": [
+      "Eine persistente Verbindung nach au\u00dfen bleibt unentdeckt aktiv.",
+      "Das SOC-Team verliert 5 Punkte."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_credential_spray_bot",
+    "category": "APT TOOLS",
+    "title": "Credential Spray Bot",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein automatisierter Bot probiert tausende Logins durch.",
+      "Das SOC-Team verliert 4 Punkte durch ausgel\u00f6ste Alarme und Analysezeit."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_zeroday_exploiter",
+    "category": "APT TOOLS",
+    "title": "Zeroday Exploiter",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Ein unbekannter Exploit verschafft dir sofortige Privilegien.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_proxy_chain_cloaker",
+    "category": "APT TOOLS",
+    "title": "Proxy Chain Cloaker",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Dein Traffic wird \u00fcber mehrere verschleierte Proxys geleitet.",
+      "Das SOC-Team verliert 6 Punkte durch Analyseverz\u00f6gerungen."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_fileless_execution_kit",
+    "category": "APT TOOLS",
+    "title": "Fileless Execution Kit",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Du f\u00fchrst Malware direkt im Speicher aus.",
+      "Das SOC-Team verliert 8 Punkte, da keine Artefakte bleiben."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_privesc_booster",
+    "category": "APT TOOLS",
+    "title": "PrivEsc Booster",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Ein Exploit erm\u00f6glicht es dir, dich zum Administrator zu erheben.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_backdoor_injector",
+    "category": "APT TOOLS",
+    "title": "Backdoor Injector",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du platzierst eine kaum erkennbare Backdoor im System.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_data_exfil_compressor",
+    "category": "APT TOOLS",
+    "title": "Data Exfil Compressor",
+    "icon": "apttool.png",
+    "cost": 13,
+    "text": [
+      "Gro\u00dfe Datenmengen werden komprimiert und unauff\u00e4llig herausgeschleust.",
+      "Das SOC-Team verliert 13 Punkte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_shadow_copy_remover",
+    "category": "APT TOOLS",
+    "title": "Shadow Copy Remover",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Du l\u00f6schst System-Backups, um Wiederherstellung zu verhindern.",
+      "Das SOC-Team verliert 10 Punkte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_lnk_dropper",
+    "category": "APT TOOLS",
+    "title": "LNK Dropper",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Du verteilst pr\u00e4parierte Verkn\u00fcpfungen, die Malware starten.",
+      "Das SOC-Team verliert 10 Punkte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_dns_tunnel_builder",
+    "category": "APT TOOLS",
+    "title": "DNS Tunnel Builder",
+    "icon": "apttool.png",
+    "cost": 5,
+    "text": [
+      "Ein Tunnel durch DNS-Pakete erm\u00f6glicht dir heimliche Daten\u00fcbertragung.",
+      "Das SOC-Team verliert 5 Punkte."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_memory_scraper",
+    "category": "APT TOOLS",
+    "title": "Memory Scraper",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du extrahierst Passw\u00f6rter und Token direkt aus dem RAM.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_phishing_auto_forge",
+    "category": "APT TOOLS",
+    "title": "Phishing Auto-Forge",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Automatisierte Phishing-Mails generieren massenhaft Zugangsdaten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_log_tamper_master",
+    "category": "APT TOOLS",
+    "title": "Log Tamper Master",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du manipulierst gezielt einzelne Logeintr\u00e4ge.",
+      "Das SOC-Team verliert 6 Punkte durch falsche Spuren."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_rootkit_forge",
+    "category": "APT TOOLS",
+    "title": "Rootkit Forge",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Ein selbstgebautes Rootkit versteckt deine Prozesse dauerhaft.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_stealth_port_scanner",
+    "category": "APT TOOLS",
+    "title": "Stealth Port Scanner",
+    "icon": "apttool.png",
+    "cost": 3,
+    "text": [
+      "Ein extrem leiser Portscan sammelt unbemerkt offene Dienste.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 3 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_malvertising_injector",
+    "category": "APT TOOLS",
+    "title": "Malvertising Injector",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Du schleust manipulierte Werbung ein, die interne Systeme infiziert.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_golden_ticket_crafter",
+    "category": "APT TOOLS",
+    "title": "Golden Ticket Crafter",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Du generierst gef\u00e4lschte Kerberos-Tickets.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_ssh_key_siphoner",
+    "category": "APT TOOLS",
+    "title": "SSH Key Siphoner",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Gestohlene SSH-Keys erm\u00f6glichen dir dauerhaften Zugang.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_registry_backdoor_dropper",
+    "category": "APT TOOLS",
+    "title": "Registry Backdoor Dropper",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du platzierst Persistenz direkt in der Registry.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_payload_splitter",
+    "category": "APT TOOLS",
+    "title": "Encrypted Payload Splitter",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Payloads werden in vielen kleinen Chunks versteckt.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_reverse_shell_factory",
+    "category": "APT TOOLS",
+    "title": "Reverse Shell Factory",
+    "icon": "apttool.png",
+    "cost": 9,
+    "text": [
+      "Du erzeugst mehrere Reverse Shells, die schwer zu blockieren sind.",
+      "Das SOC-Team verliert 9 Punkte."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_browser_token_extractor",
+    "category": "APT TOOLS",
+    "title": "Browser Token Extractor",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Gespeicherte Browser-Token werden abgegriffen.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_smb_ghost_mapper",
+    "category": "APT TOOLS",
+    "title": "SMB Ghost Mapper",
+    "icon": "apttool.png",
+    "cost": 3,
+    "text": [
+      "Du mapst interne SMB-Shares unbemerkt.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 3 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_exploit_pack_loader",
+    "category": "APT TOOLS",
+    "title": "Exploit Pack Loader",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Ein Framework l\u00e4dt automatisch passende Exploits nach.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_api_token_stealer",
+    "category": "APT TOOLS",
+    "title": "API Token Stealer",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du kompromittierst interne API-Schl\u00fcssel.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_wifi_evil_twin_kit",
+    "category": "APT TOOLS",
+    "title": "WiFi Evil Twin Kit",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein Rogue-Access-Point f\u00e4ngt authentifizierte User ab.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_process_masquerader",
+    "category": "APT TOOLS",
+    "title": "Process Masquerader",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Dein Prozess tarnt sich als Systemdienst.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_stealth_usb_dropper",
+    "category": "APT TOOLS",
+    "title": "Stealth USB Dropper",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Ein pr\u00e4parierter USB-Stick f\u00fchrt Code beim Einstecken aus.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_c2_rotator",
+    "category": "APT TOOLS",
+    "title": "Encrypted C2 Rotator",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Deine Command-&-Control-Server rotieren automatisch.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_supply_chain_poisoner",
+    "category": "APT TOOLS",
+    "title": "Supply-Chain Poisoner",
+    "icon": "apttool.png",
+    "cost": 16,
+    "text": [
+      "Du platzierst Schadcode in einer legitimen Update-Kette.",
+      "Das SOC-Team verliert 16 Punkte."
+    ],
+    "footer": "Kosten: 16 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_firmware_patch_inserter",
+    "category": "APT TOOLS",
+    "title": "Firmware Patch Inserter",
+    "icon": "apttool.png",
+    "cost": 13,
+    "text": [
+      "Du manipulierst Firmware eines Ger\u00e4ts unbemerkt.",
+      "Das SOC-Team verliert 13 Punkte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_session_replay_injector",
+    "category": "APT TOOLS",
+    "title": "Session Replay Injector",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du nutzt aufgezeichnete Sitzungen, um Aktionen nachzustellen.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_payload_stager",
+    "category": "APT TOOLS",
+    "title": "Encrypted Payload Stager",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du l\u00e4dst verschl\u00fcsselte Payloads in mehreren Stufen nach.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "event_mit_der_falschen_spur",
+    "category": "EVENT",
+    "title": "Mit der falschen Spur",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das SOC-Team interpretiert eine harmlose Warnung als kritisches Ereignis.",
+      "Du nutzt die Gelegenheit und lenkst die Aufmerksamkeit vom eigentlichen Angriff ab.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Ablenkung",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_kpi_terror",
+    "category": "EVENT",
+    "title": "KPI Terror",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Management fordert pl\u00f6tzlich t\u00e4gliche KPI-Berichte \u00fcber Sicherheitsvorf\u00e4lle.",
+      "SOC-Analysten verbringen mehr Zeit mit Excel als mit der Abwehr.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Management-Druck",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_gebrauchtgeraete_falle",
+    "category": "EVENT",
+    "title": "Gebraucht Ger\u00e4te Falle",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Mitarbeiter kauft ein g\u00fcnstiges, gebrauchtes Firmenhandy von eBay.",
+      "Darauf befindet sich bereits eine Backdoor.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Hardware-Risiko",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_intranet_aktualisierung",
+    "category": "EVENT",
+    "title": "Intranet Aktualisierung",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Das Intranet wird ohne Vorwarnung umgestellt.",
+      "Wichtige Dokumentationen sind pl\u00f6tzlich verschwunden.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Informationsverlust",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_falscher_alarm",
+    "category": "EVENT",
+    "title": "Falscher Alarm",
+    "icon": "event.png",
+    "cost": 2,
+    "text": [
+      "Ein externer Scanner wird f\u00fcr einen Angriff gehalten.",
+      "Das Team verbringt unn\u00f6tig Zeit in der Analyse.",
+      "Das SOC-Team verliert 1 Punkt."
+    ],
+    "footer": "Fehlinterpretation",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_bug_in_ticket_system",
+    "category": "EVENT",
+    "title": "Bug im Ticket System",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das Ticketsystem sortiert Vorf\u00e4lle falsch zu.",
+      "Analysten bearbeiten unwichtige Tickets zuerst.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Priorisierungsfehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_passwort_reset_chaos",
+    "category": "EVENT",
+    "title": "Passwort Reset Chaos",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Ein fehlerhaftes Update setzt zuf\u00e4llig Passw\u00f6rter zur\u00fcck.",
+      "Die Supporthotline wird \u00fcberrannt.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Update-Fehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_monitoring_ausfall",
+    "category": "EVENT",
+    "title": "Monitoring Ausfall",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Das zentrale Monitoring-System f\u00e4llt f\u00fcr mehrere Stunden aus.",
+      "Angriffe bleiben in dieser Zeit unbemerkt.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Blindflug",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_ausserplanmaessiges_audit",
+    "category": "EVENT",
+    "title": "Au\u00dferplanm\u00e4\u00dfiges Audit",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Die Revision k\u00fcndigt ein unangek\u00fcndigtes Audit an.",
+      "Das SOC-Team verliert Arbeitszeit f\u00fcr Dokumentationsaufbereitung.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Audit-Druck",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_usb_stick_im_flur",
+    "category": "EVENT",
+    "title": "USB-Stick im Flur",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Ein Mitarbeiter findet einen USB-Stick und steckt ihn an seinen Rechner.",
+      "Der Stick enth\u00e4lt Malware.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Social Engineering",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_fehlkonfigurierte_firewall",
+    "category": "EVENT",
+    "title": "Fehlkonfig. Firewall",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Firewall-Update \u00f6ffnet unbeabsichtigt einen Port nach au\u00dfen.",
+      "Angreifer nutzen die L\u00fccke sofort.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Konfigurationsfehler",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_patchday_verzoegerung",
+    "category": "EVENT",
+    "title": "Patchday Verz\u00f6gerung",
+    "icon": "event.png",
+    "cost": 3,
+    "text": [
+      "Mehrere kritische Patches k\u00f6nnen nicht rechtzeitig eingespielt werden.",
+      "Angriffsfl\u00e4che vergr\u00f6\u00dfert sich.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Patchproblem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_wechsel_des_ciso",
+    "category": "EVENT",
+    "title": "Wechsel des CISO",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Die Sicherheitsstrategie wird spontan neu ausgerichtet.",
+      "Das Team ist mehrere Wochen unklar \u00fcber Priorit\u00e4ten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Strategiewechsel",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_shadow_it",
+    "category": "EVENT",
+    "title": "Shadow IT",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Mehrere Teams nutzen unautorisierte Cloud-Dienste.",
+      "Angreifer finden offene Angriffsfl\u00e4chen.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Schatten-IT",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_dns_missconfiguration",
+    "category": "EVENT",
+    "title": "DNS Fehlkonfiguration",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Eine falsche DNS-Zone leitet internen Traffic nach au\u00dfen.",
+      "Angreifer sniffen Metadaten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "DNS-Problem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_phishing_welle",
+    "category": "EVENT",
+    "title": "Phishing Welle",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Hundert Mitarbeiter erhalten gleichzeitig gef\u00e4lschte Mails.",
+      "Mehrere klicken.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Phishing-Kampagne",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_verlorenes_notebook",
+    "category": "EVENT",
+    "title": "Verlorenes Notebook",
+    "icon": "event.png",
+    "cost": 6,
+    "text": [
+      "Ein Mitarbeiter verliert sein unverschl\u00fcsseltes Notebook im Zug.",
+      "Sensible Daten geraten in Gefahr.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Ger\u00e4temissbrauch",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_unerkannter_malwarefund",
+    "category": "EVENT",
+    "title": "Unerkannter Malwarefund",
+    "icon": "event.png",
+    "cost": 8,
+    "text": [
+      "Ein Endpoint meldet verd\u00e4chtige Dateien \u2014 aber niemand reagiert.",
+      "Die Malware verbreitet sich weiter.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "\u00dcbersehenes IOC",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_vpn_ausfall",
+    "category": "EVENT",
+    "title": "VPN-Ausfall",
+    "icon": "event.png",
+    "cost": 4,
+    "text": [
+      "Das VPN bricht f\u00fcr mehrere Stunden zusammen.",
+      "Remote-Mitarbeiter arbeiten ungesichert weiter.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Infrastrukturproblem",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "defense_incident_response_team",
+    "category": "DEFENSE",
+    "title": "Incident Response Team",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Ein eingespieltes IR-Team analysiert die Lage schnell und effizient.",
+      "Der Schaden wird fr\u00fchzeitig begrenzt.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Koordinierte Verteidigung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_siem_playbook_update",
+    "category": "DEFENSE",
+    "title": "SIEM Playbook Update",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Ein veraltetes Playbook wird \u00fcberarbeitet.",
+      "Alerts werden schneller und pr\u00e4ziser erkannt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Optimierte Erkennungsregeln",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_forensic_snapshot",
+    "category": "DEFENSE",
+    "title": "Forensic Snapshot",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Du sicherst zeitkritische Forensikdaten.",
+      "Der Angriff kann schneller rekonstruiert werden.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Digitale Spurensicherung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_firewall_hardening",
+    "category": "DEFENSE",
+    "title": "Firewall Hardening",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mehrere riskante Regeln werden entfernt.",
+      "Der Angriffsweg wird rechtzeitig geschlossen.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Optimierung der Perimeter-Sicherheit",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_tiered_access",
+    "category": "DEFENSE",
+    "title": "Tiered Access Model",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Administrative Zug\u00e4nge werden getrennt und geh\u00e4rtet.",
+      "Lateral Movement wird stark erschwert.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Sicherheitsarchitektur",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_mfa_rollout",
+    "category": "DEFENSE",
+    "title": "MFA Rollout",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mehrere kritische Systeme erhalten Multi-Faktor-Authentifizierung.",
+      "Gestohlene Zugangsdaten sind wertlos.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Identit\u00e4tsh\u00e4rtung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_network_segmentation",
+    "category": "DEFENSE",
+    "title": "Network Segmentation",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Durch neue Zonen wird der Angriff isoliert.",
+      "Nur ein kleiner Teil der Infrastruktur ist betroffen.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Begrenzung der Angriffsfl\u00e4che",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_endpoint_rollback",
+    "category": "DEFENSE",
+    "title": "Endpoint Rollback",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Mehrere kompromittierte Endpoints werden automatisch zur\u00fcckgesetzt.",
+      "Die Ausbreitung von Malware wird gestoppt.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Automatisierte Wiederherstellung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_risk_assessment_workshop",
+    "category": "DEFENSE",
+    "title": "Risk Assessment Workshop",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Das SOC-Team identifiziert bisher unerkannte Risiken.",
+      "Priorit\u00e4ten werden neu gesetzt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Bewertung von Bedrohungen",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_threat_intel_feed",
+    "category": "DEFENSE",
+    "title": "Threat Intelligence Feed",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Neue externe Bedrohungsinformationen treffen ein.",
+      "IOC-Matching verbessert die Fr\u00fcherkennung.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Informationsvorsprung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_honeypot_trigger",
+    "category": "DEFENSE",
+    "title": "Honeypot Trigger",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Ein Honeypot l\u00f6st aus und gibt wertvolle Einblicke in das Angriffsmuster.",
+      "Der Angreifer offenbart unbeabsichtigt sein Vorgehen.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Aktiver T\u00e4uschungsmechanismus",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_phishing_awareness_training",
+    "category": "DEFENSE",
+    "title": "Phishing Awareness Training",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mitarbeiter senden verd\u00e4chtige E-Mails deutlich schneller an das SOC.",
+      "Die Erfolgsquote von Angriffen sinkt drastisch.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Sicherheitskultur",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_baseline_alerting",
+    "category": "DEFENSE",
+    "title": "Baseline Alerting",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Neue Alert-Profile basieren auf normalem Verhalten.",
+      "Auff\u00e4lligkeiten werden schneller erkannt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Verhaltensanalyse",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_secure_backup_restore",
+    "category": "DEFENSE",
+    "title": "Secure Backup Restore",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Mehrere Systeme werden erfolgreich aus gesicherten Backups wiederhergestellt.",
+      "Datenverlust bleibt minimal.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Datenwiederherstellung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_correlation_engine_tuning",
+    "category": "DEFENSE",
+    "title": "Correlation Engine Tuning",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Fehlalarme werden reduziert.",
+      "Analysten arbeiten effizienter.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Alert-Tuning",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_traffic_anomaly_detection",
+    "category": "DEFENSE",
+    "title": "Traffic Anomaly Detection",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Ein Anomaliealgorithmus erkennt ungew\u00f6hnliche Netzbewegungen.",
+      "Ein Angriff wird fr\u00fchzeitig gestoppt.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Netzwerk\u00fcberwachung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_incident_simulation_game",
+    "category": "DEFENSE",
+    "title": "Incident Simulation Game",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Das SOC \u00fcbt einen simulierten Angriff.",
+      "Die Reaktionszeit verbessert sich deutlich.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Trainingsma\u00dfnahme",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "mgmt_redteam",
+    "category": "MANAGEMENT",
+    "title": "RedTeam",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Bundesbank liegt viel daran, mal so richtig auf den Putz zu hauen \u2026",
+      "Du sorgst f\u00fcr Chaos und Ablenkung im gesamten SOC."
+    ],
+    "footer": "Konter: Purple Team",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_kpi_terror",
+    "category": "MANAGEMENT",
+    "title": "KPI Terror",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das obere Management verlangt neue KPIs.",
+      "Das SOC-Team analysiert nun Daten, die f\u00fcr den Vorfall v\u00f6llig nutzlos sind."
+    ],
+    "footer": "Konter: Hinter dir, ein dreik\u00f6pfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_reorg",
+    "category": "MANAGEMENT",
+    "title": "ReOrg",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Nach der ReOrg ist vor der ReOrg.",
+      "Eine Beratungsbude ruft 'Heureka' und pl\u00f6tzlich ist alles ganz wichtig.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Keine",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_golfplatzaquise",
+    "category": "MANAGEMENT",
+    "title": "Golfplatz Aquise",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das Management verlangt, dass ihr euch das 'ultra gute' Tool des Golfplatzfreundes anseht.",
+      "Alles andere bleibt liegen.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_budget_kuerzung",
+    "category": "MANAGEMENT",
+    "title": "Budget K\u00fcrzung",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Vorstand streicht kurzfristig das Budget f\u00fcr ein wichtiges Monitoring-Projekt.",
+      "Nun muss das SOC improvisieren oder riskante L\u00f6sungen w\u00e4hlen."
+    ],
+    "footer": "Konter: Emergency-Fund (falls vorhanden)",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_compliance_blitz",
+    "category": "MANAGEMENT",
+    "title": "Compliance Blitz",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Revision k\u00fcndigt eine unangek\u00fcndigte Pr\u00fcfung an.",
+      "Das SOC muss Logs sichern, Berichte erstellen und Nachweise liefern."
+    ],
+    "footer": "Konter: Kein Backup, kein Mitleid",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_lieferanten_review",
+    "category": "MANAGEMENT",
+    "title": "Lieferanten Review",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Alle Drittanbieter sollen neu bewertet werden.",
+      "Meetings, Formulare und Access-Reviews kosten wertvolle SOC-Zeit."
+    ],
+    "footer": "Konter: DevSecOP",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_executive_training",
+    "category": "MANAGEMENT",
+    "title": "Executive Training",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Gesch\u00e4ftsf\u00fchrung will ein Security-Awareness-Training inklusive Live-Phishing.",
+      "Nebenwirkung: pl\u00f6tzlich haben ganz viele ihr Passwort 'vergessen'."
+    ],
+    "footer": "Konter: Hinter dir, ein dreik\u00f6pfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_kuchenmeister",
+    "category": "MANAGEMENT",
+    "title": "Der Kuchenmeister",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der f\u00fcr die gute Stimmung zust\u00e4ndige Kollege hat in seinem Backlog festgestellt, dass heute Kuchentag ist und somit jeder vom ultraleckeren Kuchen abgelenkt wird, was die Kosten der n\u00e4chsten Karte verdoppeln wird."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "mgmt_offsite",
+    "category": "MANAGEMENT",
+    "title": "Offsite",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das gesamte Team schlie\u00dft sich f\u00fcr zwei Tage in einem Offsite ein und verbringt eine gute Zeit mit Planung des n\u00e4chsten Jahres. Dadurch ist der aktuelle Zug erschwert und die Kosten verdreifacht."
+    ],
+    "footer": "Konter: Ich k\u00fcmmere mich drum",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_vergessenes_admin_konto",
+    "category": "INSIDER",
+    "title": "Vergessenes Admin Konto",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein l\u00e4ngst abgeschriebener Account ist noch aktiv \u2013 mit Admin-Rechten.",
+      "Effekt: SOC verliert 5 Punkte und muss die n\u00e4chste Toolkarte abwerfen."
+    ],
+    "footer": "Konter: EDR",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_heimatfilme",
+    "category": "INSIDER",
+    "title": "Heimatfilme",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein Kollege bildet sich mittels Heimatfilmen weiter, was zu Beschwerden seiner Kolleginnen f\u00fchrt, welche sich \u00fcber die Frage aufregen \"wieso liegt hier Stroh?\".",
+      "Durch die Vielzahl der Ausgel\u00f6sten Incidents wird das SOC behindert, was die Kosten der n\u00e4chsten Karte verdoppeln wird."
+    ],
+    "footer": "Konter: EDR",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_kollege_oeffnet_mail",
+    "category": "INSIDER",
+    "title": "Kollege \u00f6ffnet verd\u00e4chtige Mail",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Nat\u00fcrlich klickt wieder jemand auf den Anhang namens 'Rechnung123.zip'.",
+      "Effekt: SOC verliert 3 Punkte; APT erh\u00e4lt +2 Punkte."
+    ],
+    "footer": "Konter: Awareness",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_shadow_it",
+    "category": "INSIDER",
+    "title": "Shadow IT Ger\u00e4t",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein privater Router wird im B\u00fcro angeschlossen \u2013 'f\u00fcr besseres WLAN'.",
+      "Effekt: Deckt die n\u00e4chste APT-Karte automatisch auf."
+    ],
+    "footer": "Konter: Inventory Scanner",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_sharing_is_caring",
+    "category": "INSIDER",
+    "title": "Sharing is Caring",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein Mitarbeiter teilt Passw\u00f6rter \u00fcber einen ungesicherten Chat.",
+      "Effekt: SOC verliert 6 Punkte."
+    ],
+    "footer": "Konter: Password Auditor",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_fehlerhafte_firewall_regel",
+    "category": "INSIDER",
+    "title": "Fehlerhafte Firewall Regel",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Eine kleine Regel \u2013 ein gro\u00dfes Loch.",
+      "Effekt: APT kann sofort eine zweite Karte spielen."
+    ],
+    "footer": "Konter: Firewall Optimizer",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_debug_port",
+    "category": "INSIDER",
+    "title": "Developer Debug Port offen",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Der Port war 'nur ganz kurz' offen \u2013 niemand wei\u00df wof\u00fcr.",
+      "Effekt: SOC verliert 4 Punkte."
+    ],
+    "footer": "Konter: Pentest",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_mitarbeiter_nimmt_daten_mit",
+    "category": "INSIDER",
+    "title": "Mitarbeiter nimmt Daten mit",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein USB-Stick und eine K\u00fcndigung \u2013 keine gute Kombination.",
+      "Effekt: Ziehe eine weitere Insider/Bug-Karte."
+    ],
+    "footer": "Konter: DLP",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_abgelaufene_zertifikate",
+    "category": "INSIDER",
+    "title": "Abgelaufene Zertifikate",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Pl\u00f6tzlich funktioniert nichts mehr \u2013 au\u00dfer der APT mit frischem Zugang.",
+      "Effekt: SOC verliert 7 Punkte."
+    ],
+    "footer": "Konter: Patch Automation",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_everyone_rechte",
+    "category": "INSIDER",
+    "title": "Versehentlich gesetzte Everyone-Rechte",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Jeder im Unternehmen kann die Finanzdatenbank sehen. Ups.",
+      "Effekt: APT erh\u00e4lt +4 Punkte."
+    ],
+    "footer": "Konter: Access Review",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_ungepatchtes_system",
+    "category": "INSIDER",
+    "title": "System bleibt ungepatcht",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "\"Weil es stabil l\u00e4uft.\"",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Patch Automation",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_smb1_aktiv",
+    "category": "INSIDER",
+    "title": "Altes SMB1 aktiviert",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein \u00dcberbleibsel aus alten Zeiten \u2013 perfekt f\u00fcr Angreifer.",
+      "Effekt: SOC verliert 4 Punkte."
+    ],
+    "footer": "Konter: Hardening Guide",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_admin_vergisst_logout",
+    "category": "INSIDER",
+    "title": "Admin vergisst Logout",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Offene Sessions sind ein Traum f\u00fcr jeden Angreifer.",
+      "Effekt: APT erh\u00e4lt +3 Punkte."
+    ],
+    "footer": "Konter: MFA Enforcement",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_offenes_git_repo",
+    "category": "INSIDER",
+    "title": "Offenes Git Repository",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein kompletter Code-Stand \u00f6ffentlich zug\u00e4nglich \u2013 inklusive Secrets.",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Secret Scanner",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_toolbar_malware",
+    "category": "INSIDER",
+    "title": "Mitarbeiter installiert eigene Software",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Die 'super n\u00fctzliche Toolbar' war leider Malware.",
+      "Effekt: Ziehe eine zus\u00e4tzliche Bug-Karte."
+    ],
+    "footer": "Konter: Application Whitelisting",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_unbekannte_admin_gruppe",
+    "category": "INSIDER",
+    "title": "Unbekannte Admin Gruppe",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Eine mysteri\u00f6se AD-Gruppe besitzt volle Rechte \u2013 niemand wei\u00df warum.",
+      "Effekt: SOC verliert 3 Punkte."
+    ],
+    "footer": "Konter: AD Audit",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_backup_job_fehler",
+    "category": "INSIDER",
+    "title": "Fehlkonfig. Backup-Job",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Backups wurden zwar durchgef\u00fchrt, aber nie \u00fcberpr\u00fcft.",
+      "Effekt: N\u00e4chste APT Target wirkt doppelt."
+    ],
+    "footer": "Konter: Backup Integrity Checker",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_externer_zugriff_ohne_vpn",
+    "category": "INSIDER",
+    "title": "Externer Zugriff ohne VPN",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein offener Port bringt die APT strahlend ins Netzwerk.",
+      "Effekt: SOC verliert 6 Punkte."
+    ],
+    "footer": "Konter: Zero Trust Gateway",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_druckserver_kontrolle",
+    "category": "INSIDER",
+    "title": "Druckserver au\u00dfer Kontrolle",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein alter Druckserver \u00f6ffnet unerwartet neue T\u00fcren.",
+      "Effekt: APT erh\u00e4lt +3 Punkte."
+    ],
+    "footer": "Konter: Network Segmentation",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_datenbank_ohne_passwort",
+    "category": "INSIDER",
+    "title": "Datenbank ohne Passwort",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "\"Wir sind doch intern!\" \u2013 ber\u00fchmte letzte Worte.",
+      "Effekt: SOC verliert 7 Punkte."
+    ],
+    "footer": "Konter: Credential Manager",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_monitoring_falsch_konfiguriert",
+    "category": "INSIDER",
+    "title": "Monitoring falsch konfiguriert",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "\"Tempor\u00e4r\" deaktivierte Alarme \u2013 seit 6 Monaten.",
+      "Effekt: N\u00e4chster Event/Glitch doppelt."
+    ],
+    "footer": "Konter: SIEM Integration",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_service_account_da",
+    "category": "INSIDER",
+    "title": "Service Account mit Domain Admin",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein Dienstaccount hat mehr Rechte als dein SOC-Lead.",
+      "Effekt: APT erh\u00e4lt +6 Punkte."
+    ],
+    "footer": "Konter: Privilege Review",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_ungetestete_aenderung",
+    "category": "INSIDER",
+    "title": "Ungetestete \u00c4nderung im Produktivsystem",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Eine \u00c4nderung ging live \u2013 ohne Test.",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Change Management",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_bitlocker_off",
+    "category": "INSIDER",
+    "title": "Festplatten Verschl\u00fcsselung deaktiviert",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "\"Wegen Performance\" deaktiviert.",
+      "Effekt: N\u00e4chster Datenverlust-Event +5 Punkte Schaden."
+    ],
+    "footer": "Konter: BitLocker Policy",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_kein_virenscanner",
+    "category": "INSIDER",
+    "title": "Fehlender Virenscanner",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein Server ohne AV \u2013 der APT bedankt sich.",
+      "Effekt: SOC verliert 3 Punkte."
+    ],
+    "footer": "Konter: Endpoint Protection",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_mfa_nur_fuer_manche",
+    "category": "INSIDER",
+    "title": "MFA nur f\u00fcr manche",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Einige Benutzer haben kein MFA \u2013 rat mal, wen der Angreifer w\u00e4hlt.",
+      "Effekt: APT erh\u00e4lt +4 Punkte."
+    ],
+    "footer": "Konter: MFA Enforcement",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "insider_dns_rekonfiguration",
+    "category": "INSIDER",
+    "title": "DNS Rekonfiguration falsch",
+    "icon": "insider.png",
+    "cost": 0,
+    "text": [
+      "Ein Copy-Paste-Fehler leitet Traffic um \u2013 wohin auch immer.",
+      "Effekt: SOC verliert 3 Punkte."
+    ],
+    "footer": "Konter: DNS Monitoring",
+    "card_type": "INSIDER",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true
+  },
+  {
+    "id": "edr-endpoint-detection-response",
+    "slug": "edr-endpoint-detection-response",
+    "title": "EDR \u2013 Endpoint Detection & Response",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du erkennst ungew\u00f6hnliche Prozesse und Aktivit\u00e4ten auf Hosts, bevor sie Schaden anrichten.",
+      "Effekt: Negiert den Effekt der n\u00e4chsten BUG-Karte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10
+  },
+  {
+    "id": "siem-integration",
+    "slug": "siem-integration",
+    "title": "SIEM Integration",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du korrelierst Logs aus verschiedenen Quellen und erkennst Muster, die sonst \u00fcbersehen w\u00fcrden.",
+      "Effekt: Ziehe eine zus\u00e4tzliche Karte aus dem Event/Glitch-Stapel und w\u00e4hle, welche aktiv wird."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8
+  },
+  {
+    "id": "honeypot-netzwerk",
+    "slug": "honeypot-netzwerk",
+    "title": "Honeypot Netzwerk",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Eine K\u00f6der-Infrastruktur f\u00e4ngt Angreifer ab, die sich zu sicher f\u00fchlen.",
+      "Effekt: Reduziert APT-Punkte um 5 und deckt dessen aktuelle Karte auf."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12
+  },
+  {
+    "id": "threat-intel-feed",
+    "slug": "threat-intel-feed",
+    "title": "Threat Intel Feed",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du erh\u00e4ltst aktuelle IOC-Informationen und kannst sofort Gegenma\u00dfnahmen einleiten.",
+      "Effekt: Verhindert eine APT Ziel-Karte, wenn diese gezogen wird."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15
+  },
+  {
+    "id": "packet-capture-pcap",
+    "slug": "packet-capture-pcap",
+    "title": "Packet Capture (PCAP)",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du sicherst Netzwerkverkehr und ziehst R\u00fcckschl\u00fcsse auf Angriffsaktivit\u00e4t.",
+      "Effekt: Nutze einmalig, um die letzte APT-Aktion zu rekonstruieren und zu neutralisieren."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10
+  },
+  {
+    "id": "memory-forensics-toolkit",
+    "slug": "memory-forensics-toolkit",
+    "title": "Memory Forensics Toolkit",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert Speicherabbilder kompromittierter Systeme.",
+      "Effekt: Deckt verdeckte Insider- oder APT-Karten auf."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15
+  },
+  {
+    "id": "soar-plattform",
+    "slug": "soar-plattform",
+    "title": "SOAR Plattform",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Automatisiert Abl\u00e4ufe und Tickets \u2013 du gewinnst wertvolle Zeit.",
+      "Effekt: +5 Punkte und \u00fcberspringe einen negativen Eventeffekt."
+    ],
+    "footer": "Kosten: 20 Punkte",
+    "cost": 20
+  },
+  {
+    "id": "asset-inventory-scanner",
+    "slug": "asset-inventory-scanner",
+    "title": "Asset Inventory Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du findest endlich heraus, was wirklich alles im Netzwerk h\u00e4ngt.",
+      "Effekt: Alle weiteren Event/Glitch-Karten kosten 1 Punkt weniger."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8
+  },
+  {
+    "id": "patch-automation",
+    "slug": "patch-automation",
+    "title": "Patch Automation",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Systeme patchen sich (meist) von selbst.",
+      "Effekt: Entfernt 1 zuf\u00e4llige BUG-Karte dauerhaft aus dem Spiel."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12
+  },
+  {
+    "id": "phishing-simulation-tool",
+    "slug": "phishing-simulation-tool",
+    "title": "Phishing Simulation Tool",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Dein Awareness-Team jubelt.",
+      "Effekt: APT verliert 3 Punkte f\u00fcr den n\u00e4chsten Social-Engineering-Versuch."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "cost": 5
+  },
+  {
+    "id": "log-correlation-engine",
+    "slug": "log-correlation-engine",
+    "title": "Log Correlation Engine",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Verbessert deine Sichtbarkeit \u00fcber die gesamte Infrastruktur.",
+      "Effekt: Negiert den n\u00e4chsten APT-Angriff, der Logdaten betrifft."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10
+  },
+  {
+    "id": "anomaly-detection-ai",
+    "slug": "anomaly-detection-ai",
+    "title": "Anomaly Detection AI",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Eine ML-Engine erkennt Muster, die selbst dir Kopfschmerzen bereiten.",
+      "Effekt: Deckt die n\u00e4chsten zwei APT-Aktionen fr\u00fchzeitig auf."
+    ],
+    "footer": "Kosten: 18 Punkte",
+    "cost": 18
+  },
+  {
+    "id": "firewall-rule-optimizer",
+    "slug": "firewall-rule-optimizer",
+    "title": "Firewall Rule Optimizer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Automatisches Tuning blockiert stille Angriffe zuverl\u00e4ssig.",
+      "Effekt: Reduziert Schaden der n\u00e4chsten Event/Glitch-Karte um 5."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7
+  },
+  {
+    "id": "account-lockdown-script",
+    "slug": "account-lockdown-script",
+    "title": "Account Lockdown Script",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sperrt kompromittierte Accounts sofort.",
+      "Effekt: Verhindert eine kommende Insider/Bug-Karte vollst\u00e4ndig."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12
+  },
+  {
+    "id": "dns-monitoring-suite",
+    "slug": "dns-monitoring-suite",
+    "title": "DNS Monitoring Suite",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert DNS-Muster und deckt C2-Kommunikation auf.",
+      "Effekt: APT verliert 4 Punkte bei DNS-basierten Angriffen."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "cost": 9
+  },
+  {
+    "id": "email-threat-scanner",
+    "slug": "email-threat-scanner",
+    "title": "Email Threat Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Filtert Angriffe aus dem Posteingang, bevor jemand klickt.",
+      "Effekt: Verhindert die n\u00e4chste Social-Engineering-Aktion."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6
+  },
+  {
+    "id": "incident-response-playbooks",
+    "slug": "incident-response-playbooks",
+    "title": "Incident Response Playbooks",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Standardisierte Workflows sparen dir Zeit.",
+      "Effekt: +5 Punkte und ziehe eine zus\u00e4tzliche Toolkarte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10
+  },
+  {
+    "id": "vulnerability-scanner",
+    "slug": "vulnerability-scanner",
+    "title": "Vulnerability Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Endlich wei\u00dft du, wo der Feind zuerst zuschl\u00e4gt.",
+      "Effekt: Der n\u00e4chste APT-Angriff verursacht 50% weniger Schaden."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "cost": 11
+  },
+  {
+    "id": "log-normalizer",
+    "slug": "log-normalizer",
+    "title": "Log Normalizer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Chaos wird zu Klarheit \u2013 endlich einheitliche Formate!",
+      "Effekt: SOC erh\u00e4lt 3 Punkte und kann eine Karte auf dem Ablagestapel ansehen."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6
+  },
+  {
+    "id": "network-segmentation-manager",
+    "slug": "network-segmentation-manager",
+    "title": "Network Segmentation Manager",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Begrenzt Angriffsfl\u00e4che durch saubere Segmentierung.",
+      "Effekt: APT verliert 5 Punkte bei lateral movement."
+    ],
+    "footer": "Kosten: 14 Punkte",
+    "cost": 14
+  },
+  {
+    "id": "bastion-host",
+    "slug": "bastion-host",
+    "title": "Bastion Host",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Angreifer treffen auf ein stark geh\u00e4rtetes System.",
+      "Effekt: Negiert die n\u00e4chste APT-Zugriffsaktion."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12
+  },
+  {
+    "id": "sysmon-deployment",
+    "slug": "sysmon-deployment",
+    "title": "Sysmon Deployment",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sammelt tiefe Telemetriedaten \u00fcber Prozesse.",
+      "Effekt: Ziehe eine zus\u00e4tzliche Karte aus dem Bug-Stapel."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10
+  },
+  {
+    "id": "network-flow-analyzer",
+    "slug": "network-flow-analyzer",
+    "title": "Network Flow Analyzer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert Traffic-Muster und erkennt ungew\u00f6hnliche Peaks.",
+      "Effekt: SOC darf die oberste Event-Karte ansehen."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7
+  },
+  {
+    "id": "breach-detection-sensor",
+    "slug": "breach-detection-sensor",
+    "title": "Breach Detection Sensor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Ein Sensor meldet unautorisierte Zugriffe unmittelbar.",
+      "Effekt: Der n\u00e4chste Angriff verursacht keinen Punktverlust."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "cost": 9
+  },
+  {
+    "id": "kerberos-monitor",
+    "slug": "kerberos-monitor",
+    "title": "Kerberos Monitor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberwacht Authentifizierungsprozesse und erkennt Missbrauch.",
+      "Effekt: APT verliert 4 Punkte bei Angriffen auf Konten."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8
+  },
+  {
+    "id": "password-auditor",
+    "slug": "password-auditor",
+    "title": "Password Auditor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert schwache Passw\u00f6rter und sperrt riskante Accounts.",
+      "Effekt: Entfernt 1 Social-Engineering-Event dauerhaft."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6
+  },
+  {
+    "id": "api-security-gateway",
+    "slug": "api-security-gateway",
+    "title": "API Security Gateway",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sch\u00fctzt APIs vor Manipulationen.",
+      "Effekt: Neutralisiert die n\u00e4chste APT-Tools-Karte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "cost": 13
+  },
+  {
+    "id": "deception-engine",
+    "slug": "deception-engine",
+    "title": "Deception Engine",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Leitet Angreifer in simulierte Systeme um.",
+      "Effekt: SOC erh\u00e4lt 5 Punkte, APT verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15
+  },
+  {
+    "id": "backup-integrity-checker",
+    "slug": "backup-integrity-checker",
+    "title": "Backup Integrity Checker",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberpr\u00fcft Backups auf Manipulationen.",
+      "Effekt: Verhindert eine APT-Karte, die Backup-Systeme betrifft."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8
+  },
+  {
+    "id": "compliance-dashboard",
+    "slug": "compliance-dashboard",
+    "title": "Compliance Dashboard",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Visualisiert Sicherheits- und Audit-Status.",
+      "Effekt: SOC erh\u00e4lt 3 Punkte und du darfst eine Tool-Karte austauschen."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "cost": 5
+  },
+  {
+    "id": "event_positive_lucky_patchday",
+    "category": "EVENT",
+    "title": "Gl\u00fccklicher Patchday",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Mehrere kritische Sicherheitsl\u00fccken werden fr\u00fcher als geplant geschlossen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_user_reports_phishing",
+    "category": "EVENT",
+    "title": "Aufmerksamer Mitarbeiter",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Eine Mitarbeiterin meldet sofort eine verd\u00e4chtige Phishing-Mail.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_early_ioc_detection",
+    "category": "EVENT",
+    "title": "Fr\u00fcher IOC-Fund",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein neues IOC wird im Log fr\u00fchzeitig entdeckt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_successful_pentest",
+    "category": "EVENT",
+    "title": "Erfolgreicher Pentest",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein externer Pentest deckt Schwachstellen rechtzeitig auf.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_quick_ir_response",
+    "category": "EVENT",
+    "title": "Schnelle IR-Reaktion",
+    "icon": "event.png",
+    "cost": -5,
+    "text": [
+      "Das Incident-Response-Team reagiert vorbildlich schnell.",
+      "Das SOC-Team gewinnt 5 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_clean_backup",
+    "category": "EVENT",
+    "title": "Saubere Backups",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Die Backup-Validierung zeigt: Alle wichtigen Systeme sind wiederherstellbar.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_user_awareness",
+    "category": "EVENT",
+    "title": "Gute Security Awareness",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Die letzte Awareness-Kampagne zeigt Wirkung bei den Mitarbeitenden.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_threat_hunting",
+    "category": "EVENT",
+    "title": "Erfolgreiches Threat Hunting",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein Threat-Hunting-Ansatz entdeckt eine versteckte Aktivit\u00e4t.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_vendor_patch_hotfix",
+    "category": "EVENT",
+    "title": "Schneller Hotfix vom Hersteller",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Der Hersteller liefert binnen Stunden einen kritischen Patch.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_blue_team_drill",
+    "category": "EVENT",
+    "title": "Blue-Team \u00dcbung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Eine interne \u00dcbung st\u00e4rkt die Zusammenarbeit im SOC.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_ciso_support",
+    "category": "EVENT",
+    "title": "Starker CISO-Support",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Der CISO priorisiert Sicherheitsma\u00dfnahmen klar und eindeutig.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_board_budget_boost",
+    "category": "EVENT",
+    "title": "Budget-Booster",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Das Board genehmigt zus\u00e4tzliches Budget f\u00fcr wichtige Security-Projekte.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_hw_upgrade",
+    "category": "EVENT",
+    "title": "Hardware-Upgrade",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Monitoring- und SIEM-Hardware werden rechtzeitig erweitert.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_log_source_added",
+    "category": "EVENT",
+    "title": "Neue Logquelle integriert",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine zuvor blinde Systemgruppe liefert nun Logs.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_automation_workflow",
+    "category": "EVENT",
+    "title": "Neuer Automations-Workflow",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Runbook wird automatisiert und spart wertvolle Analystenzeit.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_edr_rule_hit",
+    "category": "EVENT",
+    "title": "Treffer im EDR",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Eine neue EDR-Regel schl\u00e4gt genau im richtigen Moment an.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_successful_containment",
+    "category": "EVENT",
+    "title": "Erfolg bei der Eind\u00e4mmung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Ein Angriff wird auf eine kleine Zone begrenzt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_cloud_hardening",
+    "category": "EVENT",
+    "title": "Cloud Hardening",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Fehlkonfigurationen in der Cloud werden rechtzeitig erkannt und behoben.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_successful_tabletop",
+    "category": "EVENT",
+    "title": "Tabletop Exercise Erfolg",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine Krisen\u00fcbung deckt L\u00fccken auf, bevor ein echter Vorfall auftritt.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_password_policy",
+    "category": "EVENT",
+    "title": "Gute Passwort-Policy",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Starke Passwort-Richtlinien erschweren Account-Kompro\u00admit\u00adtie\u00adrungen.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_new_honeypot",
+    "category": "EVENT",
+    "title": "Neuer Honeypot",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Honeypot lockt Angreifer an und liefert wertvolle Telemetrie.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_noc_soc_collab",
+    "category": "EVENT",
+    "title": "NOC/SOC Zusammenarbeit",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "NOC und SOC koordinieren sich hervorragend bei einem Zwischenfall.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_fast_patch_approval",
+    "category": "EVENT",
+    "title": "Schnelle Patchfreigabe",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Das Change-Management gibt kritische Patches sofort frei.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_devsecops_pipeline",
+    "category": "EVENT",
+    "title": "DevSecOps Pipeline",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Sicherheitschecks in der CI/CD-Pipeline verhindern unsichere Deployments.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_config_baseline",
+    "category": "EVENT",
+    "title": "Saubere Konfig-Baseline",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Standardisierte Baselines verhindern Konfigurationsdrift.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_external_ioc_share",
+    "category": "EVENT",
+    "title": "IOC-Sharing Community",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein Threat-Intel-Austausch liefert fr\u00fchzeitig verwertbare IOCs.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_noisy_attacker_spotted",
+    "category": "EVENT",
+    "title": "Unvorsichtiger Angreifer",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein lauter Angreifer macht es dem SOC leicht, Spuren zu verfolgen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_lucky_log_retention",
+    "category": "EVENT",
+    "title": "Lange Logaufbewahrung",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Alte Logs sind noch vorhanden und helfen bei der Forensik.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_ir_runbook_followed",
+    "category": "EVENT",
+    "title": "IR-Runbook befolgt",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Das Team h\u00e4lt sich konsequent an das Incident-Runbook.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_network_visibility",
+    "category": "EVENT",
+    "title": "Gute Netztransparenz",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Netzwerk-Flow-Logs geben ein klares Bild der Angriffe.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_email_gateway_filter",
+    "category": "EVENT",
+    "title": "Starker Mail-Filter",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Der E-Mail-Gateway-Filter blockiert eine gro\u00dfe Phishing-Welle.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_endpoint_isolation",
+    "category": "EVENT",
+    "title": "Schnelle Endpoint-Isolation",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Verd\u00e4chtige Endpoints werden automatisch isoliert.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_backup_network_segment",
+    "category": "EVENT",
+    "title": "Abgetrenntes Backup-Netz",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Backups liegen in einem getrennten Segment und bleiben unber\u00fchrt.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_fast_comms",
+    "category": "EVENT",
+    "title": "Klare Krisenkommunikation",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Kommunikation in der Krise l\u00e4uft sauber und ohne Missverst\u00e4ndnisse.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_successful_recovery",
+    "category": "EVENT",
+    "title": "Erfolgreiche Wiederherstellung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Systeme werden z\u00fcgig und kontrolliert wiederhergestellt.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_policy_exception_denied",
+    "category": "EVENT",
+    "title": "Abgelehnte Ausnahme",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Eine unsichere Ausnahmegenehmigung wird nicht erteilt.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_clean_asset_inventory",
+    "category": "EVENT",
+    "title": "Aktuelles Asset-Inventar",
+    "icon": "event.png",
+    "cost": -3,
+    "text": [
+      "Ein sauberes Inventar erleichtert die Zuordnung von Vorf\u00e4llen.",
+      "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_fast_klassifizierung",
+    "category": "EVENT",
+    "title": "Schnelle Ticket-Klassifizierung",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Alarme werden schnell priorisiert und klassifiziert.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_lucky_port_block",
+    "category": "EVENT",
+    "title": "Gl\u00fccklicher Port-Block",
+    "icon": "event.png",
+    "cost": -2,
+    "text": [
+      "Ein versehentlich geschlossener Port verhindert einen Angriff.",
+      "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  },
+  {
+    "id": "event_positive_successful_deception",
+    "category": "EVENT",
+    "title": "Gelungene T\u00e4uschung",
+    "icon": "event.png",
+    "cost": -4,
+    "text": [
+      "Deception-Technologie lenkt Angreifer gezielt in Fallen.",
+      "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
+    ],
+    "footer": "Positives Ereignis",
+    "card_type": "EVENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "dice_effect": {
+      "on_1": "-2 SOC",
+      "on_normal": "Normal",
+      "on_6": "+6 Bonus"
+    }
+  }
+]

@@ -1,0 +1,98 @@
+/* Strong cyber dark panels */
+.cyber-panel {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+/* Section styling for strong cyber */
+.rules-section {
+    background: rgba(0, 0, 0, 0.55) !important;
+    backdrop-filter: blur(6px);
+    border-radius: 14px !important;
+    padding: 24px !important;
+}
+
+/* Sidebar reposition */
+#toc-sidebar {
+    top: 140px !important;
+    left: 30px !important;
+    background: rgba(10, 10, 10, 0.92) !important;
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.4) !important;
+}
+
+/* Body background dim */
+body::before {
+    opacity: 0.04 !important;
+}
+
+body::after {
+    opacity: 0.07 !important;
+}
+
+/* Content container */
+.tab-content {
+    /* max-width: min(95vw, 1500px) !important; */
+    margin: auto !important;
+    padding: 30px !important;
+}
+
+/* Divider strong cyber */
+.cyber-divider {
+    margin: 20px 0;
+    height: 3px;
+    background: linear-gradient(to right, transparent, #00C6A3, transparent);
+    border-bottom: 1px dashed rgba(0, 255, 255, 0.3);
+}
+
+/* Mobile sidebar */
+@media(max-width:800px) {
+    #toc-sidebar {
+        position: static !important;
+        width: 100% !important;
+        margin-bottom: 20px;
+    }
+}
+
+.rules-section h4 {
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 6px 14px;
+    border: 2px solid var(--category-color, #00C6A3);
+    border-radius: 8px;
+    font-size: 1.35rem;
+    margin-top: 1.6rem;
+    margin-bottom: 0.8rem;
+    color: var(--category-color, #00C6A3);
+    text-shadow: 0 0 6px var(--category-color, #00C6A3);
+}
+
+.card-count-box {
+    margin: 10px 0 20px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #222, #333);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid #444;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+.card-count-label {
+    opacity: 0.85;
+    font-size: 0.9rem;
+}
+
+.card-count-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: #ffae00;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #000;
+}

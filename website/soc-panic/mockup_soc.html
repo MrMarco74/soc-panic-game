@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>SOC-PANIC – SOC Sicht Mockup</title>
+
+    <!-- Deine Styles -->
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/cards.css">
+    <link rel="stylesheet" href="/css/cards_effects.css">
+    <link rel="stylesheet" href="/css/rules.css">
+
+    <style>
+        /* ===== MOCKUP – LAYOUT ===== */
+
+        .soc-mockup-container {
+            width: 92%;
+            margin: 40px auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.55);
+            border: 2px solid #00C6A3;
+            border-radius: 16px;
+            box-shadow: 0 0 25px #00c6a355;
+        }
+
+        /* Kopfbereich für Punkte, Runde, Phase */
+        .soc-status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 22px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.65);
+            border: 2px solid #00C6A3;
+            box-shadow: 0 0 18px #00C6A355;
+            margin-bottom: 25px;
+        }
+
+        .soc-status-header h2 {
+            margin: 0;
+            font-size: 2rem;
+            color: #00FF88;
+            text-shadow: 0 0 10px #00ff8855;
+        }
+
+        .soc-status-values {
+            display: flex;
+            gap: 26px;
+            font-size: 1.4rem;
+        }
+
+        .soc-status-values span {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.55);
+            border: 1px solid #00FF88;
+            box-shadow: 0 0 10px #00ff8866;
+        }
+
+        /* ===== HANDKARTEN ===== */
+
+        .soc-hand {
+            margin-top: 30px;
+        }
+
+        .soc-hand-title {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            color: #00FF88;
+            text-shadow: 0 0 10px #00ff8855;
+        }
+
+        .soc-hand-row {
+            display: flex;
+            justify-content: space-between; /* gleichmäßige Verteilung */
+            gap: 16px;
+            flex-wrap: nowrap;
+        }
+
+        /* === Leerer Kartenslot mit Standardmaßen === */
+        .empty-card-slot {
+            width: 100%;
+            max-width: 320px;                     /* exakt wie deine .card */
+            aspect-ratio: 63 / 88;                /* exakt wie deine .card */
+            border: 4px dashed #00FF88;
+            border-radius: 22px;                  /* ebenfalls identisch */
+            opacity: 0.3;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00FF88;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(0,0,0,0.25);
+        }
+
+        /* ===== Effekt-Panels ===== */
+        .effect-panel {
+            margin-top: 35px;
+            padding: 20px;
+            background: rgba(0,0,0,0.55);
+            border: 2px solid #00C6A3;
+            border-radius: 12px;
+            box-shadow: 0 0 15px #00c6a355;
+        }
+
+        .effect-panel h3 {
+            margin-top: 0;
+            color: #00C6A3;
+            text-shadow: 0 0 10px #00c6a355;
+        }
+
+        .effect-list {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="soc-mockup-container">
+
+    <!-- SOC HEADER -->
+    <div class="soc-status-header">
+        <h2>🛡️ SOC – Rundenübersicht</h2>
+
+        <div class="soc-status-values">
+            <span> SOC-Punkte: <strong>38</strong> </span>
+            <span> Runde: <strong>4</strong> </span>
+            <span> Phase: <strong>SOC Action</strong> </span>
+        </div>
+    </div>
+
+    <!-- HANDKARTEN -->
+    <div class="soc-hand">
+        <div class="soc-hand-title">Handkarten (max. 7)</div>
+
+        <div class="soc-hand-row">
+
+            <!-- Beispielkarte in Standardgröße -->
+            <div class="card card-soc">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">5</div>
+                        <div class="card-category-title">DEFENSE</div>
+                        <img src="/icons/defense.png" class="card-header-icon">
+                    </div>
+                    <h3 class="card-title">Rollback Firewall</h3>
+                    <p class="card-body">
+                        Konter: APT Tools<br>
+                        APT verliert 2 Punkte<br>
+                        Stage-Steigerung blockiert
+                    </p>
+                </div>
+            </div>
+
+            <!-- 6 leere Slots in Standardkartengröße -->
+            <div class="empty-card-slot">Leer</div>
+            <div class="empty-card-slot">Leer</div>
+            <div class="empty-card-slot">Leer</div>
+            <div class="empty-card-slot">Leer</div>
+            <div class="empty-card-slot">Leer</div>
+            <div class="empty-card-slot">Leer</div>
+
+        </div>
+    </div>
+
+    <!-- AKTIVE SOC EFFEKTE -->
+    <div class="effect-panel">
+        <h3>🛡️ Aktive SOC-Effekte</h3>
+        <ul class="effect-list">
+            <li>Defense-Bonus +1 (bis Rundenende)</li>
+            <li>Nächste SOC-Karte kostet 2 weniger</li>
+            <li>APT verliert pro Runde −1 Punkt</li>
+        </ul>
+    </div>
+
+    <!-- APT PHASE -->
+    <div class="effect-panel" style="border-color:#FF4444; box-shadow:0 0 15px #ff444455;">
+        <h3 style="color:#FF4444; text-shadow:0 0 10px #ff4444aa">💀 Aktuelle APT-Phase</h3>
+        <ul class="effect-list">
+            <li>Phase: <strong>APT Target Stage 2</strong></li>
+            <li>Aktives Target: <strong>Money Laundering</strong></li>
+            <li>Stage-Effekt: +2 Punkte</li>
+            <li>Kartenbonus: Nächste APT Tool wirkt doppelt</li>
+        </ul>
+    </div>
+
+</div>
+
+</body>
+</html>

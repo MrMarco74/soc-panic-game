@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Karten-Mockup – Flip v6</title>
+<style>
+  :root {
+    --card-w: 320px;
+    --card-h: 460px;
+    --bg: #0b1419;
+    --panel: #0e1f25;
+    --accent: #27d5c8;
+    --accent-soft: rgba(39,213,200,.35);
+    --text: #e7fbfb;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #091116;
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial, "Noto Sans", sans-serif;
+    display: grid;
+    place-items: center;
+  }
+
+  .scene { perspective: 1200px; }
+
+  .card {
+    width: var(--card-w);
+    height: var(--card-h);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.2,.7,.2,1);
+    cursor: pointer;
+    border-radius: 16px;
+    background: var(--bg);
+    filter: drop-shadow(0 14px 28px rgba(0,0,0,.5));
+  }
+  .card:focus { outline: 2px dashed var(--accent); outline-offset: 6px; }
+  .card.is-flipped { transform: rotateY(180deg); }
+
+  .card__face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+  }
+
+  /* Rückseite */
+  .card__back {
+    background-image: url("images/cardbackside.png");
+    background-size: cover;
+    background-position: center;
+  }
+
+.card__front { 
+  transform: rotateY(180deg);
+  position: relative;
+  background: #0b1419; /* undurchsichtig */
+}
+
+.card__front::before,
+.card__front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 0; /* Nie über dem Inhalt */
+}
+
+/* Deko (wie gehabt, aber mit z-index:0) */
+.card__front::before {
+  box-shadow:
+    inset 0 0 0 2px rgba(39,213,200,.35),
+    inset 0 0 32px rgba(39,213,200,.10);
+}
+.card__front::after {
+  background:
+    radial-gradient(12px 12px at 16px 16px, #27d5c8 0 2px, transparent 3px 100%),
+    radial-gradient(12px 12px at calc(100% - 16px) 16px, #27d5c8 0 2px, transparent 3px 100%),
+    radial-gradient(12px 12px at 16px calc(100% - 16px), #27d5c8 0 2px, transparent 3px 100%),
+    radial-gradient(12px 12px at calc(100% - 16px) calc(100% - 16px), #27d5c8 0 2px, transparent 3px 100%),
+    linear-gradient(0deg, rgba(39,213,200,.25), rgba(39,213,200,.25)) 10px 40px / calc(100% - 20px) 1px no-repeat,
+    linear-gradient(90deg, rgba(39,213,200,.20), rgba(39,213,200,.20)) 40px 10px / 1px calc(100% - 20px) no-repeat;
+  opacity: .4;
+}
+
+.panel {
+  position: absolute;
+  left: 22px; right: 22px; top: 22px; bottom: 22px;
+  border-radius: 14px;
+  background: #0e1f25;       /* deckend */
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 0 0 2px rgba(39,213,200,.35);
+  z-index: 1;                 /* unter dem Text */
+}
+
+.card__front .content {
+  position: relative;
+  z-index: 2;                 /* sicher über allem */
+  width: calc(100% - 44px);
+  padding: 28px 18px;
+  color: #e7fbfb;             /* hell sichtbar */
+}
+
+  .badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: #0a181c;
+    margin-bottom: 10px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .title { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--accent); }
+  .small { opacity: .95; font-size: 12px; }
+  .hint { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); opacity: .75; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-pressed="false" aria-label="Karte umdrehen">
+      <!-- Rückseite (Erstsicht) -->
+      <div class="card__face card__back" aria-hidden="false" title="Rückseite"></div>
+
+      <!-- Vorderseite -->
+      <div class="card__face card__front" aria-hidden="true" title="Vorderseite">
+        <div class="panel" aria-hidden="true"></div>
+        <div class="content">
+          <span class="badge">Platzhalter</span>
+          <h2 class="title">Lorem Ipsum</h2>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras sed
+            sapien vel mi viverra posuere. Integer tempor, nibh a suscipit
+            iaculis, tortor leo euismod velit, in ultricies neque odio non arcu.
+          </p>
+          <p class="small">Klick/Tippe erneut, um wieder die Rückseite zu sehen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Klicken/Tippen zum Umdrehen • Leertaste/Enter funktioniert auch</div>
+
+<script>
+(function() {
+  const card = document.getElementById('card');
+  function flip() {
+    card.classList.toggle('is-flipped');
+    const pressed = card.classList.contains('is-flipped');
+    card.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    const faces = card.querySelectorAll('.card__face');
+    faces[0].setAttribute('aria-hidden', pressed ? 'true' : 'false');
+    faces[1].setAttribute('aria-hidden', pressed ? 'false' : 'true');
+  }
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+  });
+})();
+</script>
+</body>
+</html>
+

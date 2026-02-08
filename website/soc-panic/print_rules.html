@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>SOC-PANIC Regelwerk (A5 Druck)</title>
+    <style>
+        /* =========================================
+           PRINT CSS SETUP (A5)
+           ========================================= */
+        @page {
+            size: A5 portrait;
+            margin: 15mm 10mm; /* Etwas mehr Rand oben/unten */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10pt; /* Kompakte Lesegröße */
+            line-height: 1.4;
+            color: #000;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container Simulation für Bildschirm */
+        .page-container {
+            width: 148mm;
+            margin: 20px auto;
+            background: white;
+            padding: 10mm;
+            border: 1px solid #ccc; /* Nur am Bildschirm sichtbar */
+        }
+
+        @media print {
+            body { background: none; }
+            .page-container {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                border: none;
+            }
+            .no-print { display: none !important; }
+            /* Seitenumbrüche steuern */
+            h2, h3 { break-after: avoid; }
+            .section { break-inside: avoid; } 
+        }
+
+        /* =========================================
+           DESIGN (Clean Paper Style)
+           ========================================= */
+        h1 {
+            font-size: 16pt;
+            text-transform: uppercase;
+            border-bottom: 4px solid #000;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 12pt;
+            background: #eee;
+            padding: 5px 10px;
+            border-left: 5px solid #000;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Die "rule-head" Elemente aus dem Web umwandeln */
+        .rule-head {
+            display: block;
+            font-weight: 800;
+            font-size: 10.5pt;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            text-decoration: underline;
+            color: #333;
+        }
+
+        p { margin: 5px 0; }
+
+        ul, ol {
+            margin: 5px 0 10px 20px;
+            padding: 0;
+        }
+        li { margin-bottom: 2px; }
+
+        /* Tabellen für Druck */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 9pt;
+        }
+        th, td {
+            border: 1px solid #666;
+            padding: 4px;
+            text-align: left;
+        }
+        th { background-color: #ddd; }
+
+        .note-box {
+            border: 1px dashed #000;
+            padding: 8px;
+            margin: 10px 0;
+            background: #fafafa;
+            font-size: 9pt;
+        }
+
+        /* Button */
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .print-btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<button class="no-print print-btn" onclick="window.print()">🖨️ Regelwerk Drucken</button>
+
+<div class="page-container">
+    <h1>SOC-PANIC <span style="font-size:0.6em; font-weight:normal;">Regelwerk v2.0</span></h1>
+
+    <div class="section">
+        <h2>1. Einleitung & Ziel</h2>
+        <p>SOC-PANIC simuliert den Konflikt zwischen einem <b>SOC</b> (Security Operations Center) und einer <b>APT</b> (Advanced Persistent Threat).</p>
+        <ul>
+            <li><b>SOC:</b> Verteidigt Systeme, erkennt Angriffe.</li>
+            <li><b>APT:</b> Richtet Schaden an, baut Persistenz auf.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>2. APT Targets (Angriffsketten)</h2>
+        <span class="rule-head">Stufen (Stages)</span>
+        Ein Target hat Stufen von 0 bis 5. Es steigt durch APT-Tools oder Effekte.
+        <ul>
+            <li>Max. 2 Targets gleichzeitig aktiv.</li>
+            <li>Nur 1 Target pro Runde aktiv steigern.</li>
+            <li><b>Stage 5 = Abschluss:</b> Löst Completion-Effekt aus und zählt für den Sieg.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>3. Spielvorbereitung & Ressourcen</h2>
+        <span class="rule-head">Startressourcen</span>
+        <ul>
+            <li><b>SOC:</b> 5 Punkte.</li>
+            <li><b>APT:</b> 5 Punkte.</li>
+            <li>Punkte sind Währung UND Lebensenergie.</li>
+        </ul>
+        <span class="rule-head">Startspieler</span>
+        Die <b>APT beginnt</b> die Partie.
+    </div>
+
+    <div class="section">
+        <h2>4. Shop & Kosten</h2>
+        <p>Maximal <b>2 Karten</b> pro Runde kaufen (verdeckt).</p>
+        <table>
+            <tr><th>Kategorie</th><th>Shopkosten</th></tr>
+            <tr><td>Tools / APT / Insider</td><td>4</td></tr>
+            <tr><td>Event / Management</td><td>3</td></tr>
+            <tr><td>Defense</td><td>5</td></tr>
+        </table>
+        <p><i>Hinweis: Shopkosten ≠ Spielkosten (auf der Karte).</i></p>
+    </div>
+
+    <div class="section">
+        <h2>5. Balance (Kostenlose Karten)</h2>
+        <ul>
+            <li><b>Limit:</b> Max. 2 kostenlose Karten pro Runde spielen.</li>
+            <li>Shopkosten fallen trotzdem an.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>6. Kontersystem</h2>
+        <p>Ein Konter neutralisiert eine Karte vollständig. Kann jederzeit gespielt werden.</p>
+        <table>
+            <tr><th>Konter gegen...</th><th>Effekt</th></tr>
+            <tr><td>Tools</td><td>Verhindert Schaden</td></tr>
+            <tr><td>APT Tools</td><td>Stoppt Stage-Aufstieg</td></tr>
+            <tr><td>Defense</td><td>Verhindert Heilung</td></tr>
+            <tr><td>APT Target</td><td>Blockiert Abschluss</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>7. Rundenablauf (Game Loop)</h2>
+        
+        <span class="rule-head">1. Budget (Income)</span>
+        <ul>
+            <li>Anti-Lockout: Wer < 5 Punkte hat, wird auf 5 gesetzt.</li>
+            <li>Basis: Beide +10 Punkte.</li>
+            <li>Bonus: APT (Footer der Targets), SOC (kein passiver Bonus).</li>
+            <li>Max. 99 Punkte.</li>
+        </ul>
+        <div class="note-box">
+            <b>Notfall-Kreditlinie (SOC):</b> 1x pro Spiel Punkte auf 40 setzen. Kosten: Handkarten bis auf 1 abwerfen.
+        </div>
+
+        <span class="rule-head">2. Shop</span>
+        Max. 2 Karten kaufen.
+
+        <span class="rule-head">3. Action (Kampf)</span>
+        <ul>
+            <li><b>APT beginnt:</b> Target +1 (gratis), Angriffe spielen.</li>
+            <li><b>SOC reagiert:</b> Defense (Heilung/Punkte), Tools.</li>
+        </ul>
+
+        <span class="rule-head">4. Cleanup</span>
+        Handkarten auf 7 reduzieren.
+    </div>
+
+    <div class="section">
+        <h2>8. Siegbedingungen</h2>
+        <div class="note-box" style="border: 2px solid #000;">
+            <b>🔴 APT gewinnt (Major Breach):</b><br>
+            3 Targets auf Stage 5 abgeschlossen.
+        </div>
+        <div class="note-box" style="border: 2px solid #000;">
+            <b>🔵 SOC gewinnt (Containment):</b><br>
+            APT-Target-Stapel leer (Angriff ausgesessen) ODER APT bankrott.
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px; text-align: center; font-size: 0.8em; color: #666;">
+        SOC-PANIC Card Game | © 2025 Marco Frischkorn
+    </div>
+
+</div>
+
+</body>
+</html>

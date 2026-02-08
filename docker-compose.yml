@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: socpanic
+      POSTGRES_USER: socpanic
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-socpanic_secret}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socpanic"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5433:5432"
+
+  backend:
+    build: ./game-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://socpanic:${DB_PASSWORD:-socpanic_secret}@db/socpanic
+      CARD_DATA_DIR: /app/seed_data
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+    volumes:
+      - ./Scripts/soc-panic-script/data:/app/seed_data:ro
+      - ./Scripts/soc-panic-script/cyrem_trainings.json:/app/seed_data/../cyrem_trainings.json:ro
+      - ./recordings:/app/recordings
+    depends_on:
+      db:
+        condition: service_healthy
+    # ports:
+    #   - "8000:8000"  # Not needed — nginx proxies to backend internally
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./mockups:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

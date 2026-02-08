@@ -1,0 +1,151 @@
+import uuid
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import Settings
+from app.database import get_db
+from app.api.deps import get_settings
+from app.models.db_models import Card, CyremScenario, Player
+from app.models.schemas import (
+    CardListResponse,
+    CardResponse,
+    CyremScenarioResponse,
+    RoomCreate,
+    RoomCreatedResponse,
+    RoomJoin,
+    RoomJoinedResponse,
+    RoomResponse,
+    PlayerResponse,
+)
+from app.rooms import room_manager
+
+router = APIRouter(prefix="/api")
+
+
+@router.post("/rooms", response_model=RoomCreatedResponse)
+async def create_room(body: RoomCreate, db: AsyncSession = Depends(get_db)):
+    try:
+        code, player_id, token = await room_manager.create_room(db, body.name, body.role)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return RoomCreatedResponse(room_code=code, player_id=str(player_id), token=token)
+
+
+@router.post("/rooms/{code}/join", response_model=RoomJoinedResponse)
+async def join_room(code: str, body: RoomJoin, db: AsyncSession = Depends(get_db)):
+    try:
+        player_id, token = await room_manager.join_room(db, code, body.name, body.role)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return RoomJoinedResponse(player_id=str(player_id), token=token)
+
+
+@router.get("/rooms/{code}", response_model=RoomResponse)
+async def get_room(code: str, db: AsyncSession = Depends(get_db)):
+    try:
+        room = await room_manager.get_room_with_players(db, code)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return RoomResponse(
+        room_code=room.room_code,
+        status=room.status,
+        host_player_id=str(room.host_player_id) if room.host_player_id else None,
+        players=[
+            PlayerResponse(
+                id=str(p.id),
+                name=p.name,
+                role=p.role,
+                connected=p.connected,
+            )
+            for p in room.players
+        ],
+    )
+
+
+@router.post("/rooms/{code}/start")
+async def start_game(
+    code: str,
+    player_id: str = Query(...),
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    try:
+        await room_manager.start_game(db, code, uuid.UUID(player_id), settings)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"status": "started"}
+
+
+@router.get("/cards", response_model=CardListResponse)
+async def list_cards(
+    category: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    query = select(Card)
+    if category:
+        query = query.where(Card.category == category)
+    result = await db.execute(query)
+    cards = result.scalars().all()
+    return CardListResponse(
+        cards=[_card_to_response(c) for c in cards],
+        total=len(cards),
+    )
+
+
+@router.get("/cards/{card_id}", response_model=CardResponse)
+async def get_card(card_id: str, db: AsyncSession = Depends(get_db)):
+    card = await db.get(Card, card_id)
+    if not card:
+        raise HTTPException(status_code=404, detail="Karte nicht gefunden")
+    return _card_to_response(card)
+
+
+@router.get("/cyrem/scenarios")
+async def list_cyrem_scenarios(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(CyremScenario))
+    scenarios = result.scalars().all()
+    return [_scenario_to_response(s) for s in scenarios]
+
+
+@router.get("/cyrem/scenarios/{scenario_id}", response_model=CyremScenarioResponse)
+async def get_cyrem_scenario(scenario_id: str, db: AsyncSession = Depends(get_db)):
+    scenario = await db.get(CyremScenario, scenario_id)
+    if not scenario:
+        raise HTTPException(status_code=404, detail="Szenario nicht gefunden")
+    return _scenario_to_response(scenario)
+
+
+def _card_to_response(card: Card) -> CardResponse:
+    return CardResponse(
+        id=card.id,
+        category=card.category,
+        title=card.title,
+        icon=card.icon,
+        cost=card.cost,
+        text=card.text or [],
+        footer=card.footer,
+        card_type=card.card_type,
+        is_free_card=card.is_free_card,
+        tool_class=card.tool_class,
+        requires_target_stage=card.requires_target_stage,
+        synergy_with=card.synergy_with,
+        dice_effect=card.dice_effect,
+        slug=card.slug,
+    )
+
+
+def _scenario_to_response(s: CyremScenario) -> CyremScenarioResponse:
+    return CyremScenarioResponse(
+        id=s.id,
+        title=s.title,
+        icon=s.icon,
+        scenario=s.scenario or [],
+        learning_goals=s.learning_goals or [],
+        team_actions=s.team_actions or [],
+        moderator_actions=s.moderator_actions or [],
+        injects=s.injects or [],
+        evaluation=s.evaluation or [],
+    )

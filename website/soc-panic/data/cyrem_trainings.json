@@ -1,0 +1,383 @@
+[
+  {
+    "id": "cyrem_training_complex_01",
+    "category": "CYREM_TRAINING",
+    "title": "Large-Scale Ransomware Tabletop",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein großflächiger Ransomware-Ausbruch wird simuliert.",
+      "Mehrere Systeme sind gleichzeitig betroffen.",
+      "Der Moderator übernimmt wechselnde Rollen: APT, Management, interne Fachabteilung."
+    ],
+    "learning_goals": [
+      "Verständnis für die vollständige Incident-Response-Prozesskette.",
+      "Überprüfung der Eskalations- und Kommunikationswege.",
+      "Bewertung der Entscheidungsqualität im Krisenmodus.",
+      "Erkennen von Prozesslücken und Verbesserungspotenzial."
+    ],
+    "team_actions": [
+      "SOC analysiert Telemetrie- und Endpoint-Logs.",
+      "CSIRT bestimmt Ausmaß und Angriffspfade.",
+      "Management fordert Statusberichte und Handlungsempfehlungen.",
+      "Technikteams prüfen Backup-Integrität."
+    ],
+    "moderator_actions": [
+      "Kann Eskalationsstufen beschleunigen.",
+      "Kann Management-Anfragen einspielen.",
+      "Kann APT-Aktionen und zusätzliche Kompromittierungen einführen.",
+      "Kann Zeitdruck erhöhen."
+    ],
+    "injects": [
+      "Neue APT-Aktivitäten erscheinen plötzlich in Logs.",
+      "Falsche Backup-Versprechen durch Fachabteilungen.",
+      "Externe Stellen bitten um Incident-Updates."
+    ],
+    "evaluation": [
+      "Wurden Entscheidungen logisch begründet?",
+      "Wurde effektiv kommuniziert?",
+      "Sind Prozesse eingehalten oder improvisiert?",
+      "Konnten Zuständigkeiten sauber geklärt werden?"
+    ]
+  },
+  {
+    "id": "cyrem_training_complex_02",
+    "category": "CYREM_TRAINING",
+    "title": "Supply-Chain Breach Simulation",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein bösartiges Update eines Drittanbieters wird simuliert.",
+      "Die Angriffskette ist anfangs unklar.",
+      "Moderator spielt Red Team und Partnerunternehmen."
+    ],
+    "learning_goals": [
+      "Bewertung externer Abhängigkeiten.",
+      "Reaktion auf unvollständige oder fehlerhafte Partnerinformationen.",
+      "Erkennen kritischer Lieferkettenrisiken."
+    ],
+    "team_actions": [
+      "SOC korreliert Logs aus DMZ und internen Systemen.",
+      "CSIRT analysiert Artefakte aus den Update-Paketen.",
+      "Management bewertet Business-Impact."
+    ],
+    "moderator_actions": [
+      "Kann widersprüchliche Informationen liefern.",
+      "Kann externe Stellen simulieren.",
+      "Kann zusätzliche Fehlinformationen einspielen."
+    ],
+    "injects": [
+      "Partner dementiert eine Kompromittierung.",
+      "Neue IOC-Liste verspätet eingetroffen.",
+      "Fachabteilung fragt nach sofortiger Freigabe des Systems."
+    ],
+    "evaluation": [
+      "Effektive Priorisierung?",
+      "Richtiger Umgang mit Fehlinformationen?",
+      "Fehleranalyse und Lessons Learned?"
+    ]
+  },
+  {
+    "id": "cyrem_training_complex_03",
+    "category": "CYREM_TRAINING",
+    "title": "Insider Threat Incident Tabletop",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein interner Mitarbeiter wird verdächtigt, sensible Daten zu exfiltrieren.",
+      "Der Moderator spielt Sicherheitsbeauftragten, Personalabteilung und APT."
+    ],
+    "learning_goals": [
+      "Erkennen schwacher Indikatoren.",
+      "Bewertung sensibler interner Situationen.",
+      "Koordination mit HR, Legal und Management."
+    ],
+    "team_actions": [
+      "SOC untersucht verdächtige Logins.",
+      "CSIRT prüft Datenbewegungen auf File-Servern.",
+      "HR liefert Hintergrundinformationen."
+    ],
+    "moderator_actions": [
+      "Kann widersprüchliche Aussagen einspielen.",
+      "Kann fehlende Logs simulieren.",
+      "Kann Management-Druck erhöhen."
+    ],
+    "injects": [
+      "Neues verdächtiges Verhalten des Mitarbeiters.",
+      "Ein weiterer verdächtiger Account taucht auf.",
+      "Personalabteilung fordert sofortiges Handeln."
+    ],
+    "evaluation": [
+      "Richtiger Umgang mit unsicheren Informationen?",
+      "Einhaltung interner Policies?",
+      "Transparente Entscheidungsfindung?"
+    ]
+  },
+  {
+    "id": "cyrem_training_complex_04",
+    "category": "CYREM_TRAINING",
+    "title": "Zero-Day Vulnerability Response",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein kritischer Zero-Day wird öffentlich.",
+      "Der Moderator spielt Hersteller, CERT-Meldungen und APT."
+    ],
+    "learning_goals": [
+      "Überblick über Patch- und Mitigationsstrategien.",
+      "Reaktion auf Informationsunsicherheit.",
+      "Priorisieren bei globalen Sicherheitsereignissen."
+    ],
+    "team_actions": [
+      "SOC identifiziert gefährdete Hosts.",
+      "CSIRT bewertet Workarounds.",
+      "Management entscheidet über Einschränkungen im Betrieb."
+    ],
+    "moderator_actions": [
+      "Kann widersprüchliche Herstellerinfos einspielen.",
+      "Kann Angriffsversuche auf ungepatchte Systeme simulieren."
+    ],
+    "injects": [
+      "Exploit wird plötzlich veröffentlicht.",
+      "Patch verschiebt sich unerwartet.",
+      "Externe Partner melden eigene Kompromittierungen."
+    ],
+    "evaluation": [
+      "Wurde Priorisierung korrekt durchgeführt?",
+      "Wurden Workarounds sauber kommuniziert?",
+      "War die Systemliste vollständig?"
+    ]
+  },
+
+  {
+    "id": "cyrem_training_complex_05",
+    "category": "CYREM_TRAINING",
+    "title": "Cloud Credential Leak Exercise",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein API-Key wird als kompromittiert gemeldet.",
+      "Der Moderator steuert Cloud Security Team, Red Team und Management."
+    ],
+    "learning_goals": [
+      "Schnelles Erkennen von Cloud-Missbrauch.",
+      "Korrektes Rotieren und Entziehen von Zugangsschlüsseln.",
+      "Überblick über IAM-Rollen und Rechte."
+    ],
+    "team_actions": [
+      "SOC überwacht Logs und API-Calls.",
+      "CSIRT identifiziert missbrauchte Ressourcen.",
+      "Cloud-Team setzt neue IAM-Policies."
+    ],
+    "moderator_actions": [
+      "Kann falsche Logs simulieren.",
+      "Kann API-Fehlalarme provozieren.",
+      "Kann Budget-Druck simulieren."
+    ],
+    "injects": [
+      "Neuer API-Key taucht im Darknet auf.",
+      "Kostenexplosion durch Missbrauch.",
+      "Falsche Zugriffsanfragen durch Drittanbieter."
+    ],
+    "evaluation": [
+      "Reaktionszeit?",
+      "Vollständige Zugangssperrung?",
+      "IAM-Fehlkonfigurationen erkannt?"
+    ]
+  },
+
+  {
+    "id": "cyrem_training_complex_06",
+    "category": "CYREM_TRAINING",
+    "title": "Cross-Team Response Drill: CSIRT + SOC + HR + Legal",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Ein Incident erfordert mehrere Teams gleichzeitig.",
+      "Der Moderator steuert Verantwortlichkeiten und Kommunikationskanäle."
+    ],
+    "learning_goals": [
+      "Zusammenarbeit über Abteilungsgrenzen.",
+      "Verantwortlichkeiten in Stresssituationen.",
+      "Strukturierte Dokumentation."
+    ],
+    "team_actions": [
+      "SOC analysiert Vorfälle.",
+      "CSIRT übernimmt technische Koordination.",
+      "HR & Legal prüfen Richtlinienverstöße."
+    ],
+    "moderator_actions": [
+      "Kann Konflikte simulieren.",
+      "Kann widersprüchliche Prioritäten einführen.",
+      "Kann Eskalation zu Executive Level einleiten."
+    ],
+    "injects": [
+      "Management fordert Sofortberichte.",
+      "Fachbereich eskaliert wegen Systemausfällen.",
+      "Neue Beweise tauchen plötzlich auf."
+    ],
+    "evaluation": [
+      "Effektive Zusammenarbeit?",
+      "Wie lief der Informationsfluss?",
+      "Wurden Entscheidungen zeitnah getroffen?"
+    ]
+  },
+
+
+  {
+    "id": "cyrem_training_simple_01",
+    "category": "CYREM_TRAINING",
+    "title": "Phishing Awareness Exercise",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": [
+      "Eine simulierte Phishing-Mail wird an Mitarbeiter gesendet."
+    ],
+    "learning_goals": [
+      "Erkennen verdächtiger Mails.",
+      "Bewusstseinssteigerung für Social Engineering."
+    ],
+    "team_actions": [
+      "SOC analysiert die eingehenden Melde-Mails.",
+      "CSIRT überprüft kompromittierte Accounts."
+    ],
+    "moderator_actions": [
+      "Kann Klickrate erhöhen.",
+      "Kann gefälschte 'Admin-Mails' simulieren."
+    ],
+    "injects": [
+      "Ein Mitarbeiter meldet verspätet.",
+      "Eine Abteilung meldet massenhaft Mails als Spam."
+    ],
+    "evaluation": [
+      "Wie viele Mitarbeiter meldeten korrekt?",
+      "Reaktionszeit des SOC?"
+    ]
+  },
+
+  {
+    "id": "cyrem_training_simple_02",
+    "category": "CYREM_TRAINING",
+    "title": "Basic Log Analysis Drill",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Einfache verdächtige Logzeilen werden bereitgestellt."],
+    "learning_goals": ["Grundlagen der Loganalyse.", "IOC-Erkennung."],
+    "team_actions": ["SOC filtert relevante Einträge.", "CSIRT bewertet Alarmstufe."],
+    "moderator_actions": ["Kann falsche Positives einstreuen."],
+    "injects": ["Ein logischer Fehler ist eingebaut."],
+    "evaluation": ["Wurden IOCs erkannt?", "Gab es Over-Alerting?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_03",
+    "category": "CYREM_TRAINING",
+    "title": "Password Policy Mini Workshop",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Ein Passwortrichtlinien Check wird durchgeführt."],
+    "learning_goals": ["Verständnis sicherer Passwörter.", "Bewertung der Policy."],
+    "team_actions": ["SOC bewertet Passwort-Hashes.", "CSIRT prüft alte Accounts."],
+    "moderator_actions": ["Kann Policy-Änderung simulieren."],
+    "injects": ["Passwortliste taucht im Darknet auf."],
+    "evaluation": ["Wurden alte Accounts identifiziert?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_04",
+    "category": "CYREM_TRAINING",
+    "title": "Incident Comms Basics",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Ein einfaches Incident-Update muss formuliert werden."],
+    "learning_goals": ["Strukturierte Kommunikation.", "Stakeholder-Verständnis."],
+    "team_actions": ["SOC erstellt technischen Status.", "Management erhält übersichtlichen Bericht."],
+    "moderator_actions": ["Kann Zeitdruck simulieren."],
+    "injects": ["Weitere Meldungen gehen plötzlich ein."],
+    "evaluation": ["War der Bericht verständlich?", "Waren technische Details angemessen?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_05",
+    "category": "CYREM_TRAINING",
+    "title": "Basic Network Segment Discussion",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Ein kleines Netzsegment soll bewertet werden."],
+    "learning_goals": ["Risikobewertung.", "Trennung kritischer Systeme."],
+    "team_actions": ["CSIRT beschreibt Risiken.", "SOC bewertet Angriffswege."],
+    "moderator_actions": ["Kann zusätzliche Systeme einfügen."],
+    "injects": ["Alte Firewall-Regel wird gefunden."],
+    "evaluation": ["War die Segmentierung sinnvoll?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_06",
+    "category": "CYREM_TRAINING",
+    "title": "SIEM Rule Tuning Introduction",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Einfache SIEM-Regel wird überprüft."],
+    "learning_goals": ["Alert-Tuning.", "Reduzierung von False Positives."],
+    "team_actions": ["SOC passt Regel an.", "CSIRT testet Wirkung."],
+    "moderator_actions": ["Kann Test-Alerts einspielen."],
+    "injects": ["Ein legitimer Prozess löst Alarm aus."],
+    "evaluation": ["War die Regelanpassung sinnvoll?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_07",
+    "category": "CYREM_TRAINING",
+    "title": "Backup Integrity Micro-Check",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Backup-Meldungen sollen überprüft werden."],
+    "learning_goals": ["Vertrauen in Backups.", "Erkennen falscher Statusmeldungen."],
+    "team_actions": ["CSIRT prüft Wiederherstellbarkeit."],
+    "moderator_actions": ["Kann korruptes Backup simulieren."],
+    "injects": ["Backup zeigt erfolgreiche Meldung trotz Fehler."],
+    "evaluation": ["Wurde Fehler erkannt?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_08",
+    "category": "CYREM_TRAINING",
+    "title": "Endpoint Isolation Decision",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Ein Endgerät zeigt verdächtiges Verhalten."],
+    "learning_goals": ["Erkennen kritischer Situationen.", "Entscheidungssicherheit."],
+    "team_actions": ["SOC isoliert Gerät.", "CSIRT analysiert Speicher."],
+    "moderator_actions": ["Kann zusätzliche Alerts einspielen."],
+    "injects": ["User beschwert sich über Isolation."],
+    "evaluation": ["War Isolation gerechtfertigt?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_09",
+    "category": "CYREM_TRAINING",
+    "title": "DNS Anomaly Quick-Check",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Verdächtige DNS-Requests werden bereitgestellt."],
+    "learning_goals": ["Grundlagen ungewöhnlicher DNS-Muster."],
+    "team_actions": ["SOC identifiziert Anomalien."],
+    "moderator_actions": ["Kann zusätzliche Requests einspielen."],
+    "injects": ["Ein legitimer Dienst wirkt verdächtig."],
+    "evaluation": ["War Analyse korrekt?"]
+  },
+
+  {
+    "id": "cyrem_training_simple_10",
+    "category": "CYREM_TRAINING",
+    "title": "Threat Intel Digest Review",
+    "icon": "cyrem.png",
+    "card_type": "CYREM_TRAINING",
+    "scenario": ["Kleine Sammlung Threat-Intel-Reports wird bereitgestellt."],
+    "learning_goals": ["Bewertung von Threat Intelligence.", "Übertragung auf eigene Umgebung."],
+    "team_actions": ["SOC extrahiert relevante IOCs."],
+    "moderator_actions": ["Kann irrelevanten Report hinzufügen."],
+    "injects": ["IOC-Liste enthält Fehler."],
+    "evaluation": ["Wurden relevante Inhalte erkannt?"]
+  }
+]

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Willkommen bei SOC-PANIC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- No Cache / Always Fresh -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/rules.css">
+    <link rel="stylesheet" href="/css/cards.css">
+</head>
+
+<body id='top'>
+    <div class="header-block">
+        <img src="/images/socpanic_logo_small.png" class="header-logo header-logo-left" alt="SOC PANIC Logo">
+        
+        <h1>👋 Willkommen bei SOC-PANIC!</h1>
+        
+        <img src="/images/socpanic_logo_small.png" class="header-logo header-logo-right" alt="SOC PANIC Logo">
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-news">📡 News</button>
+        <button class="tab-btn" data-tab="tab-anleitung">❓ Anleitung</button>
+        <button class="tab-btn" data-tab="tab-rules">📜 Regeln</button>
+        <button class="tab-btn" data-tab="tab-cheatsheet">📄 Cheat Sheet</button>
+        <span class="tab-sep-glow"></span>
+        <button class="tab-btn" data-tab="tab-apt">💀 APT</button>
+        <button class="tab-btn" data-tab="tab-apttarget">🎯 APT Target</button>
+        <span class="tab-sep-glow"></span>
+        <button class="tab-btn" data-tab="tab-apttools">💣 APT Tools</button>
+        <button class="tab-btn" data-tab="tab-event">⚡ Event / Glitch</button>
+        <button class="tab-btn" data-tab="tab-soc">🛡️ Defense</button>
+        <button class="tab-btn" data-tab="tab-insider">🕵️ Insider / Bug</button>
+        <button class="tab-btn" data-tab="tab-tool">🔧 Tool</button>
+        <button class="tab-btn" data-tab="tab-management">👔 Management</button>
+        <span class="tab-sep-glow"></span>
+        <button class="tab-btn" data-tab="tab-cyrem-overview">📚 CYREM Übersicht</button>
+        <button class="tab-btn" data-tab="tab-cyrem-detail">🎓 CYREM Training</button>
+        <span class="tab-sep-glow"></span>
+        <button class="tab-btn" data-tab="tab-about">ℹ️ About</button>
+    </div>
+    <div class="tab-content active" id="tab-news">
+        <div class="news-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;">
+            <h3>📡 News</h3>
+            <div class="about-text"><span class="rule-head">📆 29.11.2025 - Neue Karten und kleinere Layout Anpassungen</span>
+                Neue Management Karten und die Heimatfilme sind auch wieder als Karte vorhanden.</br>
+                </br>
+                Fixes am Layout und der Würfel ist nunn sinnvoller eingebaut, was auch mit der Druckversion funktionieren sollte.</br>
+                </br>
+            </div>
+            </br>
+            <div class="about-text"><span class="rule-head">📆 28.11.2025 - Druck und Regelfehler</span>
+                Mir ist beim Durchsehen der Karten einiges an Druckfehlern aufgefallen, wodurch Texte über die Ränder hinausgehen und somit nicht mehr lesbar sind.</br>
+                </br>
+                Weiterhin sind Details beim Export verloren gegangen, zB was die Karte dediziert Kontern kann.</br>
+                </br>
+                Ein weiteres Problem sind die Kosten vs Erspielbare Punkte. Die Balance stimmt nicht.</br>
+                </br>
+                In den nächsten Tagen wird es hier Updates geben und ich hoffe noch in 2025 das Kartenset für v0.9 drucken lassen zu können!</br>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-anleitung">
+        <h2>Willkommen bei SOC-Panic!</h2>
+        <p>Das "Spiel", wenn man es so nennen kann, ist ein "Kampf" zwischen einem SOC-Team und einem APT-Team.</p>
+        <p>Ziel des APT Teams ist es ein von diesem vorher geheim ausgewähltes Ziel zu erreichen, was vom SOC Team versucht wird zu verhindern, oder ihn sogar zu identifizieren und festnehmen zu lassen.</p>
+        <h3>Inside Job</h3>
+        <p>Als zusätzliche Herausforderung, zieht jeder Spieler des SOC-Teams verdeckt eine Karte vom Stapel &quot;Insider/Bug&quot; und sieht sie sich so an, dass nur er weiß, was dort zu sehen ist und legt sie verdeckt vor sich auf den Tisch.</p>
+        <h3>Übersicht aller Kartensets</h3>
+        <table class="card-overview">
+            <tr>
+                <th>Kategorie</th>
+                <th>Anzahl Karten</th>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#666"> Event</span></td>
+                <td style="text-align:center;">59</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#666"> Apt Tools</span></td>
+                <td style="text-align:center;">39</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#2ea3ff">🔧 Tools</span></td>
+                <td style="text-align:center;">30</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#666"> Insider</span></td>
+                <td style="text-align:center;">27</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#008cff">🛡️ Defense</span></td>
+                <td style="text-align:center;">17</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#666"> Cyrem Overview</span></td>
+                <td style="text-align:center;">16</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#00b36b">👔 Management</span></td>
+                <td style="text-align:center;">10</td>
+            </tr>
+            <tr>
+                <td><span class="card-badge" style="background:#ff4d4d">🎯 Apt Targets</span></td>
+                <td style="text-align:center;">8</td>
+            </tr>
+        </table>
+    </div>
+    <div class="tab-content" id="tab-cheatsheet">
+        <div class="rules-section" style="border-color:#ff00ea; box-shadow:0 0 15px #ff00ea55;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>📄 SOC-PANIC! – Cheat Sheet (v1.0)</h3>
+              
+              <a href="print_a5.html" target="_blank" style="
+                  background: #ff00ea; 
+                  color: black; 
+                  text-decoration: none; 
+                  padding: 8px 16px; 
+                  border-radius: 4px; 
+                  font-weight: bold; 
+                  box-shadow: 0 0 10px #ff00ea;
+                  font-size: 1rem;
+              ">🖨️ A5 Druckversion</a>
+          </div>
+
+          <div class="about-text">
+            <p>Dieses Cheat Sheet fasst den Game-Loop und die wichtigsten Zahlen zusammen. Ideal für den schnellen Blick während der Runde.</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+            
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border-left:3px solid #00C6A3;">
+              <span class="rule-head" style="font-size:1.2rem; margin-top:0;">1. 💰 Budget (Income)</span>
+              <ul style="font-size:1.0rem; line-height:1.4;">
+                <li><strong>Anti-Lockout:</strong> Hast du &lt; 5 Punkte? → Setze auf <strong>5</strong>.</li>
+                <li><strong>Basis:</strong> Beide +10 Punkte.</li>
+                <li><strong>APT-Bonus:</strong> Summe aller Target-Footer (z. B. <code>+5 * Stage</code>).</li>
+                <li><strong>SOC-Bonus:</strong> Nur durch aktive Karteneffekte.</li>
+                <li><strong>Limit:</strong> Max. <strong>99</strong> Punkte (Hard Cap).</li>
+              </ul>
+              <div style="background:rgba(255,0,0,0.15); padding:8px; border-radius:4px; margin-top:10px; border:1px dashed #ff4444;">
+                <strong>🚨 Notfall-Kreditlinie (1x/Spiel):</strong><br>
+                Setze Punkte auf <strong>40</strong>.<br>
+                <em>Kosten:</em> Wirf alle Handkarten bis auf <strong>1</strong> ab.
+              </div>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border-left:3px solid #ffb703;">
+              <span class="rule-head" style="font-size:1.2rem; margin-top:0;">2. 🛒 Shop (Supply)</span>
+              <ul style="font-size:1.0rem; line-height:1.4;">
+                <li>Max. <strong>2 Karten</strong> kaufen (verdeckt).</li>
+                <li><strong>Shop-Kosten</strong> (NICHT Kartenkosten):</li>
+                <ul style="margin-top:4px; margin-bottom:4px;">
+                    <li>Tools / APT / Insider: <strong>4</strong></li>
+                    <li>Event / Mgmt: <strong>3</strong></li>
+                    <li>Defense: <strong>5</strong></li>
+                </ul>
+              </ul>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border-left:3px solid #ff0000;">
+              <span class="rule-head" style="font-size:1.2rem; margin-top:0;">3. ⚔️ Action (Ops)</span>
+              <ul style="font-size:1.0rem; line-height:1.4;">
+                <li><strong>APT zuerst:</strong>
+                    <ul>
+                        <li>1x Target +1 Stage (kostenlos).</li>
+                        <li>Angriffskarten spielen.</li>
+                    </ul>
+                </li>
+                <li><strong>SOC reagiert:</strong>
+                    <ul>
+                        <li>Defense spielen (Negative Kosten = Heilung!).</li>
+                        <li>Tools zur Härtung spielen.</li>
+                    </ul>
+                </li>
+                <li><strong>Limit:</strong> Max. 2 kostenlose Karten pro Runde.</li>
+              </ul>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border-left:3px solid #9ef014;">
+              <span class="rule-head" style="font-size:1.2rem; margin-top:0;">4. 🧹 Cleanup</span>
+              <ul style="font-size:1.0rem; line-height:1.4;">
+                <li>Handkartenlimit: <strong>7 Karten</strong>.</li>
+                <li>Überschuss abwerfen.</li>
+                <li>Cooldowns resetten.</li>
+              </ul>
+            </div>
+
+          </div>
+
+          <div class="cyber-divider"></div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            
+            <div>
+              <span class="rule-head" style="font-size:1.2rem;">📉 Ökonomie</span>
+              <p style="font-size:1.0rem;">Punkte sind Lebensenergie UND Währung.</p>
+              <ul style="font-size:1.0rem;">
+                <li><strong>SOC:</strong> Bezahlt Tools. Erhält Punkte durch <em>Defense</em> (z.B. -13 Kosten = +13 Leben).</li>
+                <li><strong>APT:</strong> Bezahlt Angriffe. Erhält Punkte durch <em>Targets</em>.</li>
+              </ul>
+            </div>
+
+            <div>
+              <span class="rule-head" style="font-size:1.2rem;">🎲 Event-Würfel</span>
+              <ul style="font-size:1.0rem;">
+                <li><strong>1:</strong> Kritischer Fehler (-2 Pkt SOC).</li>
+                <li><strong>2-5:</strong> Normaler Effekt.</li>
+                <li><strong>6:</strong> Bonus (+6 Pkt).</li>
+              </ul>
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <span class="rule-head" style="font-size:1.2rem;">🏆 Siegbedingungen (Exit Codes)</span>
+              <div style="display:flex; flex-wrap:wrap; gap:20px; margin-top:10px;">
+                  <div style="flex:1; background:rgba(255,0,0,0.1); padding:10px; border-left:4px solid #ff0000;">
+                      <strong>🔴 APT gewinnt (Major Breach)</strong><br>
+                      3 APT Targets vollständig abgeschlossen (Stage 5 + Completion).
+                  </div>
+                  <div style="flex:1; background:rgba(0,198,163,0.1); padding:10px; border-left:4px solid #00C6A3;">
+                      <strong>🔵 SOC gewinnt (Containment)</strong><br>
+                      APT-Target-Nachziehstapel ist leer (Angriff ausgesessen) ODER APT ist bankrott (keine Karten/Punkte).
+                  </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-apt">
+        <p>Der APT hat die Option, aus zwei gezogenen Karten die für ihn attraktivere zu wählen, welche er verdeckt vor sich legt.</p>
+        <p>Jede dieser Karten beinhaltet ein Hauptziel und verschiedene Nebenziele.</p>
+        <p>Weiterhin zieht der APT 5 Karten vom "APT Actions" Stapel.</p>
+        <p>Der Punktezähler des APT Spielers wird zum Start auf 10 gestellt, weitere Punkte erhält er durch Abschließen von Schritten in seiner Aufgabenkarte oder durch Aktionskarten.</p>
+        <p>Jede der Zielaufgabenkarten besteht aus mehreren Schritten, wobei jeder Schritt Punkte bringt beim Erreichen. Einige der Schritte sind dabei optional und bringen aufgrund ihres Schweregrades mehr Punkte.</p>
+        <p>Sollte der APT bis zum letzten Schritt kommen und diesen abschließen, ist das Spiel zu Ende.</p>
+    </div>
+    <div class="tab-content" id="tab-rules">
+        <div class="header-block">
+            <h1>📘 SOC-PANIC – Spielanleitung</h1>
+            <p>Kapitelübersicht & Regelwerk</p>
+        </div>
+        <div class="rules-content-wrapper" style="display:block; max-width:1100px; margin:auto;">
+            <!-- START-ANLEITUNG -->
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;">
+                <h3>Inhaltsverzeichnis</h3>
+                <ul>
+                    <li><a href="#sec1">📘 SOC-PANIC – Spielanleitung</a></li>
+                    <li><a href="#sec2">🔥 APT Targets (Angriffsketten)</a></li>
+                    <li><a href="#sec3">🧩 Spielvorbereitung</a></li>
+                    <li><a href="#sec4">Shop- &amp; Kostenmechanik</a></li>
+                    <li><a href="#sec5">Balance-Regeln für kostenlose Karten (Management &amp; Insider)</a></li>
+                    <li><a href="#sec6">🛡️ Kontersystem (Konter: XYZ)</a></li>
+                </ul>
+            </div>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec1">
+                <h3>📘 SOC-PANIC – Spielanleitung</h3>
+                <div class="about-text"><span class="rule-head">🧩 Einleitung</span>
+                    SOC-PANIC ist ein taktisches Kartenspiel, das den realen Konflikt zwischen einem Security Operations Center (SOC) und einem Advanced Persistent Threat (APT) simuliert.</br>
+                    </br>
+                    Das SOC verteidigt Systeme, erkennt Angriffe und stabilisiert den Betrieb.</br>
+                    </br>
+                    Die APT versucht, Schaden anzurichten, Logdaten zu manipulieren, Persistenz aufzubauen und unbemerkt zu eskalieren.</br>
+                    </br>
+                    Jede Partie besteht aus mehreren Runden, und jede Runde hat 4 klar definierte Phasen.</br>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec2">
+                <h3>🔥 APT Targets (Angriffsketten)</h3>
+                <div class="about-text"><span class="rule-head">1. Allgemeines</span>
+                    APT Targets stellen Angriffsketten dar, die ein Angreifer im Verlauf der Partie verfolgt.</br>
+                    Jedes Target besteht aus mehreren Stufen („Stages“) und erzeugt mit jeder erreichten Stufe zunehmend stärkere Effekte.</br>
+                    Ein vollständig abgeschlossenes Target bringt der APT einen entscheidenden strategischen Vorteil und kann zum MAJOR BREACH beitragen.</br>
+                    </br>
+                    <span class="rule-head">2. Start eines Targets</span>
+                    Die APT kann in ihrer Phase pro Runde genau 1 neues Target starten.</br>
+                    Ein Target startet immer auf Stage 0.</br>
+                    Die Karte wird offen vor der APT ausgelegt.</br>
+                    Die APT darf maximal 2 Targets gleichzeitig aktiv haben.</br>
+                    (Optional erweiterbar für Hard Mode.)</br>
+                    </br>
+                    <span class="rule-head">3. Stufen (Stages)</span>
+                    Ein Target besitzt Stufen von Stage 0 bis Stage 5.</br>
+                    Eine Stufe steigt, wenn:</br>
+                    <ul>
+                        <li>die APT ein APT-Tool spielt, das den Stage-Fortschritt auslöst</li>
+                        <li>eine Karte explizit sagt „Erhöhe die aktuelle Stage“</li>
+                        <li>ein Karteneffekt sagt „nächste Targetkarte wirkt doppelt“ → Erhöhung +2</li>
+                        <li>ein globaler Effekt gilt (z. B. Insider, Events)</li>
+                    </ul>
+                    Die APT darf pro Runde nur ein einzelnes Target steigern – auch wenn mehrere offen liegen.</br>
+                    </br>
+                    <span class="rule-head">4. Stage-Effekte</span>
+                    Viele Targets enthalten Effekte wie:</br>
+                    <i>„APT erhält +X Punkte pro Stage.“</i></br>
+                    </br>
+                    <strong>Regel dazu:</strong></br>
+                    Der Stage-Effekt wird sofort ausgelöst, nachdem die neue Stage erreicht wurde.</br>
+                    Wenn eine Karte explizit sagt, dass der Stage-Effekt erneut ausgeführt wird, wird er nochmals angewendet.</br>
+                    </br>
+                    <strong>Beispiel:</strong></br>
+                    Stage 3 → Effekt „+2 Punkte pro Stage“ → 6 Punkte.</br>
+                    </br>
+                    <span class="rule-head">5. Abschluss eines Targets (Stage 5)</span>
+                    Erreicht ein Target Stage 5, passiert Folgendes:</br>
+                    <ul>
+                        <li>Der Stage-5-Effekt wird sofort ausgeführt.</li>
+                        <li>Der Completion Effect des Targets wird aktiviert.</li>
+                        <li>Das Target gilt als abgeschlossen und wandert in den APT-Abgabestapel.</li>
+                    </ul>
+                    </br>
+                    In der Regel bedeutet ein abgeschlossenes Target:</br>
+                    </br>
+                    Fortschritt +1 Richtung <strong>MAJOR BREACH</strong></br>
+                    oder</br>
+                    ein besonders starker Effekt (je nach Karte)</br>
+                    </br>
+                    <strong>Standardregel:</strong></br>
+                    3 abgeschlossene Targets = <strong>MAJOR BREACH</strong> = APT gewinnt sofort.</span></br>
+                    </br>
+                    <span class="rule-head">6. Kontermechanik</span>
+                    Jedes Target besitzt einen Konter-Typ, z. B. Defense, Tool, Event, Management oder Insider.</br>
+                    Wenn das SOC eine Karte spielt, die den angegebenen Konter-Typ besitzt:</br>
+                    <ul>
+                        <li>das Target steigt diese Runde nicht</li>
+                        <li>Stage-Effekte werden nicht ausgelöst</li>
+                        <li>zusätzliche Kontertexte der SOC-Karte gelten wie beschrieben</li>
+                    </ul></br>
+                    Manche Konter können ein Target vollständig zurücksetzen oder entfernen, falls die Kartenbeschreibung dies vorsieht</br>
+                    <span class="rule-head">7. Abbruch eines Targets</span>
+                    Ein Target wird abgebrochen, wenn:</br>
+                    <ul>
+                        <li>eine SOC-Karte es entfernt oder zurücksetzt</li>
+                        <li>die APT mehr als 2 aktive Targets überschreitet (das älteste Target wird abgelegt)</li>
+                        <li>ein Event explizit ein Target stoppt</li>
+                        <li>ein Insider-Effekt die APT blockiert</li>
+                    </ul>
+                    </br>
+                    Abgebrochene Targets geben keinen Stage-Effekt und keinen Completion Effect.</br>
+                    </br>
+                    <span class="rule-head">8. Übersicht</span>
+                    <ul>
+                        <li>Max. 2 Targets gleichzeitig</li>
+                        <li>1 Target pro Runde steigern</li>
+                        <li>Stage 0–5</li>
+                        <li>Stage-Effekte sofort</li>
+                        <li>Stage 5 = abgeschlossen</li>
+                        <li>3 abgeschlossene Targets = MAJOR BREACH</li>
+                        <li>Konter verhindert jede Steigerung in dieser Runde</li>
+                    </ul>
+                    </br>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec3">
+                <h3>🧩 Spielvorbereitung</h3>
+                <div class="about-text">
+                    <span class="rule-head">1. Kartenstapel vorbereiten</span>
+                    <ul>
+                        <li>Alle Karten werden nach Kartentypen sortiert.</li>
+                        <li>Es entstehen sechs verdeckte Stapel:</li>
+                        <ul>
+                            <li>Tools</li>
+                            <li>APT-Tools</li>
+                            <li>Event</li>
+                            <li>Management</li>
+                            <li>Defense</li>
+                            <li>Insider</li>
+                        </ul>
+                        <li>APT erhält zusätzlich seinen Start-Angriffspool (Basis-Angriffe).</li>
+                        <li>SOC erhält seinen Start-Tool-Pool (Basis-Verteidigungen).</li>
+                    </ul>
+                    </br>
+                    <span class="rule-head">2. Startressourcen</span>
+                    <ul>
+                        <li>SOC startet mit 40 SOC-Punkten.</li>
+                        <li>APT startet ebenfalls mit 40 APT-Punkten.</li>
+                    </ul>
+                    Die Punkte dienen zum Ausspielen und Kaufen von Karten.</br>
+                    </br>
+                    <span class="rule-head">3. Shop vorbereiten</span>
+                    <ul>
+                        <li>Der Shop besteht ausschließlich aus verdeckten Shop-Stapeln.</li>
+                        <li>Pro Kartentyp gibt es einen verdeckten Shop-Stapel.</li>
+                        <li>Karten werden blind gekauft, um Unsicherheit und Spannung zu erzeugen.
+                            (Das simuliert realistische Informationsasymmetrie: Man weiß nie genau, was man bekommt.)</li>
+                    </ul>
+                    </br>
+                    <span class="rule-head">4. Startspieler</span>
+                    <ul>
+                        <li>Der APT beginnt die Partie.</li>
+                        <li>Begründung: In der realen Welt agiert der Angreifer zuerst, das SOC reagiert.
+                            (Das verändert den Spielfluss strategisch und macht das Spiel realistischer.)</li>
+                    </ul>
+                    </br>
+                    <span class="rule-head">5. Ablagebereiche</span>
+                    <ul>
+                        <li>Jeder Spieler hat seinen eigenen Ablagestapel, verdeckt.</li>
+                        <li>Permanente Karten bleiben offen im Spielbereich.</li>
+                        <li>Temporäre Karten wandern am Ende ihrer Wirkung auf den Ablagestapel.</li>
+                    </ul>
+                    </br>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec4">
+                <h3>Shop- &amp; Kostenmechanik</h3>
+                <div class="about-text">Der Shop ist die zentrale Quelle für neue Karten. Hier kaufen SOC und APT Karten, um ihre Strategien auszubauen.</br>
+                    Der Shop besteht aus sechs verdeckten Stapeln, jeweils einer pro Kartentyp:</br>
+                    <ul>
+                        <li>Tools</li>
+                        <li>APT Tools</li>
+                        <li>Event</li>
+                        <li>Management</li>
+                        <li>Defense</li>
+                        <li>Insider</li>
+                    </ul>
+                    Alle Shop-Stapel bleiben verdeckt.</br>
+                    </br>
+                    <span class="rule-head">1. Shopkosten vs. Spielkosten</span>
+                    Jede Karte besitzt einen Zahlenwert im Feld „cost“.</br>
+                    Dieser Wert gilt ausschließlich für das Ausspielen einer Karte, nicht für den Kauf.</br>
+                    </br>
+                    <strong>Wichtig:</strong></br>
+                    👉 Shopkosten ≠ Spielkosten</br>
+                    </br>
+                    <strong>Beispiel:</strong></br>
+                    Eine Karte mit cost = 4 kostet 4 Punkte beim Ausspielen, aber ihre Shopkosten sind unabhängig davon.</br>
+                    </br>
+                    <span class="rule-head">2. Shopkosten pro Kategorie</span>
+                    Die Shopkosten sind fest, damit das Spiel planbar, fair und ausgewogen bleibt.</br>
+                    <table>
+                        <table class="rules-table">
+                            <thead>
+                                <tr>
+                                    <th>Kategorie</th>
+                                    <th>Shopkosten</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Tools</td>
+                                    <td>4 Punkte</td>
+                                </tr>
+                                <tr>
+                                    <td>APT Tools</td>
+                                    <td>4 Punkte</td>
+                                </tr>
+                                <tr>
+                                    <td>Event</td>
+                                    <td>3 Punkte</td>
+                                </tr>
+                                <tr>
+                                    <td>Management</td>
+                                    <td>3 Punkte</td>
+                                </tr>
+                                <tr>
+                                    <td>Defense</td>
+                                    <td>5 Punkte</td>
+                                </tr>
+                                <tr>
+                                    <td>Insider</td>
+                                    <td>4 Punkte</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </br>
+                        Diese Kosten gelten immer für den Kauf, unabhängig von der Kartenstärke oder dem „cost“-Wert.</br>
+                        </br>
+                        <span class="rule-head">3. Kartenkauf im Shop</span>
+                        Eine Karte kaufen bedeutet:</br>
+                        <ol>
+                            <li>Ein Spieler wählt einen der sechs Stapel</li>
+                            <li>Er bezahlt die Shopkosten</li>
+                            <li>Die oberste Karte wird verdeckt gezogen</li>
+                            <li>Die Karte geht auf die Hand</li>
+                            <li>Sie ist ab der nächsten Runde spielbar</li>
+                        </ol>
+                        </br>
+                        Der Kauf löst keine Effekte aus.</br>
+                        </br>
+                        <span class="rule-head">4. Kauf-Limit pro Runde</span>
+                        Um die Balance zu bewahren:</br>
+                        </br>
+                        <strong>👉 Jeder Spieler darf pro Shopping-Phase maximal 2 Karten kaufen.</strong></br>
+                        </br>
+                        Unabhängig von:
+                        <ul>
+                            <li>Kategorie</li>
+                            <li>Kosten</li>
+                            <li>Anzahl der Handkarten</li>
+                        </ul>
+                        </br>
+                        <span class="rule-head">5. Handkartenlimit</span>
+                        <strong>👉 Jede Seite darf maximal 7 Handkarten besitzen.</strong></br>
+                        </br>
+                        Wird das Limit überschritten:</br>
+                        <ul>
+                            <li>sofort Karten abwerfen</li>
+                            <li>bis wieder 7 Karten übrig sind</li>
+                            <li>Abwerfen löst keine Effekte aus</li>
+                        </ul>
+                        </br>
+                        <span class="rule-head">6. Kostenlose Karten (cost = 0)</span>
+                        Kostenfreie Karten (z. B. viele Management- und Insiderkarten):</br>
+                        <ul>
+                            <li>Haben 0 Spielkosten</li>
+                            <li>Haben trotzdem Shopkosten (siehe Tabelle)</li>
+                        </ul>
+                        Das verhindert, dass eine Seite 6–10 kostenlose Karten pro Runde spielt.</br>
+                        </br>
+                        <span class="rule-head">7. Kostenmodifikationen</span>
+                        Karten können Spielkosten verändern:</br>
+                        <ul>
+                            <li>„nächste Karte kostet 2 weniger“</li>
+                            <li>„Kosten der aktuellen Runde verdoppeln sich“</li>
+                            <li>„Diese Karte wird kostenlos gespielt“</li>
+                        </ul>
+                        </br>
+                        <strong>Regeln:</strong>
+                        <ol>
+                            <li>Diese Modifikatoren gelten nur für Spielkosten, nicht für den Shop</li>
+                            <li>Kosten können nicht unter 0 fallen</li>
+                            <li>Alle Kostenmodifikatoren verfallen am Ende der Runde, sofern nicht anders angegeben</li>
+                        </ol>
+                        </br>
+                        <span class="rule-head">8. APT in der Shopping-Phase</span>
+                        Die APT nutzt den Shop genauso wie das SOC:</br>
+                        <ul>
+                            <li>verdeckter Kauf</li>
+                            <li>max. 2 Karten pro Runde</li>
+                            <li>muss positiv im Punktebereich sein</li>
+                            <li>Karten gelten ab der nächsten Runde</li>
+                        </ul>
+                        </br>
+                        <span class="rule-head">9. Leere Shop-Stapel</span>
+                        Wenn ein Shop-Stapel leer ist:</br>
+                        <ul>
+                            <li>bleibt er leer</li>
+                            <li>wird nicht gemischt</li>
+                            <li>erhöht den taktischen Druck auf beide Seiten</li>
+                        </ul>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec5">
+                <h3>Balance-Regeln für kostenlose Karten (Management &amp; Insider)</h3>
+                <div class="about-text">Einige Kartentypen besitzen Spielkosten = 0.</br>
+                    Dazu gehören vor allem:</br>
+                    <ul>
+                        <li>Management</li>
+                        <li>Insider</li>
+                        <li>einige Events</li>
+                    </ul>
+                    </br>
+                    Um das Spiel strategisch fair und ausgewogen zu halten, gelten folgende Regeln:</br>
+                    </br>
+                    <span class="rule-head">1. Kostenlos heißt nicht unbegrenzt</span>
+                    Kostenlose Karten können sonst beliebig kombiniert werden (z. B. 5 Management-Karten hintereinander), was das Spiel sofort unfair machen würde.</br>
+                    </br>
+                    <strong>Daher:</strong></br>
+                    👉 Jede Seite darf pro Runde maximal 2 kostenlose Karten spielen.</br>
+                    </br>
+                    Dies gilt unabhängig vom Kartentyp.</br>
+                    </br>
+                    <span class="rule-head">2. Shopkosten gelten weiterhin</span>
+                    Auch wenn eine Karte Spielkosten = 0 besitzt:</br>
+                    </br>
+                    <strong>👉 Shopkosten müssen trotzdem bezahlt werden.</strong></br>
+                    </br>
+                    <strong>Beispiel:</strong></br>
+                    Managementkarte → 0 Spielkosten, aber 3 Shop-Punkte.</br>
+                    </br>
+                    <span class="rule-head">3. Kostenlose Karten lösen Effekte normal aus</span>
+                    Alle Effekte werden exakt wie beschrieben durchgeführt:</br>
+                    <ul>
+                        <li>Sofortige Punkteänderungen</li>
+                        <li>Kostenmodifikationen</li>
+                        <li>„Nächste Karte“-Effekte</li>
+                        <li>Verdopplungen</li>
+                        <li>Trigger</li>
+                        <li>Counter-Mechaniken</li>
+                    </ul>
+                    Kostenlos bedeutet nicht abgeschwächt.</br>
+                    </br>
+                    <span class="rule-head">4. Kostenlos ≠ „kann immer gespielt werden“</span>
+                    Kostenlose Karten unterliegen allen normalen Regeln:</br>
+                    <ul>
+                        <li>Handlimit (7 Karten)</li>
+                        <li>Phasen-Regeln (SOC- oder APT-Phase)</li>
+                        <li>Counter-Regeln</li>
+                        <li>Timing-Regeln</li>
+                        <li>Reaktionsfenster</li>
+                    </ul>
+                    </br>
+                    <span class="rule-head">5. Stapeln von kostenlosen Effekten</span>
+                    Einige kostenlose Karten im JSON stacken Effekte:</br>
+                    <i>(&quot;nächste Karte wirkt doppelt&quot;, &quot;Kosten verdoppeln sich&quot;, &quot;APT verliert 2 Punkte pro Runde&quot;, etc.)</i></br>
+                    </br>
+                    <strong>Regel:</strong></br>
+                    👉 Kostenlose Karten können Effekte stapeln, aber DU darfst pro Runde nur 2 davon aktivieren.</br>
+                    </br>
+                    <strong>Beispiel:</strong></br>
+                    SOC spielt 2 Management-Karten → ok</br>
+                    SOC spielt eine 3. → darf NICHT gespielt werden → bleibt auf der Hand</br>
+                    </br>
+                    <span class="rule-head">6. Konter gegen kostenlose Karten</span>
+                    Kostenlose Karten können kontert werden wie jede andere Karte.</br>
+                    Sie haben keine Sonderbehandlung.</br>
+                    </br>
+                    <span class="rule-head">7. Warum das Limit 2 ideal ist</span>
+                    <ul>
+                        <li>Verhindert Karten-Spam</li>
+                        <li>Erlaubt trotzdem strategische Kombinationen</li>
+                        <li>Gibt Managementkarten echte Bedeutung</li>
+                        <li>Macht Insider chaotisch, aber kontrollierbar</li>
+                        <li>Stärkt das SOC etwas weniger als die APT (gut für Balance)</li>
+                        <li>Macht Kostenmodifikatoren fair</li>
+                        <li>Passt perfekt zur Shopphase (max. 2 Käufe + max. 2 Free Plays)</li>
+                    </ul>
+                    </br>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <div class="rules-section" style="border-color:#00C6A3; box-shadow:0 0 15px #00C6A355;" id="sec6">
+                <h3>🛡️ Kontersystem (Konter: XYZ)</h3>
+                <div class="about-text">
+                    Viele Karten im Spiel besitzen im unteren Bereich die Angabe:</br>
+                    „Konter: &lt;Kartentyp&gt;“ (z. B. „Konter: Tools“, „Konter: Defense“, „Konter: Insider“)</br>
+                    Dieses System definiert, wie bestimmte Karten gezielt andere Karten oder Effekte blockieren, negieren oder neutralisieren können — ganz so wie in einem echten SOC, das Angriffe erkennt und unterbindet.</br>
+                    </br>
+                    <span class="rule-head">1. Grundidee des Kontersystems</span>
+                    Ein „Konter“ bedeutet:</br>
+                    </br>
+                    👉 Die entsprechende Karte oder Aktion wird in dieser Runde neutralisiert.</br>
+                    </br>
+                    Ein Konter wirkt immer gegen einen bestimmten Kartentyp, nicht gegen eine einzelne Karte.</br>
+                    </br>
+                    <strong>Beispiele:</strong></br>
+                    <ul>
+                        <li>„Konter: Tools“ → neutralisiert Toolkarten</li>
+                        <li>„Konter: Defense“ → neutralisiert Defensekarten</li>
+                        <li>„Konter: APT Tools“ → verhindert Stage-Aufstieg</li>
+                        <li>„Konter: Management“ → unterbindet Kostenmodifikatoren</li>
+                        <li>„Konter: Insider“ → verhindert Chaos- oder Doppel-Effekte</li>
+                    </ul></br><span class="rule-head">2. Wie wird ein Konter gespielt? (Timing)</span>
+                    Ein Konter ist technisch ein reaktiver Effekt.</br>
+                    Eine Konter-Karte kann gespielt werden:</br>
+                    <ul>
+                        <li>sofort, nachdem der Gegner die passende Karte spielt</li>
+                        <li>in derselben Phase</li>
+                        <li>auch dann, wenn man nicht am Zug ist</li>
+                        <li>vor Ausführung des Effekts der gegnerischen Karte</li>
+                    </ul></br>
+                    <span class="rule-head">3. Was genau passiert beim Kontern?</span>
+                    Wenn ein Konter erfolgreich ist:</br>
+                    </br>
+                    👉 Die gegnerische Karte wird gespielt, aber ihr Effekt verpufft vollständig.</br>
+                    </br>
+                    Die Karte selbst wird NICHT verhindert — nur der Effekt.
+                    <ul>
+                        <li>Das bedeutet:</li>
+                        <li>kein Effekt</li>
+                        <li>keine Punkteänderung</li>
+                        <li>kein „nächste Karte“-Trigger</li>
+                        <li>kein Stage-Aufstieg</li>
+                        <li>keine Kostenmodifikation</li>
+                        <li>kein Draw</li>
+                        <li>kein Schaden</li>
+                        <li>keine Doppelung</li>
+                        <li>keine Reaktion</li>
+                    </ul>
+                    Die Karte geht danach ganz normal in den Ablagestapel.</br>
+                    </br>
+                    <span class="rule-head">4. Konter gegen APT-Targets</span>
+                    Besonders wichtig:</br>
+                    </br>
+                    Wenn eine Karte „Konter: APT Target“ besitzt und sie gespielt wird:</br>
+                    <ul>
+                        <li>Das Target steigt diese Runde nicht.</li>
+                        <li>Der Stage-Effekt wird nicht ausgelöst.</li>
+                        <li>Der Completion-Effekt kann nicht ausgelöst werden.</li>
+                        <li>Eventuelle „doppelt“-Effekte verpuffen.</li>
+                    </ul>
+                    Das ist essenziell, um APT daran zu hindern, Targets zu rushen.</br>
+                    </br>
+                    <span class="rule-head">5. Konter gegen SOC-Karten</span>
+                    Viele APT-Karten besitzen Konter gegen:</br>
+                    <ul>
+                        <li>Tools</li>
+                        <li>Defense</li>
+                        <li>Management</li>
+                        <li>Insider</li>
+                    </ul>
+                    Genau wie das SOC darf auch die APT reaktiv spielen.</br>
+                    </br>
+                    <strong>Beispiel:</strong></br>
+                    SOC versucht, ein Defense-Rollback zu spielen → APT spielt „Konter: Defense“ → Defense wirkt nicht → SOC verliert die Runde.</br>
+                    </br>
+                    <span class="rule-head">6. Konterketten (Konter kontern)</span>
+                    SOC-PANIC unterstützt Konterketten, aber einfach gehalten:</br>
+                    </br>
+                    Wenn eine Seite einen Konter spielt, darf die andere Seite:</br>
+                    </br>
+                    👉 einen „Konter: &lt;Gegnertyp&gt;“-Konter dagegen spielen.</br>
+                    </br>
+                    Das führt zu:
+                    <ul>
+                        <li>Karte A wird gespielt</li>
+                        <li>Karte B kontert A</li>
+                        <li>Karte C kontert B</li>
+                        <li>Karte D kontert C</li>
+                    </ul>
+                    … usw.</br>
+                    Konterketten enden, sobald niemand mehr einen passenden Konter hat.</br>
+                    </br>
+                    <strong>Regeln:</strong></br>
+                    ✔ Immer die zuletzt gespielte Karte entscheidet, welcher Effekt zählt.</br>
+                    </br>
+                    <span class="rule-head">7. Konter-Ende</span>
+                    Sobald die Kette endet:</br>
+                    <ul>
+                        <li>Alle nicht gekonterten Effekte werden ausgeführt</li>
+                        <li>Alle gekonterten Effekte verpuffen</li>
+                        <li>Alle Karten gehen in die Ablage</li>
+                        <li>Der Rest der Phase geht normal weiter</li>
+                    </ul>
+                    </br>
+                    <span class="rule-head">8. Kontertypen im Überblick</span>
+                    Hier eine klare Übersicht:</br>
+                    </br>
+                    <table class="rules-table">
+                        <thead>
+                            <tr>
+                                <th>Konter gegen</th>
+                                <th>Blockiert</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Tools</td>
+                                <td>Schaden, Manipulation, SOC-Aktionen</td>
+                            </tr>
+                            <tr>
+                                <td>APT Tools</td>
+                                <td>Stage-Aufstieg, APT-Effekte</td>
+                            </tr>
+                            <tr>
+                                <td>Defense</td>
+                                <td>Verteidigung, SOC-Rollbacks</td>
+                            </tr>
+                            <tr>
+                                <td>Management</td>
+                                <td>Kostenmodifikatoren, Multiplikatoren</td>
+                            </tr>
+                            <tr>
+                                <td>Insider</td>
+                                <td>Chaos, Doppelungen, Abwerfen, Bonuskarten</td>
+                            </tr>
+                            <tr>
+                                <td>Event</td>
+                                <td>Globale Sofort-Effekte</td>
+                            </tr>
+                            <tr>
+                                <td>APT Target</td>
+                                <td>Blockiert die Stage, verhindert Abschluss</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </br>
+                    </br>
+                    <span class="rule-head">9. Was kann NICHT gekontert werden?</span>
+                    Folgende Dinge sind nicht konterbar:</br>
+                    <ul>
+                        <li>bereits ausgelöste Effekte</li>
+                        <li>End-of-Round-Effekte</li>
+                        <li>Stapel-Aktionen, die vollständig abgehandelt wurden</li>
+                        <li>Kartenziehen durch die Zufallsphase</li>
+                        <li>Kauf im Shop</li>
+                    </ul>
+                </div>
+            </div>
+            <p><a href='#top' style='color:#00C6A3;font-size:0.9rem;'>↑ Zurück nach oben</a></p>
+            <!-- END-ANLEITUNG -->
+        </div>
+    </div>
+    <div class="tab-content" id="tab-apttarget">
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">8</span></div>
+        <!-- Category: APT TARGETS -->
+        <div class="card-grid">
+            <div class="card card-apttarget">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">–</div>
+                        <div class="card-category-title">APT TARGETS</div>
+                        <img class="card-header-icon card-icon" src="/icons/apttarget.png" alt="APT TARGETS Icon">
+                    </div>
+                    <h3 class="card-title">Smash and Grab</h3>
+                    <p class="card-body">Stage 5: Lösegeld (Optional)<br>Stage 4: Cryptotrojaner<br>Stage 3: Exfil<br>Stage 2: Backdoor (Optional)<br>Stage 1: Recon<br>Stage 0: Infiltration</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">+5 Punkte * Stage</span>
+                </div>
+            </div>
+            <div class="card card-apttarget">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">–</div>
+                        <div class="card-category-title">APT TARGETS</div>
+                        <img class="card-header-icon card-icon" src="/icons/apttarget.png" alt="APT TARGETS Icon">
+                    </div>
+                    <h3 class="card-title">Money Laundering</h3>
+                    <p class="card-body">Stage 5: Licht aus (Optional)<br>Stage 4: Data Manipulation<br>Stage 3: Lateral Movement<br>Stage 2: Backdoor (Optional)<br>Stage 1: Recon<br>Stage 0: Phishing</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">+5 Punkte * Stage</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-apttools">
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">39</span></div>
+        <!-- Category: APT TOOLS -->
+        <div class="card-grid">
+            <div class="card card-apttools">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">10</div>
+                        <div class="card-category-title">APT TOOLS</div>
+                        <img class="card-header-icon card-icon" src="/icons/apttool.png" alt="APT TOOLS Icon">
+                    </div>
+                    <h3 class="card-title">Log-Wiper Pro</h3>
+                    <p class="card-body">Ein automatisiertes Skript löscht zeitgesteuert kritische Logdateien.<br>Das SOC-Team verliert 10 Punkte, da forensische Spuren fehlen.</p>
+                    <div class="card-meta"><span>Class: IMPACT</span><span>Stage ≥ 2</span><span>Synergy: APT_TARGETS</span></div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 10 Punkte</span>
+                </div>
+            </div>
+            <div class="card card-apttools">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">6</div>
+                        <div class="card-category-title">APT TOOLS</div>
+                        <img class="card-header-icon card-icon" src="/icons/apttool.png" alt="APT TOOLS Icon">
+                    </div>
+                    <h3 class="card-title">Shadow - Keylogger</h3>
+                    <p class="card-body">Ein unentdeckter Keylogger liefert dir sensible Zugangsdaten.<br>Das SOC-Team verliert 6 Punkte, da mehrere Accounts kompromittiert wurden.</p>
+                    <div class="card-meta"><span>Class: LATERAL</span><span>Stage ≥ 1</span><span>Synergy: IMPACT</span></div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 6 Punkte</span>
+                </div>
+            </div>
+            <div class="card card-apttools">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">4</div>
+                        <div class="card-category-title">APT TOOLS</div>
+                        <img class="card-header-icon card-icon" src="/icons/apttool.png" alt="APT TOOLS Icon">
+                    </div>
+                    <h3 class="card-title">Eternal Recon Scanner</h3>
+                    <p class="card-body">Ein Deep-Recon-Tool sammelt Netzwerkdetails.<br>Es eröffnet dir neue Angriffswege. Das SOC-Team verliert 4 Punkte.</p>
+                    <div class="card-meta"><span>Class: RECON</span><span>Stage ≥ 0</span><span>Synergy: LATERAL</span></div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 4 Punkte</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-event">
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">59</span></div>
+        <!-- Category: EVENT -->
+        <div class="card-grid">
+            <div class="card card-event">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">4</div>
+                        <div class="card-category-title">EVENT</div>
+                        <img class="card-header-icon card-icon" src="/icons/event.png" alt="EVENT Icon">
+                    </div>
+                    <h3 class="card-title">Mit der falschen Spur</h3>
+                    <p class="card-body">Das SOC-Team interpretiert eine harmlose Warnung als kritisches Ereignis.<br>Du nutzt die Gelegenheit und lenkst die Aufmerksamkeit vom eigentlichen Angriff ab.<br>Das SOC-Team verliert 4 Punkte.</p>
+                    <div class="card-dice-flex">
+                        <div class="dice-icon">🎲</div>
+                        <div class="dice-lines">
+                            <div>1: SOC –2 Punkte</div>
+                            <div>2–5: Nichts</div>
+                            <div>6: Bonus +6 Punkte</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Ablenkung</span>
+                </div>
+            </div>
+            <div class="card card-event">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">6</div>
+                        <div class="card-category-title">EVENT</div>
+                        <img class="card-header-icon card-icon" src="/icons/event.png" alt="EVENT Icon">
+                    </div>
+                    <h3 class="card-title">KPI Terror</h3>
+                    <p class="card-body">Management fordert plötzlich tägliche KPI-Berichte über Sicherheitsvorfälle.<br>SOC-Analysten verbringen mehr Zeit mit Excel als mit der Abwehr.<br>Das SOC-Team verliert 6 Punkte.</p>
+                    <div class="card-dice-flex">
+                        <div class="dice-icon">🎲</div>
+                        <div class="dice-lines">
+                            <div>1: SOC –2 Punkte</div>
+                            <div>2–5: Nichts</div>
+                            <div>6: Bonus +6 Punkte</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Management-Druck</span>
+                </div>
+            </div>
+            <div class="card card-event">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">8</div>
+                        <div class="card-category-title">EVENT</div>
+                        <img class="card-header-icon card-icon" src="/icons/event.png" alt="EVENT Icon">
+                    </div>
+                    <h3 class="card-title">Gebraucht Geräte Falle</h3>
+                    <p class="card-body">Ein Mitarbeiter kauft ein günstiges, gebrauchtes Firmenhandy von eBay.<br>Darauf befindet sich bereits eine Backdoor.<br>Das SOC-Team verliert 8 Punkte.</p>
+                    <div class="card-dice-flex">
+                        <div class="dice-icon">🎲</div>
+                        <div class="dice-lines">
+                            <div>1: SOC –2 Punkte</div>
+                            <div>2–5: Nichts</div>
+                            <div>6: Bonus +6 Punkte</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Hardware-Risiko</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-soc">
+        <p>Sehr gut, du bist ein ganz normaler SOC-Mitarbeiter, der sich über die Vielzahl der Prozesse freut, welche seinen ruhigen und ereignislosen 8-Stunden-Job so schön übersichtlich machen.</p>
+        <p>Da jeder von euch seine Skills regelmäßig durch Notfallübungen schult, steht ihm eine der folgenden Konter bei Angriffen zur Verfügung:</p>
+        <p><em>Hinweis: Pro SOC Player Karte ist nur eine der untenstehenden Optionen abgebildet.</em></p>
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">17</span></div>
+        <!-- Category: DEFENSE -->
+        <div class="card-grid">
+            <div class="card card-soc">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">-13</div>
+                        <div class="card-category-title">DEFENSE</div>
+                        <img class="card-header-icon card-icon" src="/icons/defense.png" alt="DEFENSE Icon">
+                    </div>
+                    <h3 class="card-title">Incident Response Team</h3>
+                    <p class="card-body">Ein eingespieltes IR-Team analysiert die Lage schnell und effizient.<br>Der Schaden wird frühzeitig begrenzt.<br>Das SOC-Team gewinnt 13 Punkte.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Koordinierte Verteidigung</span>
+                </div>
+            </div>
+            <div class="card card-soc">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">-4</div>
+                        <div class="card-category-title">DEFENSE</div>
+                        <img class="card-header-icon card-icon" src="/icons/defense.png" alt="DEFENSE Icon">
+                    </div>
+                    <h3 class="card-title">SIEM Playbook Update</h3>
+                    <p class="card-body">Ein veraltetes Playbook wird überarbeitet.<br>Alerts werden schneller und präziser erkannt.<br>Das SOC-Team gewinnt 4 Punkte.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Optimierte Erkennungsregeln</span>
+                </div>
+            </div>
+            <div class="card card-soc">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">-8</div>
+                        <div class="card-category-title">DEFENSE</div>
+                        <img class="card-header-icon card-icon" src="/icons/defense.png" alt="DEFENSE Icon">
+                    </div>
+                    <h3 class="card-title">Forensic Snapshot</h3>
+                    <p class="card-body">Du sicherst zeitkritische Forensikdaten.<br>Der Angriff kann schneller rekonstruiert werden.<br>Das SOC-Team gewinnt 8 Punkte.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Digitale Spurensicherung</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-insider">
+        <p>Aha, du bist also die kleine Wanze, welche durch eine einmalige Aktion den APT unterstützt. Denk dran: Du kannst die Karte nur einmal nutzen und eine der folgenden Aktionen auslösen, was deinem "Team" dann von den Punkten abgezogen wird. Danach wechselst du auf Seiten des APT und spielst an seiner Seite mit. Deine Karten legst du alle auf den Ablagestapel.</p>
+        <p><em>Hinweis: Pro SOC Player Karte ist nur eine davon abgebildet!</em></p>
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">27</span></div>
+        <!-- Category: INSIDER -->
+        <div class="card-grid">
+            <div class="card card-insider">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">0</div>
+                        <div class="card-category-title">INSIDER</div>
+                        <img class="card-header-icon card-icon" src="/icons/insider.png" alt="INSIDER Icon">
+                    </div>
+                    <h3 class="card-title">Vergessenes Admin Konto</h3>
+                    <p class="card-body">Ein längst abgeschriebener Account ist noch aktiv – mit Admin-Rechten.<br>Effekt: SOC verliert 5 Punkte und muss die nächste Toolkarte abwerfen.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Konter: EDR</span>
+                </div>
+            </div>
+            <div class="card card-insider">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">0</div>
+                        <div class="card-category-title">INSIDER</div>
+                        <img class="card-header-icon card-icon" src="/icons/insider.png" alt="INSIDER Icon">
+                    </div>
+                    <h3 class="card-title">Heimatfilme</h3>
+                    <p class="card-body">Ein Kollege bildet sich mittels Heimatfilmen weiter, was zu Beschwerden seiner Kolleginnen führt, welche sich über die Frage aufregen &quot;wieso liegt hier Stroh?&quot;.<br>Durch die Vielzahl der Ausgelösten Incidents wird das SOC behindert, was die Kosten der nächsten Karte verdoppeln wird.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Konter: EDR</span>
+                </div>
+            </div>
+            <div class="card card-insider">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">0</div>
+                        <div class="card-category-title">INSIDER</div>
+                        <img class="card-header-icon card-icon" src="/icons/insider.png" alt="INSIDER Icon">
+                    </div>
+                    <h3 class="card-title">Kollege öffnet verdächtige Mail</h3>
+                    <p class="card-body">Natürlich klickt wieder jemand auf den Anhang namens &#x27;Rechnung123.zip&#x27;.<br>Effekt: SOC verliert 3 Punkte; APT erhält +2 Punkte.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Konter: Awareness</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-tool">
+        <p>Von diesem Kartenstapel werden zu Anfang die ersten 3 Karten verdeckt vom SOC-Lead gezogen. Die darauf befindlichen Tools stellen das Basisset seiner Spielkarten dar.</p>
+        <p>Jede weitere Karte, die im Rahmen des Spielverlaufs gezogen wird, muss entweder mit Punkten gekauft werden oder endet auf dem Ablagestapel.</p>
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">30</span></div>
+        <!-- Category: TOOL -->
+        <div class="card-grid">
+            <div class="card card-tool">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">10</div>
+                        <div class="card-category-title">TOOL</div>
+                        <img class="card-header-icon card-icon" src="/icons/tool.png" alt="TOOL Icon">
+                    </div>
+                    <h3 class="card-title">EDR – Endpoint Detection &amp; Response</h3>
+                    <p class="card-body">Du erkennst ungewöhnliche Prozesse und Aktivitäten auf Hosts, bevor sie Schaden anrichten.<br>Effekt: Negiert den Effekt der nächsten BUG-Karte.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 10 Punkte</span>
+                </div>
+            </div>
+            <div class="card card-tool">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">8</div>
+                        <div class="card-category-title">TOOL</div>
+                        <img class="card-header-icon card-icon" src="/icons/tool.png" alt="TOOL Icon">
+                    </div>
+                    <h3 class="card-title">SIEM Integration</h3>
+                    <p class="card-body">Du korrelierst Logs aus verschiedenen Quellen und erkennst Muster, die sonst übersehen würden.<br>Effekt: Ziehe eine zusätzliche Karte aus dem Event/Glitch-Stapel und wähle, welche aktiv wird.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 8 Punkte</span>
+                </div>
+            </div>
+            <div class="card card-tool">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">12</div>
+                        <div class="card-category-title">TOOL</div>
+                        <img class="card-header-icon card-icon" src="/icons/tool.png" alt="TOOL Icon">
+                    </div>
+                    <h3 class="card-title">Honeypot Netzwerk</h3>
+                    <p class="card-body">Eine Köder-Infrastruktur fängt Angreifer ab, die sich zu sicher fühlen.<br>Effekt: Reduziert APT-Punkte um 5 und deckt dessen aktuelle Karte auf.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Kosten: 12 Punkte</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-management">
+        <p>Ein kleiner, aber durchaus gemeiner Kartenstapel, welcher von beiden Seiten genutzt werden kann. Für den APT sind die Karten sehr teuer — stellen sie doch oftmals ein kurzfristiges disruptives Element dar, welches geschickt eingesetzt, vom SOC-Team sich aber zu einem Vorteil entwickeln könnte.</p>
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">10</span></div>
+        <!-- Category: MANAGEMENT -->
+        <div class="card-grid">
+            <div class="card card-management">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">0</div>
+                        <div class="card-category-title">MANAGEMENT</div>
+                        <img class="card-header-icon card-icon" src="/icons/management.png" alt="MANAGEMENT Icon">
+                    </div>
+                    <h3 class="card-title">RedTeam</h3>
+                    <p class="card-body">Der Bundesbank liegt viel daran, mal so richtig auf den Putz zu hauen …<br>Du sorgst für Chaos und Ablenkung im gesamten SOC.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Konter: Purple Team</span>
+                </div>
+            </div>
+            <div class="card card-management">
+                <div class="card-content">
+                    <div class="card-header-line">
+                        <div class="card-cost-badge">0</div>
+                        <div class="card-category-title">MANAGEMENT</div>
+                        <img class="card-header-icon card-icon" src="/icons/management.png" alt="MANAGEMENT Icon">
+                    </div>
+                    <h3 class="card-title">KPI Terror</h3>
+                    <p class="card-body">Das obere Management verlangt neue KPIs.<br>Das SOC-Team analysiert nun Daten, die für den Vorfall völlig nutzlos sind.</p>
+                </div>
+                <div class="card-bottom-row">
+                    <span class="card-footer-text">Konter: Hinter dir, ein dreiköpfiger Affe</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-cyrem-overview">
+        <p>Das folgende ist nur ein Teaser auf das, was in Q1/2026 kommen könnte. Vieles ist noch zu klären und da das Thema auch für mich #Neuland ist, muss ich mir da erst reinarbeiten.</p>
+        <div class="card-count-box"><span class="card-count-label">Karten verfügbar</span><span class="card-count-number">16</span></div>
+        <!-- Category: MANAGEMENT -->
+        <div class="card-grid">
+            <div class="cyrem-clickable-card" data-scenario="cyrem_training_complex_01">
+                <div class="card card-cyrem">
+                    <div class="card-content">
+                        <h3 class="card-title">Large-Scale Ransomware Tabletop</h3>
+                        <p class="card-body">Ein großflächiger Ransomware-Ausbruch wird simuliert.</p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">CYREM Training</span>
+                    </div>
+                </div>
+            </div>
+            <div class="cyrem-clickable-card" data-scenario="cyrem_training_simple_01">
+                <div class="card card-cyrem">
+                    <div class="card-content">
+                        <h3 class="card-title">Phishing Awareness Exercise</h3>
+                        <p class="card-body">Eine simulierte Phishing-Mail wird an Mitarbeiter gesendet.</p>
+                    </div>
+                    <div class="card-bottom-row">
+                        <span class="card-footer-text">CYREM Training</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-cyrem-detail" class="tab-content">
+        <div class="cyrem-detail-block" id="cyrem_training_simple_01">
+            <h2>Phishing Awareness Exercise</h2>
+            <h3>📌 Szenario</h3>
+            <ul>
+                <li>Eine simulierte Phishing-Mail wird an Mitarbeiter gesendet.</li>
+            </ul>
+            <h3>🎯 Lernziele</h3>
+            <ul>
+                <li>Erkennen verdächtiger Mails.</li>
+                <li>Bewusstseinssteigerung für Social Engineering.</li>
+            </ul>
+            <h3>🛠 Teamaktionen</h3>
+            <ul>
+                <li>SOC analysiert die eingehenden Melde-Mails.</li>
+                <li>CSIRT überprüft kompromittierte Accounts.</li>
+            </ul>
+            <h3>🎭 Moderator-Aktionen</h3>
+            <ul>
+                <li>Kann Klickrate erhöhen.</li>
+                <li>Kann gefälschte &#x27;Admin-Mails&#x27; simulieren.</li>
+            </ul>
+            <h3>💥 Injects</h3>
+            <ul>
+                <li>Ein Mitarbeiter meldet verspätet.</li>
+                <li>Eine Abteilung meldet massenhaft Mails als Spam.</li>
+            </ul>
+            <h3>🧭 Bewertung</h3>
+            <ul>
+                <li>Wie viele Mitarbeiter meldeten korrekt?</li>
+                <li>Reaktionszeit des SOC?</li>
+            </ul>
+        </div>
+        <div class="cyrem-detail-block" id="cyrem_training_complex_01">
+            <h2>Large-Scale Ransomware Tabletop</h2>
+            <h3>📌 Szenario</h3>
+            <ul>
+                <li>Ein großflächiger Ransomware-Ausbruch wird simuliert.</li>
+                <li>Mehrere Systeme sind gleichzeitig betroffen.</li>
+                <li>Der Moderator übernimmt wechselnde Rollen: APT, Management, interne Fachabteilung.</li>
+            </ul>
+            <h3>🎯 Lernziele</h3>
+            <ul>
+                <li>Verständnis für die vollständige Incident-Response-Prozesskette.</li>
+                <li>Überprüfung der Eskalations- und Kommunikationswege.</li>
+                <li>Bewertung der Entscheidungsqualität im Krisenmodus.</li>
+                <li>Erkennen von Prozesslücken und Verbesserungspotenzial.</li>
+            </ul>
+            <h3>🛠 Teamaktionen</h3>
+            <ul>
+                <li>SOC analysiert Telemetrie- und Endpoint-Logs.</li>
+                <li>CSIRT bestimmt Ausmaß und Angriffspfade.</li>
+                <li>Management fordert Statusberichte und Handlungsempfehlungen.</li>
+                <li>Technikteams prüfen Backup-Integrität.</li>
+            </ul>
+            <h3>🎭 Moderator-Aktionen</h3>
+            <ul>
+                <li>Kann Eskalationsstufen beschleunigen.</li>
+                <li>Kann Management-Anfragen einspielen.</li>
+                <li>Kann APT-Aktionen und zusätzliche Kompromittierungen einführen.</li>
+                <li>Kann Zeitdruck erhöhen.</li>
+            </ul>
+            <h3>💥 Injects</h3>
+            <ul>
+                <li>Neue APT-Aktivitäten erscheinen plötzlich in Logs.</li>
+                <li>Falsche Backup-Versprechen durch Fachabteilungen.</li>
+                <li>Externe Stellen bitten um Incident-Updates.</li>
+            </ul>
+            <h3>🧭 Bewertung</h3>
+            <ul>
+                <li>Wurden Entscheidungen logisch begründet?</li>
+                <li>Wurde effektiv kommuniziert?</li>
+                <li>Sind Prozesse eingehalten oder improvisiert?</li>
+                <li>Konnten Zuständigkeiten sauber geklärt werden?</li>
+            </ul>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-about">
+        <div class="about-container">
+            <img src="/images/stresserbse_big.png" alt="Stresserbse" class="about-image">
+            <div class="about-text">
+                <p>Initiale Umsetzung durch Marco Frischkorn in 2025.</p>
+                <p>Mein Dank geht an:</p>
+                <ul>
+                    <li>Die Kollegen:innen von ITDS.</br>Ohne euch wäre der Job nur halb so schön und dank eurem Verständnis und Beistand, komme ich mit meiner Parkinson Erkrankung besser zurecht.</li>
+                    <li>Insbesondere die Kollegen:innen vom Vuln-Team,</br>welche mich auffangen wenn ich in einer Downphase bin und mir dann in den Hintern treten, damit ich aufhöre Mimimi zu singen.</li>
+                    <li>Meiner Familie die mir den notwendig Halt gibt.</li>
+                    <li>Meinem Sohn, der mir alten Hasen beim Webdesign noch was zeigen konnte.</li>
+                    <li>Meinen Brö, der für mich mehr als nur ein Freund ist.</br>Ey du Berliner Zecke, mach nen Portal, beweg deinen Arsch hierher und bring Bier mit!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const btns = document.querySelectorAll(".tab-btn");
+        const tabs = document.querySelectorAll(".tab-content");
+        const cyrem = document.querySelectorAll(".cyrem-clickable-card");
+        const detailTab = document.getElementById("tab-cyrem-detail");
+
+        function activate(id) {
+            btns.forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+            tabs.forEach(t => t.classList.toggle("active", t.id === id));
+            try { history.replaceState(null, "", "?tab=" + id); } catch (e) {}
+        }
+
+        function showScenario(id) {
+
+            // Alle Szenarien ausblenden
+            document.querySelectorAll(".cyrem-detail-block")
+                .forEach(bl => bl.style.display = "none");
+
+            const detailBlock = document.getElementById(id);
+
+            if (!detailBlock) {
+                detailTab.innerHTML = "<p>Unbekanntes Training.</p>";
+                activate("tab-cyrem-detail");
+                return;
+            }
+
+            detailBlock.style.display = "block";
+            activate("tab-cyrem-detail");
+        }
+
+
+        // ⭐ KORREKTUR: Klick für CYREM-Karten aktiv machen
+        cyrem.forEach(card =>
+            card.addEventListener("click", () => showScenario(card.dataset.scenario))
+        );
+
+        // Standardtab
+        activate("tab-news");
+
+        // Tab-Klicks
+        btns.forEach(b =>
+            b.addEventListener("click", () => activate(b.dataset.tab))
+        );
+    });
+    </script>
+</body>
+
+</html>

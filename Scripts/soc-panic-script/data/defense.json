@@ -1,0 +1,359 @@
+[
+  {
+    "id": "defense_incident_response_team",
+    "category": "DEFENSE",
+    "title": "Incident Response Team",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Ein eingespieltes IR-Team analysiert die Lage schnell und effizient.",
+      "Der Schaden wird fr\u00fchzeitig begrenzt.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Koordinierte Verteidigung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_siem_playbook_update",
+    "category": "DEFENSE",
+    "title": "SIEM Playbook Update",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Ein veraltetes Playbook wird \u00fcberarbeitet.",
+      "Alerts werden schneller und pr\u00e4ziser erkannt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Optimierte Erkennungsregeln",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_forensic_snapshot",
+    "category": "DEFENSE",
+    "title": "Forensic Snapshot",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Du sicherst zeitkritische Forensikdaten.",
+      "Der Angriff kann schneller rekonstruiert werden.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Digitale Spurensicherung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_firewall_hardening",
+    "category": "DEFENSE",
+    "title": "Firewall Hardening",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mehrere riskante Regeln werden entfernt.",
+      "Der Angriffsweg wird rechtzeitig geschlossen.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Optimierung der Perimeter-Sicherheit",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_tiered_access",
+    "category": "DEFENSE",
+    "title": "Tiered Access Model",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Administrative Zug\u00e4nge werden getrennt und geh\u00e4rtet.",
+      "Lateral Movement wird stark erschwert.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Sicherheitsarchitektur",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_mfa_rollout",
+    "category": "DEFENSE",
+    "title": "MFA Rollout",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mehrere kritische Systeme erhalten Multi-Faktor-Authentifizierung.",
+      "Gestohlene Zugangsdaten sind wertlos.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Identit\u00e4tsh\u00e4rtung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_network_segmentation",
+    "category": "DEFENSE",
+    "title": "Network Segmentation",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Durch neue Zonen wird der Angriff isoliert.",
+      "Nur ein kleiner Teil der Infrastruktur ist betroffen.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Begrenzung der Angriffsfl\u00e4che",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_endpoint_rollback",
+    "category": "DEFENSE",
+    "title": "Endpoint Rollback",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Mehrere kompromittierte Endpoints werden automatisch zur\u00fcckgesetzt.",
+      "Die Ausbreitung von Malware wird gestoppt.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Automatisierte Wiederherstellung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_risk_assessment_workshop",
+    "category": "DEFENSE",
+    "title": "Risk Assessment Workshop",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Das SOC-Team identifiziert bisher unerkannte Risiken.",
+      "Priorit\u00e4ten werden neu gesetzt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Bewertung von Bedrohungen",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_threat_intel_feed",
+    "category": "DEFENSE",
+    "title": "Threat Intelligence Feed",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Neue externe Bedrohungsinformationen treffen ein.",
+      "IOC-Matching verbessert die Fr\u00fcherkennung.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Informationsvorsprung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_honeypot_trigger",
+    "category": "DEFENSE",
+    "title": "Honeypot Trigger",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Ein Honeypot l\u00f6st aus und gibt wertvolle Einblicke in das Angriffsmuster.",
+      "Der Angreifer offenbart unbeabsichtigt sein Vorgehen.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Aktiver T\u00e4uschungsmechanismus",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_phishing_awareness_training",
+    "category": "DEFENSE",
+    "title": "Phishing Awareness Training",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Mitarbeiter senden verd\u00e4chtige E-Mails deutlich schneller an das SOC.",
+      "Die Erfolgsquote von Angriffen sinkt drastisch.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Sicherheitskultur",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_baseline_alerting",
+    "category": "DEFENSE",
+    "title": "Baseline Alerting",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Neue Alert-Profile basieren auf normalem Verhalten.",
+      "Auff\u00e4lligkeiten werden schneller erkannt.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Verhaltensanalyse",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_secure_backup_restore",
+    "category": "DEFENSE",
+    "title": "Secure Backup Restore",
+    "icon": "defense.png",
+    "cost": -13,
+    "text": [
+      "Mehrere Systeme werden erfolgreich aus gesicherten Backups wiederhergestellt.",
+      "Datenverlust bleibt minimal.",
+      "Das SOC-Team gewinnt 13 Punkte."
+    ],
+    "footer": "Datenwiederherstellung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_correlation_engine_tuning",
+    "category": "DEFENSE",
+    "title": "Correlation Engine Tuning",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Fehlalarme werden reduziert.",
+      "Analysten arbeiten effizienter.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Alert-Tuning",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_traffic_anomaly_detection",
+    "category": "DEFENSE",
+    "title": "Traffic Anomaly Detection",
+    "icon": "defense.png",
+    "cost": -8,
+    "text": [
+      "Ein Anomaliealgorithmus erkennt ungew\u00f6hnliche Netzbewegungen.",
+      "Ein Angriff wird fr\u00fchzeitig gestoppt.",
+      "Das SOC-Team gewinnt 8 Punkte."
+    ],
+    "footer": "Netzwerk\u00fcberwachung",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  },
+  {
+    "id": "defense_incident_simulation_game",
+    "category": "DEFENSE",
+    "title": "Incident Simulation Game",
+    "icon": "defense.png",
+    "cost": -4,
+    "text": [
+      "Das SOC \u00fcbt einen simulierten Angriff.",
+      "Die Reaktionszeit verbessert sich deutlich.",
+      "Das SOC-Team gewinnt 4 Punkte."
+    ],
+    "footer": "Trainingsma\u00dfnahme",
+    "card_type": "DEFENSE",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false
+  }
+]

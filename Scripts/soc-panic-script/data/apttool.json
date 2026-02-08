@@ -1,0 +1,977 @@
+[
+  {
+    "id": "apt_tool_log_wiper_pro",
+    "category": "APT TOOLS",
+    "title": "Log-Wiper Pro",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Ein automatisiertes Skript l\u00f6scht zeitgesteuert kritische Logdateien.",
+      "Das SOC-Team verliert 10 Punkte, da forensische Spuren fehlen."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_shadow_keylogger",
+    "category": "APT TOOLS",
+    "title": "Shadow - Keylogger",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Ein unentdeckter Keylogger liefert dir sensible Zugangsdaten.",
+      "Das SOC-Team verliert 6 Punkte, da mehrere Accounts kompromittiert wurden."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_eternal_recon_scanner",
+    "category": "APT TOOLS",
+    "title": "Eternal Recon Scanner",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein Deep-Recon-Tool sammelt Netzwerkdetails.",
+      "Es er\u00f6ffnet dir neue Angriffswege. Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_token_hijacker",
+    "category": "APT TOOLS",
+    "title": "Token Hijacker",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Gestohlene Session-Tokens erlauben dir unbemerkt lateral zu gehen.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_dll_ghost_injection",
+    "category": "APT TOOLS",
+    "title": "DLL Ghost Injection",
+    "icon": "apttool.png",
+    "cost": 9,
+    "text": [
+      "Du injizierst sch\u00e4dlichen Code in legitime Prozesse.",
+      "Das SOC-Team verliert 9 Punkte, da die Analyse erschwert wird."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_c2_beacon",
+    "category": "APT TOOLS",
+    "title": "Command & Control Beacon",
+    "icon": "apttool.png",
+    "cost": 5,
+    "text": [
+      "Eine persistente Verbindung nach au\u00dfen bleibt unentdeckt aktiv.",
+      "Das SOC-Team verliert 5 Punkte."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_credential_spray_bot",
+    "category": "APT TOOLS",
+    "title": "Credential Spray Bot",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein automatisierter Bot probiert tausende Logins durch.",
+      "Das SOC-Team verliert 4 Punkte durch ausgel\u00f6ste Alarme und Analysezeit."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_zeroday_exploiter",
+    "category": "APT TOOLS",
+    "title": "Zeroday Exploiter",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Ein unbekannter Exploit verschafft dir sofortige Privilegien.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_proxy_chain_cloaker",
+    "category": "APT TOOLS",
+    "title": "Proxy Chain Cloaker",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Dein Traffic wird \u00fcber mehrere verschleierte Proxys geleitet.",
+      "Das SOC-Team verliert 6 Punkte durch Analyseverz\u00f6gerungen."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_fileless_execution_kit",
+    "category": "APT TOOLS",
+    "title": "Fileless Execution Kit",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Du f\u00fchrst Malware direkt im Speicher aus.",
+      "Das SOC-Team verliert 8 Punkte, da keine Artefakte bleiben."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_privesc_booster",
+    "category": "APT TOOLS",
+    "title": "PrivEsc Booster",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Ein Exploit erm\u00f6glicht es dir, dich zum Administrator zu erheben.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_backdoor_injector",
+    "category": "APT TOOLS",
+    "title": "Backdoor Injector",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du platzierst eine kaum erkennbare Backdoor im System.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_data_exfil_compressor",
+    "category": "APT TOOLS",
+    "title": "Data Exfil Compressor",
+    "icon": "apttool.png",
+    "cost": 13,
+    "text": [
+      "Gro\u00dfe Datenmengen werden komprimiert und unauff\u00e4llig herausgeschleust.",
+      "Das SOC-Team verliert 13 Punkte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_shadow_copy_remover",
+    "category": "APT TOOLS",
+    "title": "Shadow Copy Remover",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Du l\u00f6schst System-Backups, um Wiederherstellung zu verhindern.",
+      "Das SOC-Team verliert 10 Punkte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_lnk_dropper",
+    "category": "APT TOOLS",
+    "title": "LNK Dropper",
+    "icon": "apttool.png",
+    "cost": 10,
+    "text": [
+      "Du verteilst pr\u00e4parierte Verkn\u00fcpfungen, die Malware starten.",
+      "Das SOC-Team verliert 10 Punkte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_dns_tunnel_builder",
+    "category": "APT TOOLS",
+    "title": "DNS Tunnel Builder",
+    "icon": "apttool.png",
+    "cost": 5,
+    "text": [
+      "Ein Tunnel durch DNS-Pakete erm\u00f6glicht dir heimliche Daten\u00fcbertragung.",
+      "Das SOC-Team verliert 5 Punkte."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_memory_scraper",
+    "category": "APT TOOLS",
+    "title": "Memory Scraper",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du extrahierst Passw\u00f6rter und Token direkt aus dem RAM.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_phishing_auto_forge",
+    "category": "APT TOOLS",
+    "title": "Phishing Auto-Forge",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Automatisierte Phishing-Mails generieren massenhaft Zugangsdaten.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_log_tamper_master",
+    "category": "APT TOOLS",
+    "title": "Log Tamper Master",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du manipulierst gezielt einzelne Logeintr\u00e4ge.",
+      "Das SOC-Team verliert 6 Punkte durch falsche Spuren."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_rootkit_forge",
+    "category": "APT TOOLS",
+    "title": "Rootkit Forge",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Ein selbstgebautes Rootkit versteckt deine Prozesse dauerhaft.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_stealth_port_scanner",
+    "category": "APT TOOLS",
+    "title": "Stealth Port Scanner",
+    "icon": "apttool.png",
+    "cost": 3,
+    "text": [
+      "Ein extrem leiser Portscan sammelt unbemerkt offene Dienste.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 3 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_malvertising_injector",
+    "category": "APT TOOLS",
+    "title": "Malvertising Injector",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Du schleust manipulierte Werbung ein, die interne Systeme infiziert.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_golden_ticket_crafter",
+    "category": "APT TOOLS",
+    "title": "Golden Ticket Crafter",
+    "icon": "apttool.png",
+    "cost": 11,
+    "text": [
+      "Du generierst gef\u00e4lschte Kerberos-Tickets.",
+      "Das SOC-Team verliert 11 Punkte."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_ssh_key_siphoner",
+    "category": "APT TOOLS",
+    "title": "SSH Key Siphoner",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Gestohlene SSH-Keys erm\u00f6glichen dir dauerhaften Zugang.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_registry_backdoor_dropper",
+    "category": "APT TOOLS",
+    "title": "Registry Backdoor Dropper",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du platzierst Persistenz direkt in der Registry.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_payload_splitter",
+    "category": "APT TOOLS",
+    "title": "Encrypted Payload Splitter",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Payloads werden in vielen kleinen Chunks versteckt.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_reverse_shell_factory",
+    "category": "APT TOOLS",
+    "title": "Reverse Shell Factory",
+    "icon": "apttool.png",
+    "cost": 9,
+    "text": [
+      "Du erzeugst mehrere Reverse Shells, die schwer zu blockieren sind.",
+      "Das SOC-Team verliert 9 Punkte."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_browser_token_extractor",
+    "category": "APT TOOLS",
+    "title": "Browser Token Extractor",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Gespeicherte Browser-Token werden abgegriffen.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_smb_ghost_mapper",
+    "category": "APT TOOLS",
+    "title": "SMB Ghost Mapper",
+    "icon": "apttool.png",
+    "cost": 3,
+    "text": [
+      "Du mapst interne SMB-Shares unbemerkt.",
+      "Das SOC-Team verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 3 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_exploit_pack_loader",
+    "category": "APT TOOLS",
+    "title": "Exploit Pack Loader",
+    "icon": "apttool.png",
+    "cost": 8,
+    "text": [
+      "Ein Framework l\u00e4dt automatisch passende Exploits nach.",
+      "Das SOC-Team verliert 8 Punkte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_api_token_stealer",
+    "category": "APT TOOLS",
+    "title": "API Token Stealer",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du kompromittierst interne API-Schl\u00fcssel.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_wifi_evil_twin_kit",
+    "category": "APT TOOLS",
+    "title": "WiFi Evil Twin Kit",
+    "icon": "apttool.png",
+    "cost": 4,
+    "text": [
+      "Ein Rogue-Access-Point f\u00e4ngt authentifizierte User ab.",
+      "Das SOC-Team verliert 4 Punkte."
+    ],
+    "footer": "Kosten: 4 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "RECON",
+    "requires_target_stage": 0,
+    "synergy_with": [
+      "LATERAL"
+    ]
+  },
+  {
+    "id": "apt_tool_process_masquerader",
+    "category": "APT TOOLS",
+    "title": "Process Masquerader",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Dein Prozess tarnt sich als Systemdienst.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_stealth_usb_dropper",
+    "category": "APT TOOLS",
+    "title": "Stealth USB Dropper",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Ein pr\u00e4parierter USB-Stick f\u00fchrt Code beim Einstecken aus.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_c2_rotator",
+    "category": "APT TOOLS",
+    "title": "Encrypted C2 Rotator",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Deine Command-&-Control-Server rotieren automatisch.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_supply_chain_poisoner",
+    "category": "APT TOOLS",
+    "title": "Supply-Chain Poisoner",
+    "icon": "apttool.png",
+    "cost": 16,
+    "text": [
+      "Du platzierst Schadcode in einer legitimen Update-Kette.",
+      "Das SOC-Team verliert 16 Punkte."
+    ],
+    "footer": "Kosten: 16 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_firmware_patch_inserter",
+    "category": "APT TOOLS",
+    "title": "Firmware Patch Inserter",
+    "icon": "apttool.png",
+    "cost": 13,
+    "text": [
+      "Du manipulierst Firmware eines Ger\u00e4ts unbemerkt.",
+      "Das SOC-Team verliert 13 Punkte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "IMPACT",
+    "requires_target_stage": 2,
+    "synergy_with": [
+      "APT_TARGETS"
+    ]
+  },
+  {
+    "id": "apt_tool_session_replay_injector",
+    "category": "APT TOOLS",
+    "title": "Session Replay Injector",
+    "icon": "apttool.png",
+    "cost": 6,
+    "text": [
+      "Du nutzt aufgezeichnete Sitzungen, um Aktionen nachzustellen.",
+      "Das SOC-Team verliert 6 Punkte."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  },
+  {
+    "id": "apt_tool_encrypted_payload_stager",
+    "category": "APT TOOLS",
+    "title": "Encrypted Payload Stager",
+    "icon": "apttool.png",
+    "cost": 7,
+    "text": [
+      "Du l\u00e4dst verschl\u00fcsselte Payloads in mehreren Stufen nach.",
+      "Das SOC-Team verliert 7 Punkte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "card_type": "APT_TOOLS",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": false,
+    "tool_class": "LATERAL",
+    "requires_target_stage": 1,
+    "synergy_with": [
+      "IMPACT"
+    ]
+  }
+]

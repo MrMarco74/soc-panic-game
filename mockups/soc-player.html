@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC-PANIC – SOC Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="inner">
+
+      <!-- STATUS HEADER -->
+      <section class="status-header status-header--soc">
+        <h1 class="status-header-title">SOC Ubersicht – aktuelle Runde</h1>
+        <div class="status-header-row">
+          <div class="pill pill--soc">
+            <span class="pill-label">SOC-Punkte</span>
+            <span class="pill-value">38</span>
+          </div>
+          <div class="pill pill--soc">
+            <span class="pill-label">Runde</span>
+            <span class="pill-value">4</span>
+          </div>
+          <div class="pill pill--soc phase">
+            <span class="pill-label">Phase</span>
+            <span class="pill-value">Action</span>
+          </div>
+          <div class="pill pill--enemy-apt">
+            <span class="pill-label">APT-Punkte</span>
+            <span class="pill-value">24</span>
+          </div>
+        </div>
+        <p class="status-subline">Handkartenlimit: 7 &bull; APT ist in Phase: <strong>Execution</strong></p>
+      </section>
+
+      <!-- PHASE ACTION BAR -->
+      <div class="phase-bar">
+        <button class="phase-btn phase-btn--disabled">Einkommen</button>
+        <button class="phase-btn phase-btn--disabled">Karten kaufen</button>
+        <button class="phase-btn phase-btn--soc">Karte spielen</button>
+        <button class="counter-btn counter-btn--soc" style="flex:1;">KONTER!</button>
+      </div>
+
+      <!-- HAND CARDS -->
+      <h2 class="section-title">Handkarten (7/7)</h2>
+      <div class="mini-grid">
+        <button class="mini-card defense" data-card-id="card1">
+          <div class="mini-card-header">
+            <img src="icons/defense.png" class="mini-card-icon" alt="DEFENSE">
+            <span>Defense</span>
+          </div>
+          <div class="mini-card-title">Phishing Awareness Training</div>
+          <div class="mini-card-cost">Wert: +4</div>
+        </button>
+        <button class="mini-card defense" data-card-id="card2">
+          <div class="mini-card-header">
+            <img src="icons/defense.png" class="mini-card-icon" alt="DEFENSE">
+            <span>Defense</span>
+          </div>
+          <div class="mini-card-title">Secure Backup Restore</div>
+          <div class="mini-card-cost">Wert: +13</div>
+        </button>
+        <button class="mini-card tool" data-card-id="card3">
+          <div class="mini-card-header">
+            <img src="icons/tool.png" class="mini-card-icon" alt="TOOL">
+            <span>Tool</span>
+          </div>
+          <div class="mini-card-title">SOAR Plattform</div>
+          <div class="mini-card-cost">Kosten: 20</div>
+        </button>
+        <button class="mini-card tool" data-card-id="card4">
+          <div class="mini-card-header">
+            <img src="icons/tool.png" class="mini-card-icon" alt="TOOL">
+            <span>Tool</span>
+          </div>
+          <div class="mini-card-title">Asset Inventory Scanner</div>
+          <div class="mini-card-cost">Kosten: 8</div>
+        </button>
+        <button class="mini-card event" data-card-id="card5">
+          <div class="mini-card-header">
+            <img src="icons/event.png" class="mini-card-icon" alt="EVENT">
+            <span>Event</span>
+          </div>
+          <div class="mini-card-title">NOC/SOC Zusammenarbeit</div>
+          <div class="mini-card-cost">Wurfel-Effekt</div>
+        </button>
+        <button class="mini-card insider" data-card-id="card6">
+          <div class="mini-card-header">
+            <img src="icons/insider.png" class="mini-card-icon" alt="INSIDER">
+            <span>Insider</span>
+          </div>
+          <div class="mini-card-title">Service Account mit Domain Admin</div>
+          <div class="mini-card-cost">APT: +6</div>
+        </button>
+        <button class="mini-card management" data-card-id="card7">
+          <div class="mini-card-header">
+            <img src="icons/management.png" class="mini-card-icon" alt="MANAGEMENT">
+            <span>Mgmt</span>
+          </div>
+          <div class="mini-card-title">Der Kuchenmeister</div>
+          <div class="mini-card-cost">SOC-Boost</div>
+        </button>
+      </div>
+
+      <!-- SHOP PANEL (collapsible) -->
+      <section class="panel panel--soc panel-collapsible collapsed">
+        <div class="panel-toggle">
+          <span class="panel-title">Shop – Karten kaufen</span>
+        </div>
+        <div class="panel-body" style="padding-top:8px;">
+          <div class="shop-grid">
+            <div class="shop-item">
+              <img src="icons/tool.png" class="shop-item-icon" alt="Tools">
+              <span class="shop-item-name">Tools</span>
+              <span class="shop-item-cost">4</span>
+            </div>
+            <div class="shop-item">
+              <img src="icons/event.png" class="shop-item-icon" alt="Events">
+              <span class="shop-item-name">Events</span>
+              <span class="shop-item-cost">3</span>
+            </div>
+            <div class="shop-item">
+              <img src="icons/defense.png" class="shop-item-icon" alt="Defense">
+              <span class="shop-item-name">Defense</span>
+              <span class="shop-item-cost">5</span>
+            </div>
+            <div class="shop-item">
+              <img src="icons/management.png" class="shop-item-icon" alt="Management">
+              <span class="shop-item-name">Mgmt</span>
+              <span class="shop-item-cost">3</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TARGET TRACKER (partial fog-of-war) -->
+      <section class="target-panel" style="border-color:#ff4b81; opacity:0.85;">
+        <div class="target-header">
+          <img src="icons/apttarget.png" alt="APT Target" class="target-icon">
+          <div>
+            <div class="target-title">APT Ziel – Erkenntnisse</div>
+            <div class="target-sub">Verdacht: Datendiebstahl-Operation aktiv</div>
+          </div>
+        </div>
+        <div class="target-stage-label">Vermutete Stage: <strong>3 (ungefahr)</strong></div>
+        <div class="stage-track">
+          <div class="stage-row done"><div class="stage-dot"></div><div class="stage-label">Stage 0: Infiltration</div></div>
+          <div class="stage-row done"><div class="stage-dot"></div><div class="stage-label">Stage 1: ???</div></div>
+          <div class="stage-row done"><div class="stage-dot"></div><div class="stage-label">Stage 2: ???</div></div>
+          <div class="stage-row current"><div class="stage-dot"></div><div class="stage-label">Stage 3: ???</div></div>
+          <div class="stage-row"><div class="stage-dot"></div><div class="stage-label">Stage 4: ???</div></div>
+          <div class="stage-row"><div class="stage-dot"></div><div class="stage-label">Stage 5: ???</div></div>
+        </div>
+      </section>
+
+      <!-- PLAY ZONE -->
+      <div class="play-zone">
+        <span class="play-zone-label">Karte hierher ziehen oder oben auswahlen</span>
+      </div>
+
+      <!-- ACTIVE EFFECTS -->
+      <section class="panel panel--soc">
+        <div class="panel-title">&#128737; Aktive SOC-Effekte</div>
+        <ul class="effect-list">
+          <li><strong>EDR Plattform</strong> negiert die nachste INSIDER/BUG-Karte.</li>
+          <li><strong>Asset Inventory Scanner</strong> gibt aktuell <strong>+2 Punkte</strong> (2 DEFENSE-Karten aktiv).</li>
+          <li><strong>SOAR Plattform</strong> ist bereit, einen negativen Eventeffekt zu uberspringen.</li>
+        </ul>
+      </section>
+
+      <!-- APT STATUS -->
+      <section class="panel panel--apt">
+        <div class="panel-title">&#128128; APT – Aktuelle Phase</div>
+        <p><span style="font-weight:700; color:#ff7777;">Phase:</span> Execution &bull; APT-Punkte: <strong>24</strong></p>
+        <p style="margin-top:4px;">Nachste erwartete Aktion: Einsatz von <strong>APT Tools</strong> gegen deine Perimeter-Defense.</p>
+      </section>
+
+      <!-- HIDDEN FULL CARDS FOR OVERLAY -->
+      <div id="full-cards" style="display:none;">
+        <div id="card1" class="card card-defense">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">-4</div>
+              <div class="card-category-title">DEFENSE</div>
+              <img class="card-header-icon" src="icons/defense.png" alt="DEFENSE">
+            </div>
+            <h3 class="card-title">Phishing Awareness Training</h3>
+            <p class="card-body">Mitarbeiter senden verdachtige E-Mails deutlich schneller an das SOC.<br>Die Erfolgsquote von Angriffen sinkt drastisch.<br><br>Das SOC-Team gewinnt 4 Punkte.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Sicherheitskultur</span></div>
+        </div>
+
+        <div id="card2" class="card card-defense">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">-13</div>
+              <div class="card-category-title">DEFENSE</div>
+              <img class="card-header-icon" src="icons/defense.png" alt="DEFENSE">
+            </div>
+            <h3 class="card-title">Secure Backup Restore</h3>
+            <p class="card-body">Mehrere Systeme werden erfolgreich aus gesicherten Backups wiederhergestellt.<br>Datenverlust bleibt minimal.<br><br>Das SOC-Team gewinnt 13 Punkte.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Datenwiederherstellung</span></div>
+        </div>
+
+        <div id="card3" class="card card-tool">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">20</div>
+              <div class="card-category-title">TOOL</div>
+              <img class="card-header-icon" src="icons/tool.png" alt="TOOL">
+            </div>
+            <h3 class="card-title">SOAR Plattform</h3>
+            <p class="card-body">Automatisiert Ablaufe und Tickets – du gewinnst wertvolle Zeit.<br><br>Effekt: +5 Punkte und uberspringe einen negativen Eventeffekt.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Kosten: 20 Punkte</span></div>
+        </div>
+
+        <div id="card4" class="card card-tool">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">8</div>
+              <div class="card-category-title">TOOL</div>
+              <img class="card-header-icon" src="icons/tool.png" alt="TOOL">
+            </div>
+            <h3 class="card-title">Asset Inventory Scanner</h3>
+            <p class="card-body">Du findest endlich heraus, was wirklich alles im Netzwerk hangt.<br><br>Effekt: Alle weiteren Event/Glitch-Karten kosten 1 Punkt weniger.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Kosten: 8 Punkte</span></div>
+        </div>
+
+        <div id="card5" class="card card-event">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">-2</div>
+              <div class="card-category-title">EVENT</div>
+              <img class="card-header-icon" src="icons/event.png" alt="EVENT">
+            </div>
+            <h3 class="card-title">NOC/SOC Zusammenarbeit</h3>
+            <p class="card-body">NOC und SOC koordinieren sich hervorragend bei einem Zwischenfall.<br><br>Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt.</p>
+            <div class="card-dice-flex">
+              <div class="dice-icon">&#127922;</div>
+              <div class="dice-lines">
+                <div>1: SOC -2 Punkte</div>
+                <div>2-5: Nichts</div>
+                <div>6: Bonus +6 Punkte</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Positives Ereignis</span></div>
+        </div>
+
+        <div id="card6" class="card card-insider">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">0</div>
+              <div class="card-category-title">INSIDER</div>
+              <img class="card-header-icon" src="icons/insider.png" alt="INSIDER">
+            </div>
+            <h3 class="card-title">Service Account mit Domain Admin</h3>
+            <p class="card-body">Ein Dienstaccount hat mehr Rechte als dein SOC-Lead.<br><br>Effekt: APT erhalt +6 Punkte.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Konter: Privilege Review</span></div>
+        </div>
+
+        <div id="card7" class="card card-management">
+          <div class="card-content">
+            <div class="card-header-line">
+              <div class="card-cost-badge">0</div>
+              <div class="card-category-title">MANAGEMENT</div>
+              <img class="card-header-icon" src="icons/management.png" alt="MANAGEMENT">
+            </div>
+            <h3 class="card-title">Der Kuchenmeister</h3>
+            <p class="card-body">Das Management bringt Kuchen ins SOC. Motivationsschub fur das gesamte Team.<br><br>Das SOC-Team gewinnt 4 Punkte.<br>Eine DEFENSE-Karte der Wahl kostet diese Runde 0.</p>
+          </div>
+          <div class="card-bottom-row"><span class="card-footer-text">Kostenlos, aber machtig</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- OVERLAY -->
+  <div id="card-overlay" class="card-overlay" aria-hidden="true">
+    <div class="card-overlay-inner">
+      <button class="overlay-close" type="button" aria-label="Karte schliessen">&#215;</button>
+      <div class="overlay-card-slot"></div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

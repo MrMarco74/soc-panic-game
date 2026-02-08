@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC-PANIC! Karte</title>
+  <style>
+    body {
+      background-color: #0d0d0d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: sans-serif;
+    }
+    .card-container {
+      perspective: 1000px;
+    }
+    .card {
+      width: 400px;
+      height: 600px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s;
+      cursor: pointer;
+    }
+    .card.flip {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 255, 150, 0.2);
+    }
+    .card-front {
+      transform: rotateY(180deg);
+    }
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <div class="card" onclick="this.classList.toggle('flip')">
+      <div class="card-face card-back">
+        <img src="karten_rueckseite.png" alt="Kartenrückseite">
+      </div>
+      <div class="card-face card-front">
+        Lorem Ipsum
+      </div>
+    </div>
+  </div>
+</body>
+</html>
