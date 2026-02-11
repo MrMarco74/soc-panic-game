@@ -113,10 +113,9 @@ async def start_game(
     players = list(result.scalars().all())
 
     roles = {p.role for p in players}
-    if "SOC" not in roles:
-        raise ValueError("Mindestens ein SOC-Spieler benötigt")
-    if "APT" not in roles:
-        raise ValueError("Ein APT-Spieler wird benötigt")
+    # Allow single player for testing/debugging
+    if "SOC" not in roles and "APT" not in roles:
+        raise ValueError("Mindestens ein SOC- oder APT-Spieler wird benötigt")
 
     room.status = "IN_GAME"
     engine = GameEngine(db, settings)

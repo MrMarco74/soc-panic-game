@@ -72,6 +72,7 @@ async def create_player_view(
         "decks": decks,
         "log": log_entries,
         "pending_actions": await _get_pending_actions(db, gs.id, role),
+        "income_breakdown": (gs.stats or {}).get("income_breakdown", {}).get(role, []) if gs.phase == "BUDGET" else [],
         "apt_target_choices": gs.apt_target_choices if role in ("APT", "GM") else None,
     }
 
@@ -146,6 +147,7 @@ def _build_my_player(pgs: PlayerGameState, player: Player) -> dict:
         "active_effects": pgs.active_effects or [],
         "insider_triggered": pgs.insider_triggered,
         "switched_to_apt": pgs.switched_to_apt,
+        "phase_ready": pgs.phase_ready,
     }
 
 
@@ -159,6 +161,7 @@ def _build_player_summary(pgs: PlayerGameState, viewer_role: str) -> dict:
         "hand_count": len(pgs.hand or []),
         "connected": pgs.player.connected if pgs.player else False,
         "ready": pgs.player.ready if pgs.player else False,
+        "phase_ready": pgs.phase_ready,
     }
 
     # GM sees everything

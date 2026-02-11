@@ -133,6 +133,7 @@ class PlayerGameState(Base):
     insider_card_id = Column(String, ForeignKey("cards.id"), nullable=True)
     insider_triggered = Column(Boolean, default=False)
     switched_to_apt = Column(Boolean, default=False)
+    phase_ready = Column(Boolean, default=False)
 
     game_state = relationship("GameState", back_populates="player_states")
     player = relationship("Player", back_populates="game_state_data")

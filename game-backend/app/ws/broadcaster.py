@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from typing import Optional
 
@@ -9,6 +10,8 @@ from sqlalchemy import select
 
 from app.models.db_models import Player, Room
 from app.ws.state_sync import create_player_view
+
+logger = logging.getLogger(__name__)
 
 
 class ConnectionManager:
@@ -59,8 +62,8 @@ class ConnectionManager:
 
                 view = await create_player_view(db, room, player)
                 await ws.send_json({"type": "state_update", "data": view})
-            except Exception:
-                # Connection may have closed
+            except Exception as e:
+                logger.exception("Error broadcasting state to player %s: %s", player_id_str, e)
                 self.disconnect(room_code, player_id_str)
 
     async def broadcast_event(self, room_code: str, event_type: str, data: dict):

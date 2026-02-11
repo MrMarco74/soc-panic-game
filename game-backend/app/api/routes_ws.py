@@ -174,14 +174,22 @@ async def _handle_message(
                     {"card": exp.get("card", {})},
                 )
 
+    # Actions that require a running game
+    needs_game = msg_type not in ("ready", "pause", "resume", "end_game", "cyrem_select", "cyrem_inject", "cyrem_eval_toggle", "cyrem_notes")
+    if needs_game and not gs:
+        return {"error": "Spiel wurde noch nicht gestartet"}
+
     if msg_type == "choose_target":
         target_id = msg_data.get("target_card_id")
         await engine.apt_choose_target(gs.id, pid, target_id)
         return {}
 
     elif msg_type == "advance_phase":
-        new_phase = await engine.advance_phase(gs.id)
-        return {"phase": new_phase}
+        # Check if player is GM — GM force-advances
+        player = await db.get(Player, pid)
+        is_gm = player and player.role == "GM"
+        result = await engine.advance_phase(gs.id, player_id=pid, force=is_gm)
+        return result
 
     elif msg_type == "buy_card":
         category = msg_data.get("category")
@@ -190,7 +198,18 @@ async def _handle_message(
 
     elif msg_type == "play_card":
         card_instance_id = msg_data.get("card_instance_id")
-        return await engine.play_card(gs.id, pid, card_instance_id)
+        result = await engine.play_card(gs.id, pid, card_instance_id)
+        # Broadcast card_played event so opponents see what was played
+        player = await db.get(Player, pid)
+        if player and result and not result.get("error"):
+            card = result.get("card", {})
+            await manager.broadcast_event(room_code, "card_played", {
+                "player_name": player.name,
+                "player_role": player.role,
+                "card": card,
+                "effects": result.get("effects", []),
+            })
+        return result
 
     elif msg_type == "advance_stage":
         target_stage = msg_data.get("target_stage")
@@ -221,7 +240,7 @@ async def _handle_message(
 
     elif msg_type == "cyrem_inject":
         from app.models.db_models import GameLog
-        text = msg_data.get("text", "")
+        text = msg_data.get("text", "")[:2000]  # Limit message length
         if gs:
             log = GameLog(
                 game_state_id=gs.id,
@@ -243,7 +262,7 @@ async def _handle_message(
         return {}
 
     elif msg_type == "cyrem_notes":
-        room.cyrem_notes = msg_data.get("text", "")
+        room.cyrem_notes = msg_data.get("text", "")[:5000]  # Limit notes length
         await db.commit()
         return {}
 

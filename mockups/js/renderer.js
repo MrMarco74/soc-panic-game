@@ -86,24 +86,44 @@ class GameRenderer {
     inner.className = 'inner';
 
     const my = state.my_player;
+
+    // SETUP phase: SOC waits while APT chooses target
+    if (state.phase === 'SETUP') {
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'soc')}
+        <div class="setup-waiting">
+          <div class="setup-waiting-icon">&#9203;</div>
+          <div class="setup-waiting-text">APT w\u00e4hlt ein Ziel\u2026 Bitte warten.</div>
+          <div class="setup-waiting-sub">Das Spiel beginnt, sobald das APT-Team ein Ziel gew\u00e4hlt hat.</div>
+        </div>
+        <h2 class="section-title">Handkarten (${my.hand.length}/7)</h2>
+        <div class="hand-disabled">
+          <div class="mini-grid">${my.hand.map(c => this.renderMiniCard(c)).join('')}</div>
+        </div>
+      `;
+      return;
+    }
+
     const aptPoints = this._getTeamPoints(state.players, 'APT');
 
     inner.innerHTML = `
       ${this.renderStatusHeader(state, 'soc')}
       ${this.renderPhaseBar(state.phase, 'soc')}
+      ${this._renderIncomeBreakdown(state, 'soc')}
       <h2 class="section-title">Handkarten (${my.hand.length}/7)${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
-      ${this.renderShop('SOC', my.points, state.cost_multiplier)}
+      ${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}
       ${this.renderTargetTracker(state.apt_target, true)}
       ${this.renderEffectsList(my.active_effects, 'soc', 'Aktive SOC-Effekte')}
+      ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'soc') : ''}
       ${this._renderAPTStatus(state)}
-      ${this._renderAdvanceButton(state.phase)}
+      ${this._renderAdvanceButton(state)}
       <div id="full-cards" style="display:none;">
         ${my.hand.map(c => this.renderFullCard(c)).join('')}
       </div>
     `;
 
-    this._initOverlayListeners();
+    this._initOverlayListeners(state.phase, my.points);
   }
 
   // ── APT PLAYER VIEW ────────────────────────────
@@ -136,20 +156,22 @@ class GameRenderer {
     inner.innerHTML = `
       ${this.renderStatusHeader(state, 'apt')}
       ${this.renderPhaseBar(state.phase, 'apt')}
+      ${this._renderIncomeBreakdown(state, 'apt')}
       ${this.renderTargetTracker(state.apt_target, false)}
       ${this.renderSynergyChain(state.synergy_chain)}
       <h2 class="section-title">Handkarten (${my.hand.length}/7)${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
-      ${this.renderShop('APT', my.points, state.cost_multiplier)}
+      ${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}
       ${this.renderEffectsList(my.active_effects, 'apt', 'Aktive APT-Effekte')}
+      ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'apt') : ''}
       ${this._renderSOCStatus(state)}
-      ${this._renderAdvanceButton(state.phase)}
+      ${this._renderAdvanceButton(state)}
       <div id="full-cards" style="display:none;">
         ${my.hand.map(c => this.renderFullCard(c)).join('')}
       </div>
     `;
 
-    this._initOverlayListeners();
+    this._initOverlayListeners(state.phase, my.points);
   }
 
   // ── GAMEMASTER VIEW ────────────────────────────
@@ -370,12 +392,7 @@ class GameRenderer {
         <span class="phase-btn ${phase === 'SHOP' ? 'phase-btn--' + team : 'phase-btn--disabled'}">Karten kaufen</span>
         <span class="phase-btn ${phase === 'ACTION' ? 'phase-btn--' + team : 'phase-btn--disabled'}">Karte spielen</span>
       </div>
-      <p class="phase-hint" style="text-align:center;font-size:0.8rem;opacity:0.6;margin:4px 0 8px;">
-        ${phase === 'SHOP' ? 'Offne den Shop unten und tippe auf eine Kategorie zum Kaufen.' :
-          phase === 'ACTION' ? 'Tippe auf eine Handkarte, dann auf &laquo;Karte spielen&raquo; im Popup.' :
-          phase === 'BUDGET' ? 'Einkommen wird automatisch verteilt.' :
-          phase === 'CLEANUP' ? 'Wirf uberschussige Karten ab (max 7).' : ''}
-      </p>
+      ${this._renderPhaseInfobox(phase, team)}
     `;
   }
 
@@ -392,11 +409,17 @@ class GameRenderer {
       ? (card.cost < 0 ? `Wert: +${Math.abs(card.cost)}` : `Kosten: ${card.cost}`)
       : '';
 
+    const toolClass = card.tool_class || '';
+    const stageBadge = toolClass
+      ? `<span class="mini-card-stage mini-card-stage--${toolClass.toLowerCase()}">${toolClass}</span>`
+      : '';
+
     return `
-      <button class="mini-card ${cssClass}" data-card-id="${card.instance_id}" data-instance-id="${card.instance_id}">
+      <button class="mini-card ${cssClass}" data-card-id="${card.instance_id}" data-instance-id="${card.instance_id}" data-cost="${card.cost || 0}">
         <div class="mini-card-header">
           <img src="icons/${this._esc(icon)}" class="mini-card-icon" alt="${this._esc(card.category || '')}">
           <span>${this._esc(card.category || '')}</span>
+          ${stageBadge}
         </div>
         <div class="mini-card-title">${this._esc(card.title || '')}</div>
         <div class="mini-card-cost">${costText}</div>
@@ -485,8 +508,9 @@ class GameRenderer {
     `;
   }
 
-  renderShop(role, points, multiplier) {
+  renderShop(role, points, multiplier, phase) {
     const isSOC = role === 'SOC';
+    const isShopPhase = phase === 'SHOP';
     const items = isSOC
       ? [
           { icon: 'tool.png', name: 'Tools', category: 'TOOL', cost: 4 },
@@ -503,17 +527,24 @@ class GameRenderer {
     return `
       <section class="panel panel--${isSOC ? 'soc' : 'apt'} panel-collapsible collapsed">
         <div class="panel-toggle">
-          <span class="panel-title">Shop – Karten kaufen${multiplier > 1 ? ` (x${multiplier})` : ''}</span>
+          <span class="panel-title">Shop – Karten kaufen${multiplier > 1 ? ` (x${multiplier})` : ''}${!isShopPhase ? ' (gesperrt)' : ''}</span>
         </div>
         <div class="panel-body" style="padding-top:8px;">
-          <div class="shop-grid">
-            ${items.map(item => `
-              <div class="shop-item" onclick="window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;">
+          ${!isShopPhase ? '<div class="play-disabled-hint">Einkaufen nur in der Shop-Phase möglich.</div>' : ''}
+          <div class="shop-grid ${!isShopPhase ? 'shop-grid--disabled' : ''}">
+            ${items.map(item => {
+              const actualCost = Math.round(item.cost * (multiplier || 1));
+              const canAfford = points >= actualCost;
+              const enabled = isShopPhase && canAfford;
+              return `
+              <div class="shop-item ${!enabled ? 'shop-item--disabled' : ''}"
+                   ${enabled ? `onclick="window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;"` : ''}
+                   ${!canAfford && isShopPhase ? `title="Nicht genug Punkte (${points}/${actualCost})"` : ''}>
                 <img src="icons/${item.icon}" class="shop-item-icon" alt="${item.name}">
                 <span class="shop-item-name">${item.name}</span>
-                <span class="shop-item-cost">${Math.round(item.cost * (multiplier || 1))}</span>
-              </div>
-            `).join('')}
+                <span class="shop-item-cost">${actualCost}</span>
+              </div>`;
+            }).join('')}
           </div>
         </div>
       </section>
@@ -548,6 +579,7 @@ class GameRenderer {
     const overlay = document.getElementById('card-overlay');
     if (!overlay) return;
 
+    const timeout = timeoutMs || 15000;
     const slot = overlay.querySelector('.overlay-card-slot');
     if (slot) {
       slot.innerHTML = `
@@ -555,15 +587,31 @@ class GameRenderer {
           <h2>Konter-Moglichkeit!</h2>
           <p>Karte: <strong>${this._esc(card.title || '')}</strong></p>
           <p>Konter mit passender Karte oder ablehnen</p>
+          <div class="counter-timer" id="counter-timer-bar" style="height:4px;background:var(--soc);border-radius:2px;margin:8px 0;transition:width ${timeout}ms linear;width:100%;"></div>
           <div style="display:flex;gap:8px;margin-top:12px;">
             <button class="phase-btn phase-btn--soc" onclick="window._selectCounterCard()">Kontern</button>
             <button class="phase-btn phase-btn--disabled" onclick="window.gameAPI.declineCounter(); document.getElementById('card-overlay').classList.remove('active');">Ablehnen</button>
           </div>
         </div>
       `;
+      // Animate timer bar
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('counter-timer-bar');
+        if (bar) bar.style.width = '0%';
+      });
     }
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
+
+    // Auto-decline when timer expires
+    if (this._counterTimer) clearTimeout(this._counterTimer);
+    this._counterTimer = setTimeout(() => {
+      if (overlay.classList.contains('active')) {
+        window.gameAPI.declineCounter();
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    }, timeout);
   }
 
   renderDiceResult(roll, effect) {
@@ -583,7 +631,153 @@ class GameRenderer {
     overlay.classList.add('active');
   }
 
+  // ── CARD PLAYED NOTIFICATION ──────────────────
+
+  renderCardPlayedNotification(data, state) {
+    // Don't show notification for own cards
+    const myId = state && state.my_player ? state.my_player.id : null;
+    const myRole = state && state.my_player ? state.my_player.role : null;
+    if (data.player_role === myRole) return;
+
+    const card = data.card || {};
+    const effects = data.effects || [];
+    const isAPT = data.player_role === 'APT';
+    const team = isAPT ? 'apt' : 'soc';
+
+    // Build effect summary
+    let effectLines = [];
+    for (const e of effects) {
+      if (e.type === 'soc_damage') effectLines.push(`SOC verliert ${e.amount} Punkte`);
+      else if (e.type === 'soc_gain') effectLines.push(`SOC gewinnt ${e.amount} Punkte`);
+      else if (e.type === 'point_change') effectLines.push(`${e.amount > 0 ? '+' : ''}${e.amount} Punkte`);
+      else if (e.type === 'synergy_bonus') effectLines.push(`Synergie-Bonus: +${e.amount}`);
+      else if (e.type === 'cost_multiplier') effectLines.push(`Kostenmodifikator: x${e.factor}`);
+      else if (e.type === 'dice_needed') effectLines.push('W\u00fcrfelwurf erforderlich');
+    }
+
+    const effectHtml = effectLines.length > 0
+      ? `<div class="cpn-effects">${effectLines.join(' &bull; ')}</div>`
+      : '';
+
+    const textHtml = (card.text || []).join('<br>');
+
+    // Create notification element
+    const notif = document.createElement('div');
+    notif.className = `card-played-notif card-played-notif--${team}`;
+    notif.innerHTML = `
+      <div class="cpn-header">
+        <span class="cpn-icon">${isAPT ? '&#128128;' : '&#128737;'}</span>
+        <span class="cpn-title">${this._esc(data.player_name)} spielt eine Karte!</span>
+      </div>
+      <div class="cpn-card">
+        <div class="cpn-card-category">${this._esc(card.category || '')}</div>
+        <div class="cpn-card-name">${this._esc(card.title || '')}</div>
+        ${textHtml ? `<div class="cpn-card-text">${textHtml}</div>` : ''}
+      </div>
+      ${effectHtml}
+      <button class="cpn-dismiss cpn-dismiss--${team}">Gelesen</button>
+    `;
+    document.body.appendChild(notif);
+
+    // Animate in
+    requestAnimationFrame(() => notif.classList.add('active'));
+
+    // Dismiss only on button click
+    notif.querySelector('.cpn-dismiss').addEventListener('click', () => {
+      notif.classList.remove('active');
+      setTimeout(() => notif.remove(), 400);
+    });
+  }
+
   // ── PRIVATE HELPERS ────────────────────────────
+
+  _renderRoundSummary(state, team) {
+    const log = state.log || [];
+    const round = state.round_number;
+
+    // Find current round's log entries:
+    // Look backwards for the last "Budget-Phase" marker to find round start
+    let roundStartIdx = 0;
+    for (let i = log.length - 1; i >= 0; i--) {
+      const msg = log[i].message || '';
+      if (msg.includes('Budget-Phase')) {
+        roundStartIdx = i;
+        break;
+      }
+    }
+    const roundLog = log.slice(roundStartIdx);
+
+    // Categorise entries
+    const income = [];
+    const purchases = [];
+    const cardsPlayed = [];
+    const counters = [];
+    const other = [];
+
+    for (const entry of roundLog) {
+      const m = entry.message || '';
+      const t = entry.entry_type || '';
+      if (m.includes('Einkommen') || m.includes('Budget-Phase')) {
+        income.push(entry);
+      } else if (m.includes('kauft')) {
+        purchases.push(entry);
+      } else if (m.includes('spielt') || m.includes('setzt') || m.includes('Synergie') || m.includes('verliert') || m.includes('gewinnt')) {
+        cardsPlayed.push(entry);
+      } else if (m.includes('kontert') || m.includes('Konter')) {
+        counters.push(entry);
+      } else if (!m.includes('Phase gestartet') && !m.includes('Phase beginnt')) {
+        other.push(entry);
+      }
+    }
+
+    // Points overview
+    const socPoints = this._getTeamPoints(state.players, 'SOC');
+    const aptPoints = this._getTeamPoints(state.players, 'APT');
+    const targetStage = state.apt_target ? state.apt_target.current_stage : 0;
+
+    const renderSection = (title, icon, entries, cssClass) => {
+      if (entries.length === 0) return '';
+      return `
+        <div class="rs-section">
+          <div class="rs-section-title">${icon} ${title}</div>
+          <ul class="rs-list">
+            ${entries.map(e => `<li class="rs-entry rs-entry--${e.entry_type}">${this._esc(e.message)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    };
+
+    return `
+      <section class="round-summary round-summary--${team}">
+        <div class="rs-header">
+          <span class="rs-header-title">Rundenbericht \u2013 Runde ${round}</span>
+        </div>
+
+        <div class="rs-scores">
+          <div class="rs-score rs-score--soc">
+            <span class="rs-score-label">SOC</span>
+            <span class="rs-score-value">${socPoints}</span>
+          </div>
+          <div class="rs-score rs-score--apt">
+            <span class="rs-score-label">APT</span>
+            <span class="rs-score-value">${aptPoints}</span>
+          </div>
+          ${state.apt_target ? `
+            <div class="rs-score rs-score--stage">
+              <span class="rs-score-label">APT Stage</span>
+              <span class="rs-score-value">${targetStage}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        ${renderSection('Einkommen', '&#128176;', income)}
+        ${renderSection('Eink\u00e4ufe', '&#128722;', purchases)}
+        ${renderSection('Gespielte Karten & Effekte', '&#9889;', cardsPlayed)}
+        ${renderSection('Konter', '&#128737;', counters)}
+        ${renderSection('Sonstiges', '&#128196;', other)}
+      </section>
+    `;
+  }
 
   _renderHandWithDiscard(hand, needsDiscard) {
     if (!needsDiscard) {
@@ -617,7 +811,61 @@ class GameRenderer {
     `;
   }
 
-  _renderAdvanceButton(phase) {
+  _renderIncomeBreakdown(state, team) {
+    if (state.phase !== 'BUDGET') return '';
+    const sources = state.income_breakdown || [];
+    if (sources.length === 0) return '';
+    const total = sources.reduce((s, e) => s + e.amount, 0);
+    return `
+      <div class="income-breakdown income-breakdown--${team}">
+        <div class="income-breakdown-title">Einkommens\u00fcbersicht</div>
+        <ul class="income-breakdown-list">
+          ${sources.map(s => `
+            <li class="income-breakdown-item">
+              <span>${this._esc(s.label)}</span>
+              <span class="income-breakdown-amount">+${s.amount}</span>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="income-breakdown-total">
+          <span>Gesamt</span>
+          <span class="income-breakdown-amount">+${total}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  _renderPhaseInfobox(phase, team) {
+    const infos = {
+      'BUDGET': { icon: '&#128176;', title: 'Einkommen',       text: 'Punkte werden automatisch verteilt. Warte auf die n\u00e4chste Phase.' },
+      'SHOP':   { icon: '&#128722;', title: 'Karten kaufen',   text: '\u00d6ffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.' },
+      'ACTION': { icon: '&#9889;',   title: 'Karte spielen',   text: 'Tippe auf eine Handkarte und w\u00e4hle \u00abKarte spielen\u00bb im Detail-Popup.' },
+      'CLEANUP':{ icon: '&#128465;', title: 'Aufr\u00e4umen',  text: 'Wirf \u00fcbersch\u00fcssige Karten ab (max\u00a07 Handkarten).' },
+    };
+    const info = infos[phase];
+    if (!info) return '';
+    return `
+      <div class="phase-infobox phase-infobox--${team}">
+        <span class="phase-infobox-icon">${info.icon}</span>
+        <div>
+          <div class="phase-infobox-title">${info.title}</div>
+          <div class="phase-infobox-text">${info.text}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  _renderAdvanceButton(state) {
+    const phase = state.phase;
+    const my = state.my_player;
+    const iAmReady = my.phase_ready;
+
+    // Check if opponent is ready
+    const myRole = my.switched_to_apt ? 'APT' : my.role;
+    const opponentRoles = myRole === 'SOC' ? ['APT'] : ['SOC'];
+    const opponents = (state.players || []).filter(p => opponentRoles.includes(p.role) && p.id !== my.id);
+    const opponentReady = opponents.length > 0 && opponents.every(p => p.phase_ready);
+
     const labels = {
       'SETUP': 'Spiel starten \u25B6',
       'BUDGET': 'Weiter zum Shop \u25B6',
@@ -626,10 +874,23 @@ class GameRenderer {
       'CLEANUP': 'N\u00e4chste Runde \u25B6',
     };
     const label = labels[phase] || 'N\u00e4chste Phase \u25B6';
+
+    let opponentHint = '';
+    if (opponentReady && !iAmReady) {
+      opponentHint = `<div class="phase-ready-hint phase-ready-hint--waiting">Gegner wartet auf dich!</div>`;
+    } else if (iAmReady && !opponentReady) {
+      opponentHint = `<div class="phase-ready-hint">Warte auf Gegner\u2026</div>`;
+    }
+
+    const btnClass = iAmReady ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
+    const btnLabel = iAmReady ? '\u2705 Bereit \u2013 warte auf Gegner\u2026' : label;
+    const btnClick = iAmReady ? '' : 'onclick="window.gameAPI.advancePhase()"';
+
     return `
       <div style="margin:16px 0;text-align:center;">
-        <button class="phase-btn phase-btn--primary" style="width:100%;padding:16px;font-size:1.1rem;font-weight:700;"
-                onclick="window.gameAPI.advancePhase()">${label}</button>
+        ${opponentHint}
+        <button class="${btnClass}" style="width:100%;padding:16px;font-size:1.1rem;font-weight:700;"
+                ${btnClick}>${btnLabel}</button>
         <button style="margin-top:12px;background:none;border:1px solid #ff4444;color:#ff4444;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:0.9rem;"
                 onclick="if(confirm('Spiel wirklich beenden?')) window.gameAPI.endGame()">Spiel beenden</button>
       </div>
@@ -667,13 +928,14 @@ class GameRenderer {
     return div.innerHTML;
   }
 
-  _initOverlayListeners() {
+  _initOverlayListeners(phase, playerPoints) {
     const overlay = document.getElementById('card-overlay');
     if (!overlay) return;
 
     const slot = overlay.querySelector('.overlay-card-slot');
     const closeBtn = overlay.querySelector('.overlay-close');
     const fullCards = document.getElementById('full-cards');
+    const canPlay = phase === 'ACTION';
 
     document.querySelectorAll('.mini-card[data-card-id]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -687,22 +949,37 @@ class GameRenderer {
           slot.innerHTML = '';
           slot.appendChild(original.cloneNode(true));
 
-          // Add play button
           const instanceId = btn.getAttribute('data-instance-id');
+          const cardCost = parseInt(btn.getAttribute('data-cost') || '0', 10);
           if (instanceId) {
-            const playBtn = document.createElement('button');
-            playBtn.className = 'phase-btn phase-btn--primary';
-            playBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;font-size:1.1rem;';
-            playBtn.textContent = '\u25B6 Karte spielen';
-            playBtn.addEventListener('click', (ev) => {
-              ev.preventDefault();
-              ev.stopPropagation();
-              console.log('Playing card:', instanceId);
-              window.gameAPI.playCard(instanceId);
-              overlay.classList.remove('active');
-              overlay.setAttribute('aria-hidden', 'true');
-            });
-            slot.appendChild(playBtn);
+            if (!canPlay) {
+              // Not ACTION phase: show disabled hint
+              const hint = document.createElement('div');
+              hint.className = 'play-disabled-hint';
+              hint.textContent = 'Karten spielen erst in der Aktionsphase m\u00f6glich.';
+              slot.appendChild(hint);
+            } else if (cardCost > 0 && playerPoints < cardCost) {
+              // Not enough points
+              const hint = document.createElement('div');
+              hint.className = 'play-disabled-hint';
+              hint.textContent = `Nicht genug Punkte (${playerPoints}/${cardCost})`;
+              slot.appendChild(hint);
+            } else {
+              // ACTION phase + affordable: show active play button
+              const playBtn = document.createElement('button');
+              playBtn.className = 'phase-btn phase-btn--primary';
+              playBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;font-size:1.1rem;';
+              playBtn.textContent = '\u25B6 Karte spielen';
+              playBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                console.log('Playing card:', instanceId);
+                window.gameAPI.playCard(instanceId);
+                overlay.classList.remove('active');
+                overlay.setAttribute('aria-hidden', 'true');
+              });
+              slot.appendChild(playBtn);
+            }
           }
         }
         overlay.classList.add('active');

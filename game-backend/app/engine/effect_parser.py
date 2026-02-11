@@ -80,10 +80,19 @@ def parse_card_effects(text_lines: list[str], cost: Optional[int] = None) -> lis
         effects.append(SkipTurn(target="SOC"))
 
     # Ziehe eine zusätzliche Karte
-    draw_match = re.search(r"[Zz]iehe?\s+(?:eine?\s+)?(?:zusätzliche?\s+)?(\d*)?\s*Karte", full_text_n)
+    draw_match = re.search(r"[Zz]iehe?\s+(?:eine?\s+)?(?:zusätzliche?\s+)?(\d*)?\s*Karte(?:\s+aus\s+dem\s+(.*?)(?:-Stapel|\s|$))?", full_text_n)
     if draw_match:
         count = int(draw_match.group(1)) if draw_match.group(1) else 1
-        effects.append(DrawCard(count=count))
+        source_raw = draw_match.group(2)
+        from_category = None
+        if source_raw:
+            if "Bug" in source_raw or "Insider" in source_raw:
+                from_category = "INSIDER"
+            elif "Event" in source_raw or "Glitch" in source_raw:
+                from_category = "EVENT"
+            elif "Tool" in source_raw:
+                from_category = "TOOL"
+        effects.append(DrawCard(count=count, from_category=from_category))
 
     # Negiert
     if re.search(r"[Nn]egiert", full_text_n):

@@ -17,6 +17,7 @@ services:
 
   backend:
     build: ./game-backend
+    image: soc-panic_digital-backend:latest
     environment:
       DATABASE_URL: postgresql+asyncpg://socpanic:${DB_PASSWORD:-socpanic_secret}@db/socpanic
       CARD_DATA_DIR: /app/seed_data
@@ -33,9 +34,9 @@ services:
 
   nginx:
     build: ./nginx
+    image: soc-panic_digital-nginx:latest
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "8001:80"
     volumes:
       - ./mockups:/usr/share/nginx/html:ro
     depends_on:

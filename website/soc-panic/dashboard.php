@@ -108,12 +108,12 @@ header("Expires: 0");
 
   <div class="tab-content" id="tab-rules">
     <?php include "rules.html"; ?>
-</div>
+  </div>
 
 
   <div class="tab-content" id="tab-cheatsheet">
-  <?php include "cheatsheet.html"; ?>
-</div>
+    <?php include "cheatsheet.html"; ?>
+  </div>
 
   <div class="tab-content" id="tab-apttarget">
     <?php include "categories_output/apt_targets.html"; ?>
@@ -183,6 +183,7 @@ header("Expires: 0");
     }
     ?>
   </div>
+
 
   <div class="tab-content" id="tab-about">
     <div class="about-container">
@@ -283,6 +284,7 @@ header("Expires: 0");
       btns.forEach(b => b.addEventListener("click", () => activate(b.dataset.tab)));
     });
   </script>
+
 
 
 </body>

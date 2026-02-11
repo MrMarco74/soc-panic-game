@@ -1,0 +1,199 @@
+/* ===================================================
+   SOC-PANIC Digital Game – Demo / Tutorial Styles
+   =================================================== */
+
+/* =========================
+   DEMO BANNER (instruction overlay)
+   ========================= */
+.demo-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(8, 4, 16, 0.95);
+  border-bottom: 3px solid #f28c28;
+  border-left: 5px solid #f28c28;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  animation: demo-banner-slide 0.35s ease-out;
+}
+
+@keyframes demo-banner-slide {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+.demo-banner-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.demo-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-banner-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #f28c28;
+  margin-bottom: 4px;
+}
+
+.demo-banner-text {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  line-height: 1.35;
+}
+
+.demo-banner-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+/* =========================
+   PROGRESS DOTS
+   ========================= */
+.demo-progress {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.2s;
+}
+
+.demo-progress-dot.done {
+  background: rgba(242,140,40,0.5);
+}
+
+.demo-progress-dot.current {
+  background: #f28c28;
+  box-shadow: 0 0 6px rgba(242,140,40,0.6);
+}
+
+/* =========================
+   HIGHLIGHT EFFECT
+   ========================= */
+.demo-highlight {
+  box-shadow: 0 0 0 3px #f28c28, 0 0 20px rgba(242,140,40,0.4) !important;
+  z-index: 100 !important;
+  position: relative;
+  animation: demo-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes demo-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #f28c28, 0 0 20px rgba(242,140,40,0.4); }
+  50%      { box-shadow: 0 0 0 5px #f28c28, 0 0 35px rgba(242,140,40,0.6); }
+}
+
+/* =========================
+   HINT TOAST
+   ========================= */
+.demo-hint-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120%);
+  z-index: 9001;
+  background: rgba(242,140,40,0.95);
+  color: #000;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  max-width: 80%;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-hint-toast.active {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =========================
+   ROLE CHOICE (demo start)
+   ========================= */
+.demo-role-choice {
+  text-align: center;
+  margin: 16px 0;
+  animation: demo-fade-in 0.3s ease;
+}
+
+@keyframes demo-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.demo-role-choice-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: #f28c28;
+}
+
+.demo-role-choice-grid {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.demo-role-choice-grid .role-card {
+  flex: 0 1 160px;
+}
+
+/* =========================
+   BUTTONS
+   ========================= */
+.demo-btn-next {
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: 2px solid #f28c28;
+  background: rgba(242,140,40,0.2);
+  color: #f28c28;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.demo-btn-next:hover {
+  background: rgba(242,140,40,0.35);
+  box-shadow: 0 0 12px rgba(242,140,40,0.3);
+}
+
+.demo-btn-exit {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px 8px;
+}
+
+.demo-btn-exit:hover {
+  color: rgba(255,255,255,0.7);
+}
+
+/* =========================
+   BODY OFFSET (when banner is shown)
+   ========================= */
+body.demo-active .page-wrapper {
+  padding-top: 110px;
+}

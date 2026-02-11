@@ -52,7 +52,16 @@ class GameAPI {
       `${this.baseUrl}/api/rooms/${this.roomCode}/start?player_id=${this.playerId}`,
       { method: 'POST' }
     );
-    if (!res.ok) throw new Error((await res.json()).detail || 'Fehler beim Starten');
+    if (!res.ok) {
+      let msg = 'Fehler beim Starten';
+      try {
+        const err = await res.json();
+        msg = err.detail || msg;
+      } catch (e) {
+        msg = `HTTP ${res.status}: ${res.statusText}`;
+      }
+      throw new Error(msg);
+    }
     return await res.json();
   }
 

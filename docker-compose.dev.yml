@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: socpanic
+      POSTGRES_USER: socpanic
+      POSTGRES_PASSWORD: socpanic_dev
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socpanic"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5433:5432"
+
+  backend:
+    build: ./game-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://socpanic:socpanic_dev@db/socpanic
+      CARD_DATA_DIR: /app/seed_data
+      SECRET_KEY: dev-secret-key
+    volumes:
+      - ./game-backend/app:/app/app
+      - ./Scripts/soc-panic-script/data:/app/seed_data:ro
+      - ./Scripts/soc-panic-script/cyrem_trainings.json:/app/seed_data/../cyrem_trainings.json:ro
+      - ./recordings:/app/recordings
+    ports:
+      - "8002:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./mockups:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+
+volumes:
+  pgdata_dev:

@@ -64,13 +64,12 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://game.soc-panic.de",
+        "https://digital.soc-panic.de",
         "http://localhost",
         "http://localhost:80",
         "http://localhost:3000",
+        "http://localhost:8080",
         "http://127.0.0.1",
-        "https://localhost:8443",
-        "https://192.168.10.92:8443",
         "http://192.168.10.92:8080",
     ],
     allow_credentials=True,

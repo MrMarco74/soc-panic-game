@@ -1,94 +1,190 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <title>SOC-PANIC – Lobby</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="css/game.css">
-</head>
-<body>
-  <div class="page-wrapper">
-    <div class="inner inner--lobby">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SOC-PANIC – Lobby</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/demo.css" />
+  </head>
+  <body>
+    <div class="page-wrapper">
+      <div class="inner inner--lobby">
+        <!-- LOGO -->
+        <img
+          src="images/socpanic_logo_small.png"
+          alt="SOC-PANIC"
+          class="lobby-logo"
+          style="
+            border: 2px solid #f28c28;
+            border-radius: 16px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.5);
+          "
+        />
 
-      <!-- LOGO -->
-      <img src="images/socpanic_logo_small.png" alt="SOC-PANIC" class="lobby-logo"
-           style="border: 2px solid #f28c28; border-radius: 16px; padding: 8px; background: rgba(0,0,0,0.5);">
+        <h1 style="text-align: center; font-size: 1.3rem; margin: 8px 0 4px">
+          SOC-PANIC Digital
+        </h1>
+        <p
+          style="
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.6;
+            margin: 0 0 20px;
+          "
+        >
+          Cybersecurity Card Game
+        </p>
 
-      <h1 style="text-align:center; font-size:1.3rem; margin:8px 0 4px;">SOC-PANIC Digital</h1>
-      <p style="text-align:center; font-size:0.85rem; opacity:0.6; margin:0 0 20px;">Cybersecurity Card Game</p>
-
-      <!-- MODE BUTTONS -->
-      <div class="lobby-btn-group">
-        <button class="lobby-btn active" data-lobby="create">Neues Spiel erstellen</button>
-        <button class="lobby-btn" data-lobby="join">Spiel beitreten</button>
-      </div>
-
-      <!-- PLAYER NAME -->
-      <div class="lobby-form">
-        <input type="text" class="lobby-input" placeholder="Spielername eingeben..." maxlength="20">
-      </div>
-
-      <!-- ROLE PICKER -->
-      <h2 class="section-title">Rolle wahlen</h2>
-      <div class="role-picker">
-        <div class="role-card role-card--soc">
-          <div class="role-card-icon">&#128737;</div>
-          <div class="role-card-title">SOC Team</div>
-          <div class="role-card-desc">Verteidige das Netzwerk</div>
+        <!-- MODE BUTTONS -->
+        <div class="lobby-btn-group">
+          <button class="lobby-btn active" data-lobby="create">
+            Neues Spiel erstellen
+          </button>
+          <button class="lobby-btn" data-lobby="join">Spiel beitreten</button>
         </div>
-        <div class="role-card role-card--apt">
-          <div class="role-card-icon">&#128128;</div>
-          <div class="role-card-title">APT Team</div>
-          <div class="role-card-desc">Infiltriere das Ziel</div>
-        </div>
-        <div class="role-card role-card--gm">
-          <div class="role-card-icon">&#127918;</div>
-          <div class="role-card-title">GameMaster</div>
-          <div class="role-card-desc">Leite das Spiel</div>
-        </div>
-        <div class="role-card role-card--cyrem">
-          <div class="role-card-icon">&#127891;</div>
-          <div class="role-card-title">CYREM</div>
-          <div class="role-card-desc">Training &amp; Szenarien</div>
-        </div>
-      </div>
 
-      <!-- CREATE PANEL -->
-      <div id="lobby-create">
-        <div class="game-code-label">Dein Spielcode:</div>
-        <div class="game-code">X7K9P2</div>
-        <p style="text-align:center; font-size:0.85rem; opacity:0.6;">Teile diesen Code mit den anderen Spielern</p>
-        <button class="phase-btn phase-btn--primary" style="width:100%; margin-top:12px; padding:14px; font-size:1rem;">
-          Spiel starten
-        </button>
-      </div>
+        <!-- DEMO BUTTON -->
+        <div style="text-align: center; margin: 8px 0 16px">
+          <button class="lobby-btn" id="demo-start-btn">
+            &#127891; Demo / Tutorial
+          </button>
+        </div>
 
-      <!-- JOIN PANEL (hidden by default) -->
-      <div id="lobby-join" class="hidden">
+        <!-- PLAYER NAME -->
         <div class="lobby-form">
-          <input type="text" class="lobby-input" placeholder="Spielcode eingeben..." maxlength="6"
-                 style="text-align:center; font-size:1.5rem; letter-spacing:0.2em; font-family:'Courier New',monospace;">
+          <input
+            type="text"
+            class="lobby-input"
+            placeholder="Spielername eingeben..."
+            maxlength="20"
+          />
         </div>
-        <button class="phase-btn phase-btn--primary" style="width:100%; padding:14px; font-size:1rem;">
-          Beitreten
-        </button>
+
+        <!-- ROLE PICKER -->
+        <h2 class="section-title">Rolle wahlen</h2>
+        <div class="role-picker">
+          <div class="role-card role-card--soc">
+            <div class="role-card-icon">&#128737;</div>
+            <div class="role-card-title">SOC Team</div>
+            <div class="role-card-desc">Verteidige das Netzwerk</div>
+          </div>
+          <div class="role-card role-card--apt">
+            <div class="role-card-icon">&#128128;</div>
+            <div class="role-card-title">APT Team</div>
+            <div class="role-card-desc">Infiltriere das Ziel</div>
+          </div>
+          <div class="role-card role-card--gm" id="role-gm">
+            <div class="role-card-icon">&#127918;</div>
+            <div class="role-card-title">GameMaster</div>
+            <div class="role-card-desc">Leite das Spiel</div>
+          </div>
+          <div class="role-card role-card--cyrem" id="role-cyrem">
+            <div class="role-card-icon">&#127891;</div>
+            <div class="role-card-title">CYREM</div>
+            <div class="role-card-desc">Training &amp; Szenarien</div>
+          </div>
+        </div>
+
+        <!-- CREATE PANEL -->
+        <div id="lobby-create">
+          <!-- GAME CODE (hidden by default in mockup) -->
+          <div id="lobby-code-display" class="hidden">
+            <div class="game-code-label">Dein Spielcode:</div>
+            <div class="game-code">X7K9P2</div>
+            <p style="text-align: center; font-size: 0.85rem; opacity: 0.6">
+              Teile diesen Code mit den anderen Spielern
+            </p>
+            <div style="text-align: center; margin-top: 10px">
+              <button id="lobby-invite-btn" class="lobby-btn lobby-btn--invite">
+                🤝 Einladen
+              </button>
+            </div>
+          </div>
+          <button
+            class="phase-btn phase-btn--primary"
+            style="
+              width: 100%;
+              margin-top: 12px;
+              padding: 14px;
+              font-size: 1rem;
+            "
+          >
+            Lobby erstellen
+          </button>
+        </div>
+
+        <!-- JOIN PANEL (hidden by default) -->
+        <div id="lobby-join" class="hidden">
+          <div class="lobby-form">
+            <input
+              type="text"
+              class="lobby-input"
+              placeholder="Spielcode eingeben..."
+              maxlength="6"
+              style="
+                text-align: center;
+                font-size: 1.5rem;
+                letter-spacing: 0.2em;
+                font-family: &quot;Courier New&quot;, monospace;
+              "
+            />
+          </div>
+          <button
+            class="phase-btn phase-btn--primary"
+            style="width: 100%; padding: 14px; font-size: 1rem"
+          >
+            Beitreten
+          </button>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="game-footer">digital.soc-panic.de</div>
       </div>
-
-      <!-- FOOTER -->
-      <div class="game-footer">game.soc-panic.de</div>
-
     </div>
-  </div>
-  <!-- OVERLAY (for card details + play button) -->
-  <div id="card-overlay" class="card-overlay" aria-hidden="true">
-    <div class="card-overlay-inner">
-      <button class="overlay-close" type="button" aria-label="Karte schliessen">&#215;</button>
-      <div class="overlay-card-slot"></div>
+    <!-- OVERLAY (for card details + play button) -->
+    <div id="card-overlay" class="card-overlay" aria-hidden="true">
+      <div class="card-overlay-inner">
+        <button
+          class="overlay-close"
+          type="button"
+          aria-label="Karte schliessen"
+        >
+          &#215;
+        </button>
+        <div class="overlay-card-slot"></div>
+      </div>
     </div>
-  </div>
 
-  <script src="js/api.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/game.js"></script>
-</body>
+    <!-- INVITE OVERLAY -->
+    <div id="invite-overlay" class="card-overlay" aria-hidden="true">
+      <div class="card-overlay-inner invite-modal">
+        <button class="overlay-close" id="invite-close">&#215;</button>
+        <div class="invite-content">
+          <h2 style="color: #f28c28; text-shadow: 0 0 10px rgba(242,136,40,0.4);">🤝 Den Feind einladen</h2>
+          <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px;">Scanne den QR-Code oder sende den Link:</p>
+          
+          <div class="qr-box" id="lobby-qrcode"></div>
+          
+          <div class="invite-row">
+            <input type="text" id="lobby-invite-link" readonly class="lobby-input" style="font-size: 0.8rem;">
+            <button id="lobby-copy-btn" class="lobby-btn" style="padding: 8px 12px; min-width: auto;">📋</button>
+          </div>
+          
+          <div class="share-options">
+            <button id="lobby-wa-btn" class="phase-btn phase-btn--apt" style="font-size: 0.85rem; padding: 10px;">WhatsApp</button>
+            <button id="lobby-share-btn" class="phase-btn phase-btn--soc" style="font-size: 0.85rem; padding: 10px;">Teilen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/qrcode.min.js"></script>
+
+    <script src="js/api.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/demo.js"></script>
+    <script src="js/game.js"></script>
+  </body>
 </html>
