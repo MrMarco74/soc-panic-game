@@ -68,18 +68,18 @@ async def test_setup_game(game_room):
 
     # APT should have target choices
     assert gs.apt_target_choices is not None
-    assert len(gs.apt_target_choices) == 2
+    assert len(gs.apt_target_choices) == 3
 
-    # APT should have cards in hand
+    # APT starts with empty hand (new rules)
     apt_pgs = await _get_pgs(db, gs.id, game_room["apt_player"].id)
-    assert len(apt_pgs.hand) == 5  # APT_INITIAL_HAND
+    assert len(apt_pgs.hand) == 0
 
-    # SOC Lead should have tool cards
+    # SOC Lead starts with empty hand (new rules)
     soc_pgs = await _get_pgs(db, gs.id, game_room["soc_player"].id)
-    assert len(soc_pgs.hand) == 3  # SOC_LEAD_TOOLS
+    assert len(soc_pgs.hand) == 0
 
-    # SOC should have insider card assigned
-    assert soc_pgs.insider_card_id is not None
+    # SOC no longer receives insider card at start (new rules)
+    assert soc_pgs.insider_card_id is None
 
 
 @pytest.mark.asyncio

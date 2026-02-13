@@ -569,14 +569,14 @@ async def test_three_soc_one_apt(db: AsyncSession, settings: Settings):
     engine = GameEngine(db, settings)
     gs = await engine.setup_game(room.id)
 
-    # Each SOC should have an insider card
+    # SOC no longer receives insider cards at start (new rules)
     for soc in [soc1, soc2, soc3]:
         pgs = await _get_pgs(db, gs.id, soc.id)
-        assert pgs.insider_card_id is not None
+        assert pgs.insider_card_id is None
 
-    # SOC1 (lead) should have 3 tool cards
+    # SOC1 (lead) starts with empty hand (new rules)
     soc1_pgs = await _get_pgs(db, gs.id, soc1.id)
-    assert len(soc1_pgs.hand) == 3
+    assert len(soc1_pgs.hand) == 0
 
     # All SOC start at 50
     for soc in [soc1, soc2, soc3]:

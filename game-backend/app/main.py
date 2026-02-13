@@ -19,6 +19,9 @@ async def lifespan(app: FastAPI):
     # Startup: create tables and seed data
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Lazy migration for missing 'effects' column
+        from sqlalchemy import text
+        await conn.execute(text("ALTER TABLE cards ADD COLUMN IF NOT EXISTS effects JSONB DEFAULT '[]'::jsonb"))
 
     async with async_session_factory() as db:
         from sqlalchemy import select, func

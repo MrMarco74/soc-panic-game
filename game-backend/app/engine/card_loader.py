@@ -73,6 +73,7 @@ async def seed_cards(db: AsyncSession, data_dir: str) -> int:
                     rarity=card_data.get("rarity"),
                     slug=card_data.get("slug"),
                     requires_target=card_data.get("requires_target", False),
+                    effects=card_data.get("effects"),
                 )
                 db.add(card)
                 existing_ids.add(card_id)
@@ -93,7 +94,7 @@ def _normalize_category(category: str) -> str:
         "DEFENSE": "DEFENSE",
         "INSIDER": "INSIDER",
         "TOOL": "TOOL",
-        "BUG": "BUG",
+        "BUG": "INSIDER",
         "PLACEHOLDER": "PLACEHOLDER",
     }
     return mapping.get(category.upper().strip(), category.upper().replace(" ", "_"))
@@ -116,6 +117,7 @@ def _update_card(card: Card, data: dict, category: str):
     card.effect_value = data.get("effect_value", card.effect_value)
     card.slug = data.get("slug", card.slug)
     card.requires_target = data.get("requires_target", card.requires_target)
+    card.effects = data.get("effects", card.effects)
 
 
 async def seed_cyrem(db: AsyncSession, path: str) -> int:

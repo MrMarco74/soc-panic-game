@@ -4,7 +4,18 @@
 
 class GameRenderer {
   constructor() {
+    this.panelStates = {
+      'shop-panel': true // default collapsed
+    };
     this._currentView = null;
+  }
+
+  togglePanel(id) {
+    this.panelStates[id] = !this.panelStates[id];
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.toggle('collapsed', this.panelStates[id]);
+    }
   }
 
   renderState(state) {
@@ -12,6 +23,7 @@ class GameRenderer {
 
     if (state.status === 'LOBBY' || state.phase === 'LOBBY') {
       this.renderLobby(state);
+      this._initListeners(state); // Added this line based on the instruction
       return;
     }
 
@@ -33,7 +45,8 @@ class GameRenderer {
   // ── LOBBY ──────────────────────────────────────
 
   renderLobby(state) {
-    const inner = document.querySelector('.inner');
+    const inner = document.querySelector('.inner--lobby');
+    console.log('Renderer: renderLobby called', { innerExists: !!inner, roomCode: state.room_code });
     if (!inner) return;
 
     const players = state.players || [];
@@ -55,6 +68,58 @@ class GameRenderer {
       if (codeEl) codeEl.textContent = state.room_code;
     }
 
+    // Aggressive UI cleanup once in lobby
+    const selectorsToHide = [
+      '.lobby-btn-group', 
+      // '.lobby-logo',  <-- Keep logo visible!
+      'h1', 
+      'h1', 
+      'p[style*="opacity: 0.6"]',
+      '#demo-start-btn',
+      '.lobby-form',
+      '.role-picker',
+      '.section-title'
+    ];
+    
+    selectorsToHide.forEach(sel => {
+        document.querySelectorAll(sel).forEach(el => {
+            // SKIP the logo container and the image inside it
+            if (el.id === 'lobby-logo-container' || el.closest('#lobby-logo-container')) {
+                return;
+            }
+
+            // Only hide header-ish h1/p, not the ones in the lobby display
+            if (el.tagName === 'H1' || (el.tagName === 'P' && el.textContent.includes('Card Game'))) {
+                 el.style.display = 'none';
+            } else if (!el.closest('#lobby-code-display') && !el.closest('#player-list')) {
+                 el.style.display = 'none';
+            }
+        });
+    });
+
+    // Force logo visible
+    document.querySelectorAll('.lobby-logo').forEach(el => el.style.display = 'block');
+
+    // Ensure the create/join panels themselves are handled correctly
+    const createPanel = document.getElementById('lobby-create');
+    const joinPanel = document.getElementById('lobby-join');
+
+    if (createPanel) {
+        createPanel.style.display = 'block';
+        createPanel.style.marginTop = '0';
+        // Hide the "Lobby erstellen" button specifically
+        const createBtn = createPanel.querySelector('.phase-btn--primary');
+        if (createBtn) createBtn.style.display = 'none';
+    }
+    if (joinPanel) joinPanel.style.display = 'none';
+
+    // Show room code display
+    const codeDisplay = document.getElementById('lobby-code-display');
+    if (codeDisplay) {
+      codeDisplay.classList.remove('hidden');
+      codeDisplay.style.cssText = 'display: block !important;';
+    }
+
     // Update player list area
     let playerArea = document.getElementById('player-list');
     if (!playerArea) {
@@ -67,13 +132,15 @@ class GameRenderer {
     playerArea.innerHTML = `
       <h2 class="section-title">Spieler (${players.length})</h2>
       <div class="status-header-row" style="flex-wrap:wrap;">${playerListHTML}</div>
-      <button class="phase-btn ${iAmReady ? 'phase-btn--disabled' : 'phase-btn--primary'}"
+      
+      <button class="phase-btn ${iAmReady ? 'phase-btn--soc' : 'phase-btn--primary'}"
               style="width:100%;padding:16px;font-size:1.2rem;font-weight:700;margin-top:16px;"
               onclick="window.gameAPI.ready()">
         ${iAmReady ? '\u2705 Bereit! (warte auf andere...)' : '\u25B6 Bereit!'}
       </button>
-      <p style="text-align:center;font-size:0.8rem;opacity:0.6;margin-top:6px;">
-        Spiel startet automatisch wenn alle Spieler bereit sind
+
+      <p style="text-align:center;font-size:0.8rem;opacity:0.6;margin-top:10px;">
+        Das Spiel startet, wenn alle bereit sind.
       </p>
     `;
   }
@@ -104,25 +171,36 @@ class GameRenderer {
       return;
     }
 
-    const aptPoints = this._getTeamPoints(state.players, 'APT');
+    // EVENT phase: show only the event card prominently
+    if (state.phase === 'EVENT') {
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'soc')}
+        ${this.renderPhaseBar(state.phase, 'soc', state)}
+        ${this._renderEventArea(state)}
+        ${this._renderAdvanceButton(state)}
+      `;
+      window.lastState = state;
+      return;
+    }
 
     inner.innerHTML = `
       ${this.renderStatusHeader(state, 'soc')}
-      ${this.renderPhaseBar(state.phase, 'soc')}
       ${this._renderIncomeBreakdown(state, 'soc')}
-      <h2 class="section-title">Handkarten (${my.hand.length}/7)${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
+      ${this._renderFacedownCards(state)}
+      <h2 class="section-title">Handkarten${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
       ${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}
-      ${this.renderTargetTracker(state.apt_target, true)}
       ${this.renderEffectsList(my.active_effects, 'soc', 'Aktive SOC-Effekte')}
+      ${this._renderActiveDefenses(state, 'soc')}
       ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'soc') : ''}
-      ${this._renderAPTStatus(state)}
+      ${this._renderActionButtons(state, 'soc')}
       ${this._renderAdvanceButton(state)}
       <div id="full-cards" style="display:none;">
         ${my.hand.map(c => this.renderFullCard(c)).join('')}
       </div>
     `;
 
+    window.lastState = state;
     this._initOverlayListeners(state.phase, my.points);
   }
 
@@ -153,24 +231,34 @@ class GameRenderer {
       return;
     }
 
+    // EVENT phase: show only the event card prominently
+    if (state.phase === 'EVENT') {
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'apt')}
+        ${this.renderPhaseBar(state.phase, 'apt', state)}
+        ${this._renderEventArea(state)}
+        ${this._renderAdvanceButton(state)}
+      `;
+      window.lastState = state;
+      return;
+    }
+
     inner.innerHTML = `
       ${this.renderStatusHeader(state, 'apt')}
-      ${this.renderPhaseBar(state.phase, 'apt')}
       ${this._renderIncomeBreakdown(state, 'apt')}
-      ${this.renderTargetTracker(state.apt_target, false)}
-      ${this.renderSynergyChain(state.synergy_chain)}
-      <h2 class="section-title">Handkarten (${my.hand.length}/7)${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
+      <h2 class="section-title">Handkarten${my.hand.length > 7 ? ' <span style="color:#ff4444;">\u2014 Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
       ${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}
       ${this.renderEffectsList(my.active_effects, 'apt', 'Aktive APT-Effekte')}
+      ${this._renderActiveDefenses(state, 'apt')}
       ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'apt') : ''}
-      ${this._renderSOCStatus(state)}
       ${this._renderAdvanceButton(state)}
       <div id="full-cards" style="display:none;">
         ${my.hand.map(c => this.renderFullCard(c)).join('')}
       </div>
     `;
 
+    window.lastState = state;
     this._initOverlayListeners(state.phase, my.points);
   }
 
@@ -206,6 +294,7 @@ class GameRenderer {
           </div>
         </div>
       </section>
+      ${this._renderEventArea(state)}
       <div class="gm-columns">
         <div>
           <section class="panel panel--soc">
@@ -278,6 +367,7 @@ class GameRenderer {
           <div class="pill pill--cyrem"><span class="pill-label">Phase</span><span class="pill-value">${state.phase}</span></div>
         </div>
       </section>
+      ${this._renderEventArea(state)}
       <h2 class="section-title">Szenario wahlen</h2>
       <div class="scenario-grid" id="scenario-grid"></div>
       ${scenario ? `
@@ -338,9 +428,7 @@ class GameRenderer {
       <div class="endscreen endscreen--${isAPT ? 'apt' : 'soc'}">
         <div class="endscreen-icon">${isAPT ? '&#128128;' : '&#128737;'}</div>
         <div class="endscreen-title">${isAPT ? 'MAJOR BREACH' : 'CONTAINMENT'}</div>
-        <div class="endscreen-subtitle">${isAPT
-          ? 'Das APT-Team hat die Infrastruktur kompromittiert.'
-          : 'Das SOC-Team hat den Angriff erfolgreich abgewehrt!'}</div>
+        <div class="endscreen-subtitle">${this._winReasonText(state.winner, state.win_reason)}</div>
         <div class="endscreen-stats">
           <h3>Spielstatistiken</h3>
           <div class="stat-row"><span>Runden gespielt</span><span class="stat-value">${state.round_number}</span></div>
@@ -359,40 +447,98 @@ class GameRenderer {
     `;
   }
 
+  _winReasonText(winner, reason) {
+    const reasons = {
+      'target_completed': 'Das APT-Team hat die Infrastruktur kompromittiert.',
+      'soc_points_zero': 'Das SOC-Team hat keine Punkte mehr.',
+      'apt_points_zero': 'Das APT-Team hat keine Punkte mehr.',
+      'soc_decks_empty': 'Das SOC-Team hat keine Karten mehr im Stapel.',
+      'apt_decks_empty': 'Das APT-Team hat keine Karten mehr im Stapel.',
+      'apt_stalled': 'Die SOC-Verteidigung hat 3 Runden in Folge gehalten!',
+      'survived_all_rounds': 'Das SOC-Team hat alle Runden \u00fcberstanden!',
+    };
+    return reasons[reason] || (winner === 'APT'
+      ? 'Das APT-Team hat die Infrastruktur kompromittiert.'
+      : 'Das SOC-Team hat den Angriff erfolgreich abgewehrt!');
+  }
+
   // ── COMPONENT RENDERERS ────────────────────────
 
   renderStatusHeader(state, team) {
     const my = state.my_player;
     const isSOC = team === 'soc';
     const myPoints = my.points;
+    const target = state.apt_target;
+    const stages = target ? (target.stages || []) : [];
+    const current = stages.find(s => s.current) || stages.filter(s => s.done).pop() || (target ? target.stages[0] : null);
+    const targetDesc = current ? `Stage ${current.index}: ${current.name}` : (target ? `Stage ${target.current_stage}` : '-');
+    const targetTitle = target ? target.title : 'Kein Ziel';
+
     const enemyLabel = isSOC ? 'APT-Punkte' : 'SOC-Punkte';
     const enemyPoints = isSOC
       ? this._getTeamPoints(state.players, 'APT')
       : this._getTeamPoints(state.players, 'SOC');
 
+    const clickHandler = !isSOC && target ? `onclick="window.gameRenderer._showTargetCard('${target.card_id}')" style="cursor:pointer;"` : '';
+
     return `
       <section class="status-header status-header--${team}">
-        <h1 class="status-header-title">${isSOC ? 'SOC' : 'APT'} Ubersicht – aktuelle Runde</h1>
+        <div class="status-header-target" ${clickHandler}>
+          <div class="target-info">
+             <img src="icons/apttarget.png" class="target-icon" alt="Target">
+             <div class="target-title">${this._esc(targetTitle)}</div>
+          </div>
+          <div class="target-status">
+             <div class="target-status-label">Aktueller Status:</div>
+             <div class="target-stage">${this._esc(targetDesc)}</div>
+          </div>
+        </div>
         <div class="status-header-row">
           <div class="pill pill--${team}"><span class="pill-label">${isSOC ? 'SOC' : 'APT'}-Punkte</span><span class="pill-value">${myPoints}</span></div>
           <div class="pill pill--${team}"><span class="pill-label">Runde</span><span class="pill-value">${state.round_number}</span></div>
           <div class="pill pill--${team} phase"><span class="pill-label">Phase</span><span class="pill-value">${state.phase}</span></div>
           <div class="pill pill--enemy-${isSOC ? 'apt' : 'soc'}"><span class="pill-label">${enemyLabel}</span><span class="pill-value">${enemyPoints}</span></div>
         </div>
-        <p class="status-subline">Handkartenlimit: 7</p>
+        ${this._renderPhaseInfoRow(state.phase, team, state)}
       </section>
     `;
   }
 
-  renderPhaseBar(phase, team) {
-    const isSOC = team === 'soc';
+  _renderPhaseInfoRow(phase, team, state) {
+    const infos = {
+      'BUDGET': { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die n\u00e4chste Phase.' },
+      'SHOP':   { icon: '&#128722;', text: 'Shop ge\u00f6ffnet: Karte w\u00e4hlen.' },
+      'ACTION': { icon: '&#9889;',   text: 'Aktionsphase.' },
+      'CLEANUP':{ icon: '&#128465;', text: 'Aufr\u00e4umen: Max 7 Handkarten.' },
+    };
+
+    if (phase === 'ACTION' && state) {
+      const sub = (state.stats || {}).sub_phase || 'a';
+      const points = state.my_player.points;
+      const isSOC = team === 'soc';
+      const isAPT = !isSOC;
+      
+      if (sub === 'a') return isSOC 
+        ? `<div class="status-header-info">Verdeckt legen! W\u00e4hle Tools aus deiner Hand.</div>`
+        : `<div class="status-header-info status-header-info--waiting">SOC legt verdeckt...</div>`;
+      if (sub === 'b') return isAPT
+        ? `<div class="status-header-info">Angriff! Spiele deine Karten.</div>`
+        : `<div class="status-header-info status-header-info--waiting">APT greift an...</div>`;
+      if (sub === 'c') return isSOC
+        ? `<div class="status-header-info">Reaktion! Aktiviere Verdeckte oder spiele Handkarten.</div>`
+        : `<div class="status-header-info status-header-info--waiting">SOC reagiert...</div>`;
+      if (sub === 'd') return `<div class="status-header-info">Aufl\u00f6sung...</div>`;
+    }
+
+    const info = infos[phase];
+    if (!info) return '';
+    return `<div class="status-header-info status-header-info--${team}">${info.text}</div>`;
+
+  }
+
+  renderPhaseBar(phase, team, state) {
     return `
-      <div class="phase-bar">
-        <span class="phase-btn ${phase === 'BUDGET' ? 'phase-btn--' + team : 'phase-btn--disabled'}">Einkommen</span>
-        <span class="phase-btn ${phase === 'SHOP' ? 'phase-btn--' + team : 'phase-btn--disabled'}">Karten kaufen</span>
-        <span class="phase-btn ${phase === 'ACTION' ? 'phase-btn--' + team : 'phase-btn--disabled'}">Karte spielen</span>
-      </div>
-      ${this._renderPhaseInfobox(phase, team)}
+      ${this._renderPhaseInfobox(phase, team, state)}
     `;
   }
 
@@ -469,28 +615,38 @@ class GameRenderer {
   renderTargetTracker(target, fogOfWar) {
     if (!target) return '';
     const stages = target.stages || [];
+    const current = stages.find(s => s.current) || stages.filter(s => s.done).pop() || stages[0];
+    const currentText = current ? `Stage ${current.index}: ${current.name}` : `Stage ${target.current_stage}`;
+
+    const clickableStyle = !fogOfWar ? 'cursor:pointer; transition: transform 0.2s;' : '';
+    const clickHandler = !fogOfWar ? `onclick="window.gameRenderer._showTargetCard('${target.card_id}')"` : '';
+    const hoverClass = !fogOfWar ? 'target-panel--clickable' : '';
 
     return `
-      <section class="target-panel" ${fogOfWar ? 'style="border-color:#ff4b81;opacity:0.85;"' : ''}>
-        <div class="target-header">
-          <img src="icons/apttarget.png" alt="APT Target" class="target-icon">
-          <div>
-            <div class="target-title">${this._esc(target.title || 'APT Ziel')}</div>
-            ${target.points_per_stage ? `<div class="target-sub">${this._esc(target.points_per_stage)}</div>` : ''}
-          </div>
+      <section class="target-panel ${hoverClass}" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; align-items:center; ${clickableStyle}" ${clickHandler}>
+        <div class="target-header" style="margin:0;">
+          <img src="icons/apttarget.png" alt="APT Target" class="target-icon" style="width:32px; height:32px;">
+          <div class="target-title" style="font-size:0.9rem;">${this._esc(target.title || 'APT Ziel')}</div>
         </div>
-        <div class="target-stage-label">Aktuelle Stage: <strong>${target.current_stage}</strong></div>
-        <div class="stage-track">
-          ${stages.map(s => `
-            <div class="stage-row${s.done ? ' done' : ''}${s.current ? ' current' : ''}${s.optional ? ' optional' : ''}">
-              <div class="stage-dot"></div>
-              <div class="stage-label">Stage ${s.index}: ${this._esc(s.name)}</div>
-            </div>
-          `).join('')}
+        <div class="target-stage-info" style="text-align:right;">
+          <div style="font-size:0.75rem; opacity:0.7;">Aktueller Status:</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--apt);">${this._esc(currentText)}</div>
         </div>
-        ${!fogOfWar ? '<button class="stage-advance-btn" onclick="window.gameAPI.advanceStage()">Stage +1</button>' : ''}
       </section>
     `;
+  }
+
+  _showTargetCard(cardId) {
+    const original = document.getElementById(cardId);
+    if (!original) return;
+    const overlay = document.getElementById('card-overlay');
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (slot) {
+      slot.innerHTML = '';
+      slot.appendChild(original.cloneNode(true));
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
   }
 
   renderSynergyChain(chain) {
@@ -510,43 +666,66 @@ class GameRenderer {
 
   renderShop(role, points, multiplier, phase) {
     const isSOC = role === 'SOC';
-    const isShopPhase = phase === 'SHOP';
+    const isShopPhase = phase === 'SHOP' || phase === 'BUDGET';
+
+    // Only show shop during shopping-eligible phases
+    if (!isShopPhase) return '';
+
     const items = isSOC
       ? [
-          { icon: 'tool.png', name: 'Tools', category: 'TOOL', cost: 4 },
-          { icon: 'event.png', name: 'Events', category: 'EVENT', cost: 3 },
-          { icon: 'defense.png', name: 'Defense', category: 'DEFENSE', cost: 5 },
-          { icon: 'management.png', name: 'Mgmt', category: 'MANAGEMENT', cost: 3 },
+          { icon: 'defense.png', name: 'Defense', category: 'DEFENSE', cost: 0 },
+          { icon: 'tool.png', name: 'Tools', category: 'TOOL', cost: 0 },
         ]
       : [
-          { icon: 'apttool.png', name: 'APT Tools', category: 'APT_TOOLS', cost: 4 },
-          { icon: 'event.png', name: 'Events', category: 'EVENT', cost: 3 },
-          { icon: 'insider.png', name: 'Insider', category: 'INSIDER', cost: 4 },
+          { icon: 'apttool.png', name: 'APT Tools', category: 'APT_TOOLS', cost: 0 },
+          { icon: 'insider.png', name: 'Insider/Bug', category: 'INSIDER', cost: 0 },
         ];
 
     return `
-      <section class="panel panel--${isSOC ? 'soc' : 'apt'} panel-collapsible collapsed">
-        <div class="panel-toggle">
-          <span class="panel-title">Shop – Karten kaufen${multiplier > 1 ? ` (x${multiplier})` : ''}${!isShopPhase ? ' (gesperrt)' : ''}</span>
-        </div>
+      <section class="panel panel--${isSOC ? 'soc' : 'apt'}" id="shop-panel">
+        <div class="panel-title">Shop \u2013 Karten kaufen</div>
         <div class="panel-body" style="padding-top:8px;">
-          ${!isShopPhase ? '<div class="play-disabled-hint">Einkaufen nur in der Shop-Phase möglich.</div>' : ''}
-          <div class="shop-grid ${!isShopPhase ? 'shop-grid--disabled' : ''}">
-            ${items.map(item => {
-              const actualCost = Math.round(item.cost * (multiplier || 1));
-              const canAfford = points >= actualCost;
-              const enabled = isShopPhase && canAfford;
-              return `
-              <div class="shop-item ${!enabled ? 'shop-item--disabled' : ''}"
-                   ${enabled ? `onclick="window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;"` : ''}
-                   ${!canAfford && isShopPhase ? `title="Nicht genug Punkte (${points}/${actualCost})"` : ''}>
-                <img src="icons/${item.icon}" class="shop-item-icon" alt="${item.name}">
-                <span class="shop-item-name">${item.name}</span>
-                <span class="shop-item-cost">${actualCost}</span>
-              </div>`;
-            }).join('')}
-          </div>
+          ${ `
+            <div class="shop-grid">
+              ${items.map(item => {
+                const actualCost = Math.round(item.cost * (multiplier || 1));
+                const canAfford = points >= actualCost;
+                const enabled = isShopPhase && canAfford;
+                return `
+                <div class="shop-item ${!enabled ? 'shop-item--disabled' : ''}"
+                     ${enabled ? `onclick="window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;"` : ''}
+                     ${!canAfford && isShopPhase ? `title="Nicht genug Punkte (${points}/${actualCost})"` : ''}>
+                  <img src="icons/${item.icon}" class="shop-item-icon" alt="${item.name}">
+                  <span class="shop-item-name">${item.name}</span>
+                  <span class="shop-item-cost">${actualCost}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          `}
         </div>
+      </section>
+    `;
+  }
+
+  _renderActiveDefenses(state, team) {
+    const stats = state.stats || {};
+    const items = [];
+
+    if (stats.negate_next) items.push(`\u26a1 N\u00e4chste ${stats.negate_next}-Karte wird negiert`);
+    if (stats.prevent_card_type) items.push(`\u26d4 N\u00e4chste ${stats.prevent_card_type}-Karte wird verhindert`);
+    if (stats.damage_reduction > 0) items.push(`\ud83d\udee1\ufe0f Schadensreduktion: -${stats.damage_reduction}`);
+    if (stats.damage_reduction_pct > 0) items.push(`\ud83d\udee1\ufe0f Schadensreduktion: ${stats.damage_reduction_pct}%`);
+    if (stats.damage_immune) items.push('\ud83d\udee1\ufe0f N\u00e4chster Angriff: kein Punktverlust');
+    if (stats.skip_turn) items.push(`\u23f8 ${stats.skip_turn} muss aussetzen`);
+    if (stats.extra_play) items.push('\u23e9 Extra-Zug verf\u00fcgbar');
+
+    if (items.length === 0) return '';
+    return `
+      <section class="panel panel--${team}">
+        <div class="panel-title">Aktive Modifikatoren</div>
+        <ul class="effect-list">
+          ${items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
       </section>
     `;
   }
@@ -618,27 +797,60 @@ class GameRenderer {
     const overlay = document.getElementById('card-overlay');
     if (!overlay) return;
 
-    const slot = overlay.querySelector('.overlay-card-slot');
-    if (slot) {
-      slot.innerHTML = `
-        <div class="counter-prompt">
-          <h2>Wurfel-Ergebnis: ${roll}</h2>
-          <p>${this._esc(effect || '')}</p>
-          <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="margin-top:12px;">OK</button>
-        </div>
-      `;
+    const diceFaces = ['\u2680', '\u2681', '\u2682', '\u2683', '\u2684', '\u2685'];
+    const face = diceFaces[(roll || 1) - 1] || '\u2680';
+
+    // Stop rolling animation and show result
+    const cube = document.getElementById('dice-cube');
+    if (cube) {
+      cube.classList.remove('dice-rolling');
+      cube.classList.add('dice-landed');
+      // Show result on the cube after a brief pause
+      setTimeout(() => {
+        const slot = overlay.querySelector('.overlay-card-slot');
+        if (slot) {
+          slot.innerHTML = `
+            <div class="dice-overlay">
+              <h2 class="dice-overlay-title">Ergebnis!</h2>
+              <div class="dice-result-display">
+                <span class="dice-result-face dice-result-bounce">${face}</span>
+                <span class="dice-result-number">${roll}</span>
+              </div>
+              <div class="dice-result-effect">${this._esc(effect || '')}</div>
+              <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+            </div>
+          `;
+        }
+      }, 400);
+    } else {
+      // Fallback if no cube (direct result without animation)
+      const slot = overlay.querySelector('.overlay-card-slot');
+      if (slot) {
+        slot.innerHTML = `
+          <div class="dice-overlay">
+            <h2 class="dice-overlay-title">Ergebnis!</h2>
+            <div class="dice-result-display">
+              <span class="dice-result-face dice-result-bounce">${face}</span>
+              <span class="dice-result-number">${roll}</span>
+            </div>
+            <div class="dice-result-effect">${this._esc(effect || '')}</div>
+            <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+          </div>
+        `;
+      }
+      overlay.classList.add('active');
     }
-    overlay.classList.add('active');
   }
 
   // ── CARD PLAYED NOTIFICATION ──────────────────
 
-  renderCardPlayedNotification(data, state) {
-    // Don't show notification for own cards
-    const myId = state && state.my_player ? state.my_player.id : null;
-    const myRole = state && state.my_player ? state.my_player.role : null;
-    if (data.player_role === myRole) return;
+  renderCardPlayedNotification(state, data) {
+    // Show notification for everyone to ensure combat/block info is visible
+    // const myId = state && state.my_player ? state.my_player.id : null;
+    // const myRole = state && state.my_player ? state.my_player.role : null;
+    // if (data.player_role === myRole) return;
 
+    const container = document.getElementById('notification-container');
     const card = data.card || {};
     const effects = data.effects || [];
     const isAPT = data.player_role === 'APT';
@@ -649,10 +861,25 @@ class GameRenderer {
     for (const e of effects) {
       if (e.type === 'soc_damage') effectLines.push(`SOC verliert ${e.amount} Punkte`);
       else if (e.type === 'soc_gain') effectLines.push(`SOC gewinnt ${e.amount} Punkte`);
-      else if (e.type === 'point_change') effectLines.push(`${e.amount > 0 ? '+' : ''}${e.amount} Punkte`);
+      else if (e.type === 'point_change') effectLines.push(`${e.target || ''} ${e.amount > 0 ? '+' : ''}${e.amount} Punkte`);
       else if (e.type === 'synergy_bonus') effectLines.push(`Synergie-Bonus: +${e.amount}`);
       else if (e.type === 'cost_multiplier') effectLines.push(`Kostenmodifikator: x${e.factor}`);
       else if (e.type === 'dice_needed') effectLines.push('W\u00fcrfelwurf erforderlich');
+      else if (e.type === 'negated') effectLines.push('\u274c Effekt negiert!');
+      else if (e.type === 'prevented') effectLines.push('\u26d4 Karte verhindert!');
+      else if (e.type === 'negate_next') effectLines.push(`\u26a1 N\u00e4chste ${e.card_type || ''}-Karte wird negiert`);
+      else if (e.type === 'damage_reduction') effectLines.push(`\ud83d\udee1\ufe0f Schadensreduktion: ${e.percent ? e.percent + '%' : '-' + e.amount}`);
+      else if (e.type === 'damage_immunity') effectLines.push('\ud83d\udee1\ufe0f N\u00e4chster Angriff: kein Punktverlust');
+      else if (e.type === 'prevent_card') effectLines.push(`\u26d4 Verhindert n\u00e4chste ${e.card_type || ''}-Karte`);
+      else if (e.type === 'reveal') effectLines.push('\ud83d\udd0d Karte aufgedeckt!');
+      else if (e.type === 'extra_play') effectLines.push('\u23e9 Extra-Zug!');
+      else if (e.type === 'skip_turn') effectLines.push(`\u23f8 ${e.target || 'SOC'} muss aussetzen`);
+      else if (e.type === 'discard') effectLines.push(`\ud83d\uddd1\ufe0f ${e.target || ''} wirft ${e.card_type || ''}-Karte ab`);
+      else if (e.type === 'draw_card') effectLines.push(`\ud83c\udccf ${e.count || 1} Karte(n) gezogen`);
+      else if (e.type === 'peek') effectLines.push(`\ud83d\udc41\ufe0f Oberste ${e.deck || ''}-Karte angesehen`);
+      else if (e.type === 'remove_card') effectLines.push(`\u2716 ${e.removed || 0} ${e.card_type || ''}-Karte(n) entfernt`);
+      else if (e.type === 'damage_bonus') effectLines.push(`\ud83d\udca5 +${e.amount} Bonusschaden`);
+      else if (e.type === 'potential_stage_advance') effectLines.push(`\u2b06\ufe0f Stage ${e.stage} erreichbar`);
     }
 
     const effectHtml = effectLines.length > 0
@@ -813,6 +1040,7 @@ class GameRenderer {
 
   _renderIncomeBreakdown(state, team) {
     if (state.phase !== 'BUDGET') return '';
+    if (state.round_number === 1) return '';
     const sources = state.income_breakdown || [];
     if (sources.length === 0) return '';
     const total = sources.reduce((s, e) => s + e.amount, 0);
@@ -835,13 +1063,35 @@ class GameRenderer {
     `;
   }
 
-  _renderPhaseInfobox(phase, team) {
+  _renderPhaseInfobox(phase, team, state) {
     const infos = {
       'BUDGET': { icon: '&#128176;', title: 'Einkommen',       text: 'Punkte werden automatisch verteilt. Warte auf die n\u00e4chste Phase.' },
       'SHOP':   { icon: '&#128722;', title: 'Karten kaufen',   text: '\u00d6ffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.' },
       'ACTION': { icon: '&#9889;',   title: 'Karte spielen',   text: 'Tippe auf eine Handkarte und w\u00e4hle \u00abKarte spielen\u00bb im Detail-Popup.' },
       'CLEANUP':{ icon: '&#128465;', title: 'Aufr\u00e4umen',  text: 'Wirf \u00fcbersch\u00fcssige Karten ab (max\u00a07 Handkarten).' },
     };
+
+    // Override with sub-phase specific info during ACTION
+    if (phase === 'ACTION' && state) {
+      const subPhase = (state.stats || {}).sub_phase;
+      const isSOC = team === 'soc';
+      const subInfos = {
+        'a': isSOC
+          ? { icon: '&#128737;', title: 'Zug: SOC \u2013 Verdeckt legen', text: 'Lege deine Verteidigungskarten verdeckt ab. Tippe auf eine Handkarte und w\u00e4hle \u00abVerdeckt legen\u00bb.' }
+          : { icon: '&#9203;',   title: 'Zug: SOC legt verdeckt', text: 'Das SOC-Team legt Verteidigungskarten verdeckt ab. Warte auf deinen Zug.' },
+        'b': isSOC
+          ? { icon: '&#9203;',   title: 'Zug: APT greift an',    text: 'Das APT-Team spielt Angriffskarten. Warte auf deinen Gegenzug.' }
+          : { icon: '&#128128;', title: 'Zug: APT \u2013 Angriff',  text: 'Spiele deine Angriffskarten! Tippe auf eine Handkarte und w\u00e4hle \u00abKarte spielen\u00bb.' },
+        'c': isSOC
+          ? { icon: '&#128737;', title: 'Zug: SOC \u2013 Reaktion', text: 'Reagiere auf den Angriff! Aktiviere verdeckte Karten oder spiele Handkarten.' }
+          : { icon: '&#9203;',   title: 'Zug: SOC reagiert',     text: 'Das SOC-Team reagiert auf deinen Angriff. Warte auf die Aufl\u00f6sung.' },
+        'd': { icon: '&#9889;',  title: 'Aufl\u00f6sung',            text: 'Effekte werden aufgel\u00f6st.' },
+      };
+      if (subPhase && subInfos[subPhase]) {
+        infos['ACTION'] = subInfos[subPhase];
+      }
+    }
+
     const info = infos[phase];
     if (!info) return '';
     return `
@@ -868,12 +1118,15 @@ class GameRenderer {
 
     const labels = {
       'SETUP': 'Spiel starten \u25B6',
-      'BUDGET': 'Weiter zum Shop \u25B6',
+      'BUDGET': 'Weiter zum Event \u25B6',
+      'EVENT': 'Weiter zur Action \u25B6',
       'SHOP': 'Einkauf beenden \u25B6',
-      'ACTION': 'Runde beenden \u25B6',
+      'ACTION': 'Zug beenden \u25B6',
       'CLEANUP': 'N\u00e4chste Runde \u25B6',
     };
-    const label = labels[phase] || 'N\u00e4chste Phase \u25B6';
+    const label = labels[phase] || 'Weiter \u25B6';
+    
+
 
     let opponentHint = '';
     if (opponentReady && !iAmReady) {
@@ -882,9 +1135,32 @@ class GameRenderer {
       opponentHint = `<div class="phase-ready-hint">Warte auf Gegner\u2026</div>`;
     }
 
-    const btnClass = iAmReady ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
-    const btnLabel = iAmReady ? '\u2705 Bereit \u2013 warte auf Gegner\u2026' : label;
-    const btnClick = iAmReady ? '' : 'onclick="window.gameAPI.advancePhase()"';
+    const hasPendingDice = (state.pending_actions || []).some(a => a.action_type === 'dice_roll' && !a.resolved);
+    
+    // Turn restrictions
+    let isMyTurn = true;
+    if (phase === 'ACTION') {
+      const sub = (state.stats || {}).sub_phase || 'a';
+      const myRole = state.my_player.switched_to_apt ? 'APT' : state.my_player.role;
+      if (sub === 'a' && myRole !== 'SOC') isMyTurn = false;
+      if (sub === 'b' && myRole !== 'APT') isMyTurn = false;
+      if (sub === 'c' && myRole !== 'SOC') isMyTurn = false;
+    }
+
+    const btnDisabled = iAmReady || (phase === 'EVENT' && hasPendingDice) || !isMyTurn;
+    const btnClass = btnDisabled ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
+    let btnLabel = label;
+    if (iAmReady) btnLabel = '\u2705 Bereit \u2013 warte auf Gegner\u2026';
+    else if (hasPendingDice) btnLabel = 'Warten auf W\u00fcrfelwurf...';
+    else if (!isMyTurn) btnLabel = 'Warte auf Gegner...';
+    else if (phase === 'ACTION') {
+        // Custom interactive labels
+        const sub = (state.stats || {}).sub_phase || 'a';
+        const myRole = state.my_player.switched_to_apt ? 'APT' : state.my_player.role;
+        if (sub === 'c' && myRole === 'SOC') btnLabel = 'Passen (Keine Reaktion) \u25B6';
+        if (sub === 'b' && myRole === 'APT') btnLabel = 'Action Phase beenden \u25B6';
+    }
+    const btnClick = btnDisabled ? '' : 'onclick="window.gameAPI.advancePhase()"';
 
     return `
       <div style="margin:16px 0;text-align:center;">
@@ -897,25 +1173,22 @@ class GameRenderer {
     `;
   }
 
-  _renderAPTStatus(state) {
-    const aptPoints = this._getTeamPoints(state.players, 'APT');
-    return `
-      <section class="panel panel--apt">
-        <div class="panel-title">&#128128; APT – Aktuelle Phase</div>
-        <p><span style="font-weight:700;color:#ff7777;">Phase:</span> ${state.phase} &bull; APT-Punkte: <strong>${aptPoints}</strong></p>
-      </section>
-    `;
+  _renderActionButtons(state, team) {
+    if (state.phase !== 'ACTION') return '';
+    const sub = (state.stats || {}).sub_phase;
+    const isSOC = team === 'soc';
+
+    if (sub === 'c' && isSOC) {
+       return `
+         <div style="margin:8px 0; text-align:center;">
+            <button class="phase-btn phase-btn--primary" onclick="window.gameAPI.passTurn()" style="background:#555; width:100%; padding:14px;">Mache nichts (Passen)</button>
+         </div>
+       `;
+    }
+    return '';
   }
 
-  _renderSOCStatus(state) {
-    const socPoints = this._getTeamPoints(state.players, 'SOC');
-    return `
-      <section class="panel panel--soc">
-        <div class="panel-title">&#128737; SOC – erwartete Reaktion</div>
-        <p><span style="font-weight:700;color:#00ff99;">Aktuelle SOC-Phase:</span> ${state.phase} &bull; SOC-Punkte: <strong>${socPoints}</strong></p>
-      </section>
-    `;
-  }
+
 
   _getTeamPoints(players, role) {
     return (players || []).filter(p => p.role === role).reduce((sum, p) => sum + p.points, 0);
@@ -937,53 +1210,13 @@ class GameRenderer {
     const fullCards = document.getElementById('full-cards');
     const canPlay = phase === 'ACTION';
 
-    document.querySelectorAll('.mini-card[data-card-id]').forEach(btn => {
+    const allMiniCards = Array.from(document.querySelectorAll('.mini-grid .mini-card[data-card-id]'));
+    
+    allMiniCards.forEach((btn, index) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const cardId = btn.getAttribute('data-card-id');
-        if (!fullCards) { console.warn('No #full-cards container'); return; }
-        const original = document.getElementById(cardId);
-        if (!original) { console.warn('Card not found:', cardId); return; }
-        if (slot) {
-          slot.innerHTML = '';
-          slot.appendChild(original.cloneNode(true));
-
-          const instanceId = btn.getAttribute('data-instance-id');
-          const cardCost = parseInt(btn.getAttribute('data-cost') || '0', 10);
-          if (instanceId) {
-            if (!canPlay) {
-              // Not ACTION phase: show disabled hint
-              const hint = document.createElement('div');
-              hint.className = 'play-disabled-hint';
-              hint.textContent = 'Karten spielen erst in der Aktionsphase m\u00f6glich.';
-              slot.appendChild(hint);
-            } else if (cardCost > 0 && playerPoints < cardCost) {
-              // Not enough points
-              const hint = document.createElement('div');
-              hint.className = 'play-disabled-hint';
-              hint.textContent = `Nicht genug Punkte (${playerPoints}/${cardCost})`;
-              slot.appendChild(hint);
-            } else {
-              // ACTION phase + affordable: show active play button
-              const playBtn = document.createElement('button');
-              playBtn.className = 'phase-btn phase-btn--primary';
-              playBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;font-size:1.1rem;';
-              playBtn.textContent = '\u25B6 Karte spielen';
-              playBtn.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                console.log('Playing card:', instanceId);
-                window.gameAPI.playCard(instanceId);
-                overlay.classList.remove('active');
-                overlay.setAttribute('aria-hidden', 'true');
-              });
-              slot.appendChild(playBtn);
-            }
-          }
-        }
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
+        this._showCardOverlay(index, allMiniCards, phase, playerPoints, window.lastState);
       });
     });
 
@@ -994,6 +1227,37 @@ class GameRenderer {
         overlay.setAttribute('aria-hidden', 'true');
       };
     }
+
+    // Swipe Support
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    overlay.onmousedown = (e) => { touchStartX = e.screenX; };
+    overlay.onmouseup = (e) => {
+        touchEndX = e.screenX;
+        handleGesture();
+    };
+
+    overlay.ontouchstart = (e) => { touchStartX = e.changedTouches[0].screenX; };
+    overlay.ontouchend = (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleGesture();
+    };
+
+    const handleGesture = () => {
+        const threshold = 50;
+        const currentIndex = parseInt(overlay.getAttribute('data-current-index') || '0', 10);
+        if (touchEndX < touchStartX - threshold) {
+            // Swipe Left -> Next
+            const nextIndex = (currentIndex + 1) % allMiniCards.length;
+            this._showCardOverlay(nextIndex, allMiniCards, phase, playerPoints, window.lastState);
+        }
+        if (touchEndX > touchStartX + threshold) {
+            // Swipe Right -> Prev
+            const prevIndex = (currentIndex - 1 + allMiniCards.length) % allMiniCards.length;
+            this._showCardOverlay(prevIndex, allMiniCards, phase, playerPoints, window.lastState);
+        }
+    };
 
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) {
@@ -1011,6 +1275,89 @@ class GameRenderer {
 
     // Discard selection
     this._initDiscardListeners();
+  }
+
+  _initListeners(state) {
+    window.lastState = state;
+    this._initOverlayListenersOnce();
+    this._initDiscardListeners();
+  }
+
+  _initOverlayListenersOnce() {
+    if (this._overlayInitialized) return;
+    this._initOverlaySwipeListeners();
+    this._overlayInitialized = true;
+  }
+
+  _renderEventArea(state) {
+    const eventCard = (state.stats || {}).current_event_card;
+    if (!eventCard) return '';
+    
+    return `
+      <section class="panel panel--gm" style="margin-top:20px; border-style: dashed;">
+        <div class="panel-title">&#127922; Aktuelles Ereignis</div>
+        <div style="display:flex; justify-content:center; padding:10px 0;">
+          ${this.renderFullCard(eventCard)}
+        </div>
+        ${this._renderDiceRollUI(state, eventCard)}
+      </section>
+    `;
+  }
+
+  _renderDiceRollUI(state, card) {
+    if (!card.dice_effect) return '';
+    // Check if there is a pending dice roll
+    const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+    if (!pa) return '';
+
+    const my = state.my_player;
+    const canRoll = pa.data.played_by === String(my.id) || pa.data.played_by === null;
+
+    return `
+      <div class="dice-roll-ui" style="text-align:center; padding:10px; border-top: 1px solid #444;">
+        <p>Wurf erforderlich!</p>
+        ${canRoll
+          ? `<button class="phase-btn phase-btn--primary" onclick="window.gameRenderer.showDiceOverlay()">\u{1F3B2} W\u00fcrfeln</button>`
+          : `<button class="phase-btn phase-btn--disabled">Gegner w\u00fcrfelt...</button>`
+        }
+      </div>
+    `;
+  }
+
+  showDiceOverlay() {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (!slot) return;
+
+    slot.innerHTML = `
+      <div class="dice-overlay">
+        <h2 class="dice-overlay-title">\u{1F3B2} W\u00fcrfel werfen!</h2>
+        <div class="dice-scene">
+          <div class="dice-cube" id="dice-cube">
+            <div class="dice-face dice-face--1"><span>\u2680</span></div>
+            <div class="dice-face dice-face--2"><span>\u2681</span></div>
+            <div class="dice-face dice-face--3"><span>\u2682</span></div>
+            <div class="dice-face dice-face--4"><span>\u2683</span></div>
+            <div class="dice-face dice-face--5"><span>\u2684</span></div>
+            <div class="dice-face dice-face--6"><span>\u2685</span></div>
+          </div>
+        </div>
+        <button class="phase-btn phase-btn--primary" style="width:100%;margin-top:16px;padding:16px;font-size:1.2rem;" id="roll-dice-btn">\u{1F3B2} W\u00fcrfeln!</button>
+      </div>
+    `;
+    overlay.classList.add('active');
+
+    const rollBtn = document.getElementById('roll-dice-btn');
+    if (rollBtn) {
+      rollBtn.addEventListener('click', () => {
+        rollBtn.disabled = true;
+        rollBtn.textContent = 'Wird geworfen...';
+        const cube = document.getElementById('dice-cube');
+        if (cube) cube.classList.add('dice-rolling');
+        window.gameAPI.resolveDice();
+      });
+    }
   }
 
   _initDiscardListeners() {
@@ -1080,6 +1427,42 @@ class GameRenderer {
     render();
   }
 
+  _initOverlaySwipeListeners() {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+
+    let touchStartX = 0;
+    overlay.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+    overlay.addEventListener('touchend', e => {
+      const touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < touchStartX - 50) this._navigateOverlay(1);
+      if (touchEndX > touchStartX + 50) this._navigateOverlay(-1);
+    }, {passive: true});
+
+    const closeBtn = overlay.querySelector('.overlay-close');
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        overlay.classList.remove('active');
+      };
+    }
+  }
+
+  _navigateOverlay(direction) {
+    const overlay = document.getElementById('card-overlay');
+    const currentIndex = parseInt(overlay.getAttribute('data-current-index') || '0', 10);
+    const all = document.querySelectorAll('.mini-card');
+    if (all.length === 0) return;
+    
+    let nextIndex = currentIndex + direction;
+    if (nextIndex < 0) nextIndex = all.length - 1;
+    if (nextIndex >= all.length) nextIndex = 0;
+    
+    const nextBtn = all[nextIndex];
+    if (nextBtn && window.lastState) {
+       this._showCardOverlay(nextIndex, Array.from(all), window.lastState.phase, window.lastState.my_player.points, window.lastState);
+    }
+  }
+
   async _loadScenarioGrid() {
     try {
       const scenarios = await window.gameAPI.getCyremScenarios();
@@ -1092,6 +1475,119 @@ class GameRenderer {
         </div>
       `).join('');
     } catch (e) { /* scenarios not loaded */ }
+  }
+
+  _showCardOverlay(index, allMiniCards, phase, playerPoints, state) {
+    const overlay = document.getElementById('card-overlay');
+    const slot = overlay.querySelector('.overlay-card-slot');
+    const subPhase = (state.stats || {}).sub_phase;
+    const isSOC = state.my_player.role === 'SOC' && !state.my_player.switched_to_apt;
+    const isAPT = state.my_player.role === 'APT' || state.my_player.switched_to_apt;
+
+    const btn = allMiniCards[index];
+    if (!btn) return;
+    
+    const cardId = btn.getAttribute('data-card-id');
+    const original = document.getElementById(cardId);
+    if (!original) return;
+    
+    if (slot) {
+      slot.innerHTML = '';
+      slot.appendChild(original.cloneNode(true));
+
+      const instanceId = btn.getAttribute('data-instance-id');
+      const cardCost = parseInt(btn.getAttribute('data-cost') || '0', 10);
+      
+      if (instanceId) {
+        if (phase === 'ACTION') {
+           if (subPhase === 'a' && isSOC) {
+                // VERDECKT LEGEN
+                const fdBtn = document.createElement('button');
+                fdBtn.className = 'phase-btn phase-btn--primary';
+                fdBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
+                fdBtn.textContent = '\ud83d\udc41 Verdeckt legen (Phase 3a)';
+                fdBtn.onclick = () => {
+                   window.gameAPI.playCardFacedown(instanceId);
+                   overlay.classList.remove('active');
+                };
+                slot.appendChild(fdBtn);
+           } else if (subPhase === 'c' && isSOC) {
+                // Check if this card belongs to facedown cards (via attribute)
+                const isFacedown = btn.closest('.panel--soc') && btn.closest('.panel--soc').querySelector('.panel-title').textContent.includes('Verdeckte');
+                
+                if (isFacedown) {
+                    const actBtn = document.createElement('button');
+                    actBtn.className = 'phase-btn phase-btn--primary';
+                    actBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
+                    actBtn.textContent = '\u26A1 Aktivieren';
+                    actBtn.onclick = () => {
+                       window.gameAPI.activateFacedownCard(instanceId);
+                       overlay.classList.remove('active');
+                    };
+                    slot.appendChild(actBtn);
+                } else {
+                    this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
+                }
+           } else if (subPhase === 'b' && isAPT) {
+                // APT ATTACK
+                this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
+           } else {
+                const hint = document.createElement('div');
+                hint.className = 'play-disabled-hint';
+                hint.textContent = `Warten auf den Zug (${subPhase === 'b' ? 'APT' : 'SOC'}).`;
+                slot.appendChild(hint);
+           }
+        } else {
+          const hint = document.createElement('div');
+          hint.className = 'play-disabled-hint';
+          hint.textContent = 'Karten spielen erst in der Aktionsphase m\u00f6glich.';
+          slot.appendChild(hint);
+        }
+      }
+    }
+    overlay.setAttribute('data-current-index', index);
+    overlay.classList.add('active');
+  }
+
+  _addPlayButton(slot, instanceId, playerPoints, cardCost, overlay) {
+    if (cardCost > 0 && playerPoints < cardCost) {
+      const hint = document.createElement('div');
+      hint.className = 'play-disabled-hint';
+      hint.textContent = `Nicht genug Punkte (${playerPoints}/${cardCost})`;
+      slot.appendChild(hint);
+    } else {
+      const playBtn = document.createElement('button');
+      playBtn.className = 'phase-btn phase-btn--primary';
+      playBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;font-size:1.1rem;';
+      playBtn.textContent = '\u25B6 Karte spielen';
+      playBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.gameAPI.playCard(instanceId);
+        overlay.classList.remove('active');
+      });
+      slot.appendChild(playBtn);
+    }
+  }
+
+  _renderFacedownCards(state) {
+    const fd = (state.stats || {}).facedown_cards || {};
+    const myId = String(state.my_player.id);
+    const myCards = fd[myId] || [];
+    if (myCards.length === 0) return '';
+    
+    return `
+      <section class="panel panel--soc panel-collapsible">
+        <div class="panel-toggle">
+           <span class="panel-title">Verdeckte Karten (${myCards.length})</span>
+        </div>
+        <div class="panel-body">
+          <div class="mini-grid">
+             ${myCards.map(c => this.renderMiniCard(c)).join('')}
+          </div>
+        </div>
+      </section>
+    `;
   }
 }
 

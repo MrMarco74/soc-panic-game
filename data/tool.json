@@ -1,0 +1,604 @@
+[
+  {
+    "id": "edr-endpoint-detection-response",
+    "slug": "edr-endpoint-detection-response",
+    "title": "EDR \u2013 Endpoint Detection & Response",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du erkennst ungew\u00f6hnliche Prozesse und Aktivit\u00e4ten auf Hosts, bevor sie Schaden anrichten.",
+      "Effekt: Negiert den Effekt der n\u00e4chsten BUG-Karte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "negate_next", "card_type": "INSIDER"}]
+  },
+  {
+    "id": "siem-integration",
+    "slug": "siem-integration",
+    "title": "SIEM Integration",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du korrelierst Logs aus verschiedenen Quellen und erkennst Muster, die sonst \u00fcbersehen w\u00fcrden.",
+      "Effekt: Ziehe eine zus\u00e4tzliche Karte aus dem Event/Glitch-Stapel und w\u00e4hle, welche aktiv wird."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "draw_card", "count": 1, "from": "EVENT"}]
+  },
+  {
+    "id": "honeypot-netzwerk",
+    "slug": "honeypot-netzwerk",
+    "title": "Honeypot Netzwerk",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Eine K\u00f6der-Infrastruktur f\u00e4ngt Angreifer ab, die sich zu sicher f\u00fchlen.",
+      "Effekt: Reduziert APT-Punkte um 5 und deckt dessen aktuelle Karte auf."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -5}, {"type": "reveal", "target": "APT"}]
+  },
+  {
+    "id": "threat-intel-feed",
+    "slug": "threat-intel-feed",
+    "title": "Threat Intel Feed",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du erh\u00e4ltst aktuelle IOC-Informationen und kannst sofort Gegenma\u00dfnahmen einleiten.",
+      "Effekt: Verhindert eine APT Ziel-Karte, wenn diese gezogen wird."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15,
+    "effects": [{"type": "prevent_card", "card_type": "APT_TARGETS"}]
+  },
+  {
+    "id": "packet-capture-pcap",
+    "slug": "packet-capture-pcap",
+    "title": "Packet Capture (PCAP)",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du sicherst Netzwerkverkehr und ziehst R\u00fcckschl\u00fcsse auf Angriffsaktivit\u00e4t.",
+      "Effekt: Nutze einmalig, um die letzte APT-Aktion zu rekonstruieren und zu neutralisieren."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "negate_next", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "memory-forensics-toolkit",
+    "slug": "memory-forensics-toolkit",
+    "title": "Memory Forensics Toolkit",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert Speicherabbilder kompromittierter Systeme.",
+      "Effekt: Deckt verdeckte Insider- oder APT-Karten auf."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15,
+    "effects": [{"type": "reveal", "target": "APT"}]
+  },
+  {
+    "id": "soar-plattform",
+    "slug": "soar-plattform",
+    "title": "SOAR Plattform",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Automatisiert Abl\u00e4ufe und Tickets \u2013 du gewinnst wertvolle Zeit.",
+      "Effekt: +5 Punkte und \u00fcberspringe einen negativen Eventeffekt."
+    ],
+    "footer": "Kosten: 20 Punkte",
+    "cost": 20,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 5}, {"type": "negate_next", "card_type": "EVENT"}]
+  },
+  {
+    "id": "asset-inventory-scanner",
+    "slug": "asset-inventory-scanner",
+    "title": "Asset Inventory Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Du findest endlich heraus, was wirklich alles im Netzwerk h\u00e4ngt.",
+      "Effekt: Alle weiteren Event/Glitch-Karten kosten 1 Punkt weniger."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "damage_reduction", "amount": 1, "ongoing": true}]
+  },
+  {
+    "id": "patch-automation",
+    "slug": "patch-automation",
+    "title": "Patch Automation",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Systeme patchen sich (meist) von selbst.",
+      "Effekt: Entfernt 1 zuf\u00e4llige BUG-Karte dauerhaft aus dem Spiel."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12,
+    "effects": [{"type": "remove_card", "card_type": "INSIDER", "count": 1}]
+  },
+  {
+    "id": "phishing-simulation-tool",
+    "slug": "phishing-simulation-tool",
+    "title": "Phishing Simulation Tool",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Dein Awareness-Team jubelt.",
+      "Effekt: APT verliert 3 Punkte f\u00fcr den n\u00e4chsten Social-Engineering-Versuch."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "cost": 5,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -3}]
+  },
+  {
+    "id": "log-correlation-engine",
+    "slug": "log-correlation-engine",
+    "title": "Log Correlation Engine",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Verbessert deine Sichtbarkeit \u00fcber die gesamte Infrastruktur.",
+      "Effekt: Negiert den n\u00e4chsten APT-Angriff, der Logdaten betrifft."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "negate_next", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "anomaly-detection-ai",
+    "slug": "anomaly-detection-ai",
+    "title": "Anomaly Detection AI",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Eine ML-Engine erkennt Muster, die selbst dir Kopfschmerzen bereiten.",
+      "Effekt: Deckt die n\u00e4chsten zwei APT-Aktionen fr\u00fchzeitig auf."
+    ],
+    "footer": "Kosten: 18 Punkte",
+    "cost": 18,
+    "effects": [{"type": "reveal", "target": "APT"}, {"type": "reveal", "target": "APT"}]
+  },
+  {
+    "id": "firewall-rule-optimizer",
+    "slug": "firewall-rule-optimizer",
+    "title": "Firewall Rule Optimizer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Automatisches Tuning blockiert stille Angriffe zuverl\u00e4ssig.",
+      "Effekt: Reduziert Schaden der n\u00e4chsten Event/Glitch-Karte um 5."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7,
+    "effects": [{"type": "damage_reduction", "amount": 5}]
+  },
+  {
+    "id": "account-lockdown-script",
+    "slug": "account-lockdown-script",
+    "title": "Account Lockdown Script",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sperrt kompromittierte Accounts sofort.",
+      "Effekt: Verhindert eine kommende Insider/Bug-Karte vollst\u00e4ndig."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12,
+    "effects": [{"type": "prevent_card", "card_type": "INSIDER"}]
+  },
+  {
+    "id": "dns-monitoring-suite",
+    "slug": "dns-monitoring-suite",
+    "title": "DNS Monitoring Suite",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert DNS-Muster und deckt C2-Kommunikation auf.",
+      "Effekt: APT verliert 4 Punkte bei DNS-basierten Angriffen."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "cost": 9,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -4}]
+  },
+  {
+    "id": "email-threat-scanner",
+    "slug": "email-threat-scanner",
+    "title": "Email Threat Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Filtert Angriffe aus dem Posteingang, bevor jemand klickt.",
+      "Effekt: Verhindert die n\u00e4chste Social-Engineering-Aktion."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6,
+    "effects": [{"type": "prevent_card", "card_type": "INSIDER"}]
+  },
+  {
+    "id": "incident-response-playbooks",
+    "slug": "incident-response-playbooks",
+    "title": "Incident Response Playbooks",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Standardisierte Workflows sparen dir Zeit.",
+      "Effekt: +5 Punkte und ziehe eine zus\u00e4tzliche Toolkarte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 5}, {"type": "draw_card", "count": 1, "from": "TOOL"}]
+  },
+  {
+    "id": "vulnerability-scanner",
+    "slug": "vulnerability-scanner",
+    "title": "Vulnerability Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Endlich wei\u00dft du, wo der Feind zuerst zuschl\u00e4gt.",
+      "Effekt: Der n\u00e4chste APT-Angriff verursacht 50% weniger Schaden."
+    ],
+    "footer": "Kosten: 11 Punkte",
+    "cost": 11,
+    "effects": [{"type": "damage_reduction", "amount": -1, "percent": 50}]
+  },
+  {
+    "id": "log-normalizer",
+    "slug": "log-normalizer",
+    "title": "Log Normalizer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Chaos wird zu Klarheit \u2013 endlich einheitliche Formate!",
+      "Effekt: SOC erh\u00e4lt 3 Punkte und kann eine Karte auf dem Ablagestapel ansehen."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 3}, {"type": "peek", "deck": "EVENT"}]
+  },
+  {
+    "id": "network-segmentation-manager",
+    "slug": "network-segmentation-manager",
+    "title": "Network Segmentation Manager",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Begrenzt Angriffsfl\u00e4che durch saubere Segmentierung.",
+      "Effekt: APT verliert 5 Punkte bei lateral movement."
+    ],
+    "footer": "Kosten: 14 Punkte",
+    "cost": 14,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -5}]
+  },
+  {
+    "id": "bastion-host",
+    "slug": "bastion-host",
+    "title": "Bastion Host",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Angreifer treffen auf ein stark geh\u00e4rtetes System.",
+      "Effekt: Negiert die n\u00e4chste APT-Zugriffsaktion."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12,
+    "effects": [{"type": "negate_next", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "sysmon-deployment",
+    "slug": "sysmon-deployment",
+    "title": "Sysmon Deployment",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sammelt tiefe Telemetriedaten \u00fcber Prozesse.",
+      "Effekt: Ziehe eine zus\u00e4tzliche Karte aus dem Bug-Stapel."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "draw_card", "count": 1, "from": "INSIDER"}]
+  },
+  {
+    "id": "network-flow-analyzer",
+    "slug": "network-flow-analyzer",
+    "title": "Network Flow Analyzer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert Traffic-Muster und erkennt ungew\u00f6hnliche Peaks.",
+      "Effekt: SOC darf die oberste Event-Karte ansehen."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7,
+    "effects": [{"type": "peek", "deck": "EVENT"}]
+  },
+  {
+    "id": "breach-detection-sensor",
+    "slug": "breach-detection-sensor",
+    "title": "Breach Detection Sensor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Ein Sensor meldet unautorisierte Zugriffe unmittelbar.",
+      "Effekt: Der n\u00e4chste Angriff verursacht keinen Punktverlust."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "cost": 9,
+    "effects": [{"type": "damage_immunity"}]
+  },
+  {
+    "id": "kerberos-monitor",
+    "slug": "kerberos-monitor",
+    "title": "Kerberos Monitor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberwacht Authentifizierungsprozesse und erkennt Missbrauch.",
+      "Effekt: APT verliert 4 Punkte bei Angriffen auf Konten."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -4}]
+  },
+  {
+    "id": "password-auditor",
+    "slug": "password-auditor",
+    "title": "Password Auditor",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Analysiert schwache Passw\u00f6rter und sperrt riskante Accounts.",
+      "Effekt: Entfernt 1 Social-Engineering-Event dauerhaft."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6,
+    "effects": [{"type": "remove_card", "card_type": "INSIDER", "count": 1}]
+  },
+  {
+    "id": "api-security-gateway",
+    "slug": "api-security-gateway",
+    "title": "API Security Gateway",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Sch\u00fctzt APIs vor Manipulationen.",
+      "Effekt: Neutralisiert die n\u00e4chste APT-Tools-Karte."
+    ],
+    "footer": "Kosten: 13 Punkte",
+    "cost": 13,
+    "effects": [{"type": "negate_next", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "deception-engine",
+    "slug": "deception-engine",
+    "title": "Deception Engine",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Leitet Angreifer in simulierte Systeme um.",
+      "Effekt: SOC erh\u00e4lt 5 Punkte, APT verliert 3 Punkte."
+    ],
+    "footer": "Kosten: 15 Punkte",
+    "cost": 15,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 5}, {"type": "point_change", "target": "APT", "amount": -3}]
+  },
+  {
+    "id": "backup-integrity-checker",
+    "slug": "backup-integrity-checker",
+    "title": "Backup Integrity Checker",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberpr\u00fcft Backups auf Manipulationen.",
+      "Effekt: Verhindert eine APT-Karte, die Backup-Systeme betrifft."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "prevent_card", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "compliance-dashboard",
+    "slug": "compliance-dashboard",
+    "title": "Compliance Dashboard",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Visualisiert Sicherheits- und Audit-Status.",
+      "Effekt: SOC erh\u00e4lt 3 Punkte und du darfst eine Tool-Karte austauschen."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "cost": 5,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 3}]
+  },
+  {
+    "id": "ad-audit-tool",
+    "slug": "ad-audit-tool",
+    "title": "AD Audit Tool",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberpr\u00fcft Active-Directory-Konten auf verd\u00e4chtige Berechtigungen.",
+      "Effekt: APT verliert 4 Punkte bei Kontoangriffen."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -4}]
+  },
+  {
+    "id": "access-review-platform",
+    "slug": "access-review-platform",
+    "title": "Access Review Platform",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Automatisierte \u00dcberpr\u00fcfung aller Zugriffsrechte.",
+      "Effekt: Negiert die n\u00e4chste Insider-Karte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7,
+    "effects": [{"type": "negate_next", "card_type": "INSIDER"}]
+  },
+  {
+    "id": "application-whitelisting",
+    "slug": "application-whitelisting",
+    "title": "Application Whitelisting",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Nur freigegebene Anwendungen d\u00fcrfen ausgef\u00fchrt werden.",
+      "Effekt: Verhindert die n\u00e4chste APT-Tools-Karte."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "prevent_card", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "bitlocker-policy-enforcer",
+    "slug": "bitlocker-policy-enforcer",
+    "title": "BitLocker Policy Enforcer",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Erzwingt Verschl\u00fcsselung auf allen Endger\u00e4ten.",
+      "Effekt: Verhindert Datenverlust bei Exfiltration."
+    ],
+    "footer": "Kosten: 6 Punkte",
+    "cost": 6,
+    "effects": [{"type": "prevent_card", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "change-management-system",
+    "slug": "change-management-system",
+    "title": "Change Management System",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Alle \u00c4nderungen m\u00fcssen gepr\u00fcft und freigegeben werden.",
+      "Effekt: Negiert die n\u00e4chste Management-Karte."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7,
+    "effects": [{"type": "negate_next", "card_type": "MANAGEMENT"}]
+  },
+  {
+    "id": "credential-manager",
+    "slug": "credential-manager",
+    "title": "Credential Manager",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Zentrale Verwaltung und Rotation aller Zugangsdaten.",
+      "Effekt: APT verliert 3 Punkte, Zugangsdaten gesch\u00fctzt."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -3}]
+  },
+  {
+    "id": "data-loss-prevention-dlp",
+    "slug": "data-loss-prevention-dlp",
+    "title": "Data Loss Prevention (DLP)",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "\u00dcberwacht Datenstr\u00f6me und verhindert unautorisierte Exfiltration.",
+      "Effekt: Verhindert die n\u00e4chste Exfiltrations-Aktion."
+    ],
+    "footer": "Kosten: 12 Punkte",
+    "cost": 12,
+    "effects": [{"type": "prevent_card", "card_type": "APT_TOOLS"}]
+  },
+  {
+    "id": "endpoint-protection-suite",
+    "slug": "endpoint-protection-suite",
+    "title": "Endpoint Protection Suite",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Umfassender Schutz aller Endger\u00e4te.",
+      "Effekt: Reduziert Schaden des n\u00e4chsten APT-Angriffs um 5."
+    ],
+    "footer": "Kosten: 9 Punkte",
+    "cost": 9,
+    "effects": [{"type": "damage_reduction", "amount": 5}]
+  },
+  {
+    "id": "hardening-guide",
+    "slug": "hardening-guide",
+    "title": "Hardening Guide",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Systematische H\u00e4rtung aller Systeme nach Best Practices.",
+      "Effekt: SOC erh\u00e4lt 3 Punkte, Systeme geh\u00e4rtet."
+    ],
+    "footer": "Kosten: 5 Punkte",
+    "cost": 5,
+    "effects": [{"type": "point_change", "target": "SOC", "amount": 3}]
+  },
+  {
+    "id": "mfa-enforcement-tool",
+    "slug": "mfa-enforcement-tool",
+    "title": "MFA Enforcement Tool",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Erzwingt Multi-Faktor-Authentifizierung f\u00fcr alle Konten.",
+      "Effekt: Negiert die n\u00e4chste Insider-Karte."
+    ],
+    "footer": "Kosten: 8 Punkte",
+    "cost": 8,
+    "effects": [{"type": "negate_next", "card_type": "INSIDER"}]
+  },
+  {
+    "id": "pentest-as-a-service",
+    "slug": "pentest-as-a-service",
+    "title": "Pentest-as-a-Service",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Regelm\u00e4\u00dfige Penetrationstests decken Schwachstellen auf.",
+      "Effekt: APT verliert 5 Punkte, Schwachstellen entdeckt."
+    ],
+    "footer": "Kosten: 10 Punkte",
+    "cost": 10,
+    "effects": [{"type": "point_change", "target": "APT", "amount": -5}]
+  },
+  {
+    "id": "secret-scanner",
+    "slug": "secret-scanner",
+    "title": "Secret Scanner",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Durchsucht Repositories und Systeme nach exponierten Secrets.",
+      "Effekt: Deckt die n\u00e4chste APT-Aktion auf."
+    ],
+    "footer": "Kosten: 7 Punkte",
+    "cost": 7,
+    "effects": [{"type": "reveal", "target": "APT"}]
+  },
+  {
+    "id": "zero-trust-gateway",
+    "slug": "zero-trust-gateway",
+    "title": "Zero Trust Gateway",
+    "category": "TOOL",
+    "icon": "tool.png",
+    "text": [
+      "Jeder Zugriff wird individuell authentifiziert und autorisiert.",
+      "Effekt: N\u00e4chster APT-Angriff verursacht keinen Punktverlust."
+    ],
+    "footer": "Kosten: 14 Punkte",
+    "cost": 14,
+    "effects": [{"type": "damage_immunity"}]
+  }
+]

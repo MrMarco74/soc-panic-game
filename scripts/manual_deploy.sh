@@ -93,6 +93,9 @@ ssh "$REMOTE_HOST" "mkdir -p $REMOTE_DEPLOY_DIR/recordings"
 echo ">> Deploying containers on remote host..."
 ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE up -d --wait --remove-orphans"
 
+echo ">> Restarting services to ensure fresh volume state..."
+ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE restart nginx backend"
+
 echo "=============================================================================="
 echo "Deployment Complete!"
 echo "=============================================================================="

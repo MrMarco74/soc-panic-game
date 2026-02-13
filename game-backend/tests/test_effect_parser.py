@@ -42,7 +42,8 @@ def test_ziehe_karte():
 
 def test_negiert_bug():
     effects = parse_card_effects(["Negiert den Effekt der nächsten BUG-Karte."])
-    assert any(isinstance(e, NegateNext) and e.card_type == "BUG" for e in effects)
+    # BUG is normalized to INSIDER
+    assert any(isinstance(e, NegateNext) and e.card_type == "INSIDER" for e in effects)
 
 
 def test_fallback_cost():

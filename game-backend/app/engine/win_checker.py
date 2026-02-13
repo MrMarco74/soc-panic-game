@@ -54,8 +54,12 @@ def check_win(
     player_states: list[PlayerGameState],
     target_card: Optional[Card] = None,
     active_player_role: Optional[str] = None,
+    decks: Optional[dict[str, int]] = None,
 ) -> Optional[tuple[str, str]]:
     """Check victory conditions.
+
+    Args:
+        decks: dict mapping deck category to remaining card count (e.g. {"DEFENSE": 3, "APT_TOOLS": 0}).
 
     Returns (winner, reason) or None if game continues.
     """
@@ -69,24 +73,30 @@ def check_win(
         if game_state.apt_target_stage >= final_stage and final_stage > 0:
             return ("APT", "target_completed")
 
-    # Check points
+    # Check points — only SOC can lose by hitting 0
     all_soc_zero = all(ps.points <= 0 for ps in soc_players) if soc_players else False
-    apt_zero = any(ps.points <= 0 for ps in apt_players) if apt_players else False
 
-    # Simultaneous zero: active player loses
-    if all_soc_zero and apt_zero:
-        if active_player_role == "APT":
-            return ("SOC", "apt_points_zero")
-        else:
-            return ("APT", "soc_points_zero")
-
-    # All SOC at 0
     if all_soc_zero and soc_players:
         return ("APT", "soc_points_zero")
 
-    # APT at 0
-    if apt_zero:
-        return ("SOC", "apt_points_zero")
+    # Check decks empty
+    if decks is not None:
+        soc_deck_categories = ("DEFENSE", "TOOL")
+        apt_deck_categories = ("APT_TOOLS", "INSIDER")
+
+        soc_decks_empty = all(decks.get(c, 0) == 0 for c in soc_deck_categories)
+        apt_decks_empty = all(decks.get(c, 0) == 0 for c in apt_deck_categories)
+
+        if apt_decks_empty and apt_players:
+            return ("SOC", "apt_decks_empty")
+        if soc_decks_empty and soc_players:
+            return ("APT", "soc_decks_empty")
+
+    # APT stalled for 3 consecutive rounds (SOC defense held)
+    stats = game_state.stats or {}
+    apt_stalled = stats.get("apt_stalled_rounds", 0)
+    if apt_stalled >= 3 and soc_players:
+        return ("SOC", "apt_stalled")
 
     # Round 8 cleanup done
     if (

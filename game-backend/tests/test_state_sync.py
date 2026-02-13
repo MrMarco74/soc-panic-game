@@ -127,3 +127,16 @@ async def test_cyrem_limited_view(game_with_views):
     for p in view["players"]:
         if p["role"] in ("SOC", "APT"):
             assert "hand" not in p or p.get("hand") is None
+@pytest.mark.asyncio
+async def test_is_host_flag(game_with_views):
+    db = game_with_views["db"]
+    room = game_with_views["room"]
+    soc = game_with_views["soc"]
+    apt = game_with_views["apt"]
+
+    # SOC is host in game_with_views fixture
+    view_soc = await create_player_view(db, room, soc)
+    assert view_soc["my_player"]["is_host"] is True
+
+    view_apt = await create_player_view(db, room, apt)
+    assert view_apt["my_player"]["is_host"] is False

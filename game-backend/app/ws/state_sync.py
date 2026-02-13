@@ -65,13 +65,14 @@ async def create_player_view(
         "winner": gs.winner,
         "win_reason": gs.win_reason,
         "paused": room.paused,
-        "my_player": _build_my_player(my_pgs, player) if my_pgs else None,
+        "my_player": _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id)) if my_pgs else None,
         "players": [_build_player_summary(p, role) for p in all_pgs],
         "apt_target": _build_target_view(gs, target_card, role),
         "synergy_chain": gs.synergy_chain or [],
         "decks": decks,
         "log": log_entries,
         "pending_actions": await _get_pending_actions(db, gs.id, role),
+        "stats": _build_stats_view(gs),
         "income_breakdown": (gs.stats or {}).get("income_breakdown", {}).get(role, []) if gs.phase == "BUDGET" else [],
         "apt_target_choices": gs.apt_target_choices if role in ("APT", "GM") else None,
     }
@@ -92,6 +93,28 @@ async def create_player_view(
         view["eval_checklist"] = room.eval_checklist
 
     return view
+
+
+def _build_stats_view(gs: GameState) -> dict:
+    """Extract frontend-relevant fields from gs.stats."""
+    stats = gs.stats or {}
+    return {
+        "current_event_card": stats.get("current_event_card"),
+        "sub_phase": stats.get("sub_phase"),
+        "facedown_cards": stats.get("facedown_cards", {}),
+        "apt_stalled_rounds": stats.get("apt_stalled_rounds", 0),
+        "cards_played_soc": stats.get("cards_played_soc", 0),
+        "cards_played_apt": stats.get("cards_played_apt", 0),
+        "counters_used": stats.get("counters_used", 0),
+        # Active defense buffs (so frontend can display them)
+        "negate_next": stats.get("negate_next"),
+        "prevent_card_type": stats.get("prevent_card_type"),
+        "damage_reduction": stats.get("damage_reduction", 0),
+        "damage_reduction_pct": stats.get("damage_reduction_pct", 0),
+        "damage_immune": stats.get("damage_immune", False),
+        "skip_turn": stats.get("skip_turn"),
+        "extra_play": stats.get("extra_play"),
+    }
 
 
 def _lobby_view(room: Room, player: Player) -> dict:
@@ -115,6 +138,7 @@ def _lobby_view(room: Room, player: Player) -> dict:
             "active_effects": [],
             "insider_triggered": False,
             "switched_to_apt": False,
+            "is_host": (player.id == room.host_player_id),
         },
         "players": [
             {
@@ -136,7 +160,7 @@ def _lobby_view(room: Room, player: Player) -> dict:
     }
 
 
-def _build_my_player(pgs: PlayerGameState, player: Player) -> dict:
+def _build_my_player(pgs: PlayerGameState, player: Player, is_host: bool = False) -> dict:
     return {
         "id": str(player.id),
         "name": player.name,
@@ -148,6 +172,7 @@ def _build_my_player(pgs: PlayerGameState, player: Player) -> dict:
         "insider_triggered": pgs.insider_triggered,
         "switched_to_apt": pgs.switched_to_apt,
         "phase_ready": pgs.phase_ready,
+        "is_host": is_host,
     }
 
 
@@ -209,7 +234,7 @@ def _build_target_view(gs: GameState, target_card: Optional[Card], viewer_role: 
             "stages": [
                 {
                     "index": s["index"],
-                    "name": s["name"] if s["index"] == 0 else "???",
+                    "name": "???",
                     "optional": False,
                     "done": s["index"] < gs.apt_target_stage,
                     "current": s["index"] == gs.apt_target_stage,

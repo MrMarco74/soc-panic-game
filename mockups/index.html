@@ -11,17 +11,24 @@
     <div class="page-wrapper">
       <div class="inner inner--lobby">
         <!-- LOGO -->
-        <img
-          src="images/socpanic_logo_small.png"
-          alt="SOC-PANIC"
-          class="lobby-logo"
-          style="
-            border: 2px solid #f28c28;
-            border-radius: 16px;
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.5);
-          "
-        />
+        <!-- LOGO -->
+        <div id="lobby-logo-container" class="logo-container">
+          <img
+            src="images/socpanic_logo_small.png"
+            alt="SOC-PANIC"
+            class="lobby-logo"
+            style="
+              border: 2px solid #f28c28;
+              border-radius: 16px;
+              padding: 8px;
+              background: rgba(0, 0, 0, 0.5);
+              width: 100%;
+              max-width: 300px;
+              display: block;
+              margin: 0 auto;
+            "
+          />
+        </div>
 
         <h1 style="text-align: center; font-size: 1.3rem; margin: 8px 0 4px">
           SOC-PANIC Digital
@@ -75,12 +82,12 @@
             <div class="role-card-title">APT Team</div>
             <div class="role-card-desc">Infiltriere das Ziel</div>
           </div>
-          <div class="role-card role-card--gm" id="role-gm">
+          <div class="role-card role-card--gm" id="role-gm" style="display: none;">
             <div class="role-card-icon">&#127918;</div>
             <div class="role-card-title">GameMaster</div>
             <div class="role-card-desc">Leite das Spiel</div>
           </div>
-          <div class="role-card role-card--cyrem" id="role-cyrem">
+          <div class="role-card role-card--cyrem" id="role-cyrem" style="display: none;">
             <div class="role-card-icon">&#127891;</div>
             <div class="role-card-title">CYREM</div>
             <div class="role-card-desc">Training &amp; Szenarien</div>
@@ -182,9 +189,9 @@
 
     <script src="js/qrcode.min.js"></script>
 
-    <script src="js/api.js"></script>
-    <script src="js/renderer.js"></script>
-    <script src="js/demo.js"></script>
-    <script src="js/game.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/renderer.js?v=2"></script>
+    <script src="js/demo.js?v=2"></script>
+    <script src="js/game.js?v=2"></script>
   </body>
 </html>

@@ -3,6 +3,9 @@
    Wires api.js + renderer.js for live gameplay
    =================================================== */
 
+const VERSION = "v2.0.3";
+console.log("SOC-PANIC Digital Game Client - ", VERSION);
+
 (function () {
   'use strict';
 
@@ -71,7 +74,7 @@
         break;
 
       case 'card_played':
-        renderer.renderCardPlayedNotification(msg.data, currentState);
+        renderer.renderCardPlayedNotification(currentState, msg.data);
         break;
 
       case 'counter_result':
@@ -128,6 +131,8 @@
         if (joinBtn) joinBtn.classList.remove('active');
         if (createPanel) createPanel.classList.remove('hidden');
         if (joinPanel) joinPanel.classList.add('hidden');
+        // Unlock player roles
+        document.querySelectorAll('.role-card--soc, .role-card--apt').forEach(c => c.classList.remove('locked'));
       });
     }
 
@@ -137,6 +142,8 @@
         if (createBtn) createBtn.classList.remove('active');
         if (joinPanel) joinPanel.classList.remove('hidden');
         if (createPanel) createPanel.classList.add('hidden');
+        // Lock player roles - join code will handle selection/locking
+        document.querySelectorAll('.role-card--soc, .role-card--apt').forEach(c => c.classList.add('locked'));
       });
     }
 
@@ -145,8 +152,27 @@
     var isMarco = urlParams.get('marco') === 'true';
     var joinCodeIdx = urlParams.get('join');
     var hostRoleIdx = urlParams.get('hostRole');
-
-    // Auto-fill Join Code if present
+    
+    // Show GM/CYREM only if marco
+    if (isMarco) {
+      var gmCard = document.getElementById('role-gm');
+      var cyremCard = document.getElementById('role-cyrem');
+      if (gmCard) gmCard.style.display = 'flex';
+      if (cyremCard) cyremCard.style.display = 'flex';
+    } else {
+      // Ensure they stay locked just in case
+      var roleGm = document.getElementById('role-gm');
+      var roleCyrem = document.getElementById('role-cyrem');
+      if (roleGm) {
+          roleGm.classList.add('locked');
+          roleGm.style.display = 'none';
+      }
+      if (roleCyrem) {
+          roleCyrem.classList.add('locked');
+          roleCyrem.style.display = 'none';
+      }
+    }
+ // Auto-fill Join Code if present
     if (joinCodeIdx) {
       if (joinBtn) joinBtn.classList.add('active');
       if (createBtn) {
@@ -176,34 +202,26 @@
     }
     
 
-    var roleGm = document.getElementById('role-gm');
-    var roleCyrem = document.getElementById('role-cyrem');
-
-    if (!isMarco) {
-      if (roleGm) roleGm.classList.add('locked');
-      if (roleCyrem) roleCyrem.classList.add('locked');
-    }
+    // Admin roles are handled above during initialization based on isMarco
 
     // Role Locking based on Host Role
     if (hostRoleIdx) {
-      // Logic: If host is SOC, lock SOC card. If host is APT, lock APT card.
-      // Auto-select the OTHER role.
+      // When joining via invite, auto-select the opposing role and lock all cards
       var targetRole = (hostRoleIdx === 'SOC') ? 'APT' : (hostRoleIdx === 'APT' ? 'SOC' : null);
-      
-      if (hostRoleIdx === 'SOC') {
-        var socCard = document.querySelector('.role-card--soc');
-        if (socCard) socCard.classList.add('locked');
-      } else if (hostRoleIdx === 'APT') {
-        var aptCard = document.querySelector('.role-card--apt');
-        if (aptCard) aptCard.classList.add('locked');
-      }
 
       // Auto-select target role
       if (targetRole) {
          selectedRole = targetRole;
          var targetCard = document.querySelector('.role-card--' + targetRole.toLowerCase());
-         if (targetCard) targetCard.classList.add('selected');
+         if (targetCard) {
+           targetCard.classList.add('selected');
+         }
       }
+
+      // Lock all role cards so the joiner cannot change the auto-assigned role
+      document.querySelectorAll('.role-card').forEach(function (c) {
+        c.classList.add('locked');
+      });
     }
 
     document.querySelectorAll('.role-card').forEach(function (card) {
@@ -240,33 +258,13 @@
         try {
           startBtn.disabled = true;
           startBtn.textContent = 'Erstelle...';
-          var data = await api.createRoom(name, selectedRole);
-
-          // Show room code container
-          var codeDisplay = document.getElementById('lobby-code-display');
-          if (codeDisplay) codeDisplay.classList.remove('hidden');
-
-          // Update room code text
-          var codeEl = createPanel.querySelector('.game-code');
-          if (codeEl) codeEl.textContent = data.room_code;
-
-          // Change button to "Start Game"
-          startBtn.textContent = 'Spiel starten';
-          startBtn.disabled = false;
-          startBtn.onclick = async function () {
-            try {
-              await api.startGame();
-              api.connect();
-            } catch (e) {
-              showError(e.message);
-            }
-          };
+          await api.createRoom(name, selectedRole);
 
           // Connect WebSocket to see lobby updates
           api.connect();
         } catch (e) {
           startBtn.disabled = false;
-          startBtn.textContent = 'Spiel starten';
+          startBtn.textContent = 'Erstellen';
           showError(e.message);
         }
       });
@@ -274,6 +272,106 @@
 
     // Join game button
     var joinSubmitBtn = joinPanel ? joinPanel.querySelector('.phase-btn') : null;
+    var joinCodeInput = joinPanel ? joinPanel.querySelector('.lobby-input') : null;
+
+    if (joinCodeInput) {
+      joinCodeInput.addEventListener('input', async function () {
+        var code = joinCodeInput.value.trim().toUpperCase();
+        if (code.length === 6) {
+           try {
+              var roomData = await api.getRoom(code);
+              updateRoleLocks(roomData);
+           } catch (e) {
+              console.log('Room not found or error fetching:', e.message);
+              // Reset locks if code is invalid
+              resetRoleLocks();
+           }
+        } else {
+           resetRoleLocks();
+        }
+      });
+      
+      // If code is already filled (via URL), trigger it
+      if (joinCodeInput.value.length === 6) {
+        // Delay slightly to ensure role cards are rendered/available if dynamic
+        setTimeout(() => {
+          joinCodeInput.dispatchEvent(new Event('input'));
+        }, 100);
+      }
+    }
+
+    function updateRoleLocks(data) {
+       var players = data.players || [];
+       var counts = { SOC: 0, APT: 0, GM: 0, CYREM: 0 };
+       players.forEach(p => { counts[p.role]++; });
+
+       var socFull = counts.SOC >= 4;
+       var aptFull = counts.APT >= 1;
+       var gmTaken = counts.GM >= 1;
+       var cyremTaken = counts.CYREM >= 1;
+
+       // Use actual presence (>= 1) for auto-select, not max-limit thresholds
+       var hasSoc = counts.SOC >= 1;
+       var hasApt = counts.APT >= 1;
+
+       var roles = [
+          { key: 'SOC', el: document.querySelector('.role-card--soc'), taken: socFull },
+          { key: 'APT', el: document.querySelector('.role-card--apt'), taken: aptFull },
+          { key: 'GM', el: document.getElementById('role-gm'), taken: gmTaken },
+          { key: 'CYREM', el: document.getElementById('role-cyrem'), taken: cyremTaken }
+       ];
+
+        roles.forEach(r => {
+          if (!r.el) return;
+          if (r.taken) {
+             r.el.classList.add('locked');
+             if (selectedRole === r.key) {
+                selectedRole = null;
+                r.el.classList.remove('selected');
+             }
+          } else {
+             r.el.classList.remove('locked');
+          }
+        });
+
+        // Auto-selection for joiners: if one side has players, auto-select the other
+        if (hasSoc && !hasApt) {
+           selectedRole = 'APT';
+           var aptCard = document.querySelector('.role-card--apt');
+           var socCard = document.querySelector('.role-card--soc');
+           if (aptCard) {
+              aptCard.classList.add('selected');
+              aptCard.classList.remove('locked');
+           }
+           if (socCard) socCard.classList.add('locked');
+           setTimeout(() => {
+              document.querySelectorAll('.role-card').forEach(c => c.classList.add('locked'));
+           }, 100);
+        } else if (hasApt && !hasSoc) {
+           selectedRole = 'SOC';
+           var socCard = document.querySelector('.role-card--soc');
+           var aptCard = document.querySelector('.role-card--apt');
+           if (socCard) {
+              socCard.classList.add('selected');
+              socCard.classList.remove('locked');
+           }
+           if (aptCard) aptCard.classList.add('locked');
+           setTimeout(() => {
+              document.querySelectorAll('.role-card').forEach(c => c.classList.add('locked'));
+           }, 100);
+        }
+    }
+
+    function resetRoleLocks() {
+       document.querySelectorAll('.role-card').forEach(card => {
+          // Keep GM/CYREM locked if not marco
+          if (card.id === 'role-gm' || card.id === 'role-cyrem') {
+             if (!isMarco) return;
+          }
+          card.classList.remove('locked');
+       });
+    }
+
     if (joinSubmitBtn) {
       joinSubmitBtn.addEventListener('click', async function () {
         var nameInput = document.querySelector('.lobby-form .lobby-input');
@@ -282,7 +380,7 @@
         var code = codeInput ? codeInput.value.trim().toUpperCase() : '';
         if (!name) { showError('Bitte Namen eingeben'); return; }
         if (!code) { showError('Bitte Spielcode eingeben'); return; }
-        if (!selectedRole) { showError('Bitte Rolle wahlen'); return; }
+        if (!selectedRole) { showError('Bitte Rolle wählen'); return; }
 
         try {
           joinSubmitBtn.disabled = true;
@@ -384,36 +482,7 @@
   // ── DICE PROMPT ────────────────────────────────
 
   function showDicePrompt() {
-    var overlay = document.getElementById('card-overlay');
-    if (!overlay) return;
-    var slot = overlay.querySelector('.overlay-card-slot');
-    if (slot) {
-      slot.innerHTML = '<div class="counter-prompt">' +
-        '<h2>Wurfel werfen!</h2>' +
-        '<div class="dice-result" style="font-size:4rem;text-align:center;margin:16px 0;">?</div>' +
-        '<button class="phase-btn phase-btn--primary" style="width:100%;" id="roll-dice-btn">Wurfel</button>' +
-        '</div>';
-    }
-    overlay.classList.add('active');
-
-    var rollBtn = document.getElementById('roll-dice-btn');
-    var resultEl = slot ? slot.querySelector('.dice-result') : null;
-    if (rollBtn) {
-      rollBtn.addEventListener('click', function () {
-        rollBtn.disabled = true;
-        rollBtn.textContent = '...';
-        // Animate random numbers while waiting for server result
-        var interval = setInterval(function () {
-          var val = Math.floor(Math.random() * 6) + 1;
-          if (resultEl) resultEl.textContent = val;
-        }, 80);
-        // Send roll to server — the dice_result event will show the real value
-        api.rollDice();
-        // Stop animation after a short delay; server result arrives via dice_result event
-        setTimeout(function () { clearInterval(interval); }, 1000);
-        rollBtn.textContent = 'Geworfen!';
-      });
-    }
+    renderer.showDiceOverlay();
   }
 
   // ── COUNTER CARD SELECTION ─────────────────────

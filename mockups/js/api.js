@@ -65,8 +65,10 @@ class GameAPI {
     return await res.json();
   }
 
-  async getRoom() {
-    const res = await fetch(`${this.baseUrl}/api/rooms/${this.roomCode}`);
+  async getRoom(code) {
+    const c = code || this.roomCode;
+    if (!c) throw new Error('No room code provided');
+    const res = await fetch(`${this.baseUrl}/api/rooms/${c}`);
     if (!res.ok) throw new Error('Room not found');
     return await res.json();
   }
@@ -91,6 +93,8 @@ class GameAPI {
     this.playerId = playerId || this.playerId;
     this.token = token || this.token;
 
+    console.log('API connect request:', { roomCode: this.roomCode, playerId: this.playerId });
+
     if (!this.roomCode || !this.playerId || !this.token) {
       console.error('Missing connection parameters');
       return;
@@ -99,6 +103,7 @@ class GameAPI {
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${proto}//${window.location.host}/ws/${this.roomCode}/${this.playerId}?token=${this.token}`;
 
+    console.log('Opening WebSocket at:', wsUrl);
     this.ws = new WebSocket(wsUrl);
 
     this.ws.onopen = () => {
@@ -118,12 +123,14 @@ class GameAPI {
 
     this.ws.onerror = (err) => {
       console.error('WebSocket error', err);
+      this._handleDisconnect();
     };
   }
 
   send(type, data) {
+    console.log('API sending:', { type, data });
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      console.error('WebSocket not connected');
+      console.error('WebSocket not connected or not open. readyState:', this.ws ? this.ws.readyState : 'no_ws');
       return;
     }
     this.ws.send(JSON.stringify({ type, data: data || {} }));
@@ -143,6 +150,18 @@ class GameAPI {
     this.send('play_card', { card_instance_id: cardInstanceId });
   }
 
+  playCardFacedown(cardInstanceId) {
+    this.send('play_card_facedown', { card_instance_id: cardInstanceId });
+  }
+
+  activateFacedownCard(cardInstanceId) {
+    this.send('activate_facedown', { card_instance_id: cardInstanceId });
+  }
+
+  resolveDice() {
+    this.send('dice_roll', {});
+  }
+
   advanceStage() {
     this.send('advance_stage', {});
   }
@@ -155,8 +174,12 @@ class GameAPI {
     this.send('decline_counter', {});
   }
 
-  rollDice() {
-    this.send('dice_roll', {});
+  passTurn() {
+    this.send('decline_counter', {});
+  }
+
+  useEmergencyCredit() {
+    this.send('use_emergency_credit', {});
   }
 
   advancePhase() {

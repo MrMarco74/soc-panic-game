@@ -3,6 +3,7 @@ from typing import Optional
 
 
 COUNTER_SLUG_MAP = {
+    # Existing mappings
     "edr": "edr-endpoint-detection-response",
     "awareness": "awareness-training-plattform",
     "inventory scanner": "asset-inventory-scanner",
@@ -20,6 +21,30 @@ COUNTER_SLUG_MAP = {
     "ich kümmere mich drum": "ich-kuemmere-mich-drum",
     "ich kummere mich drum": "ich-kuemmere-mich-drum",
     "keine": None,
+    # Tool cards that exist but were missing from map
+    "password auditor": "password-auditor",
+    "patch automation": "patch-automation",
+    "siem integration": "siem-integration",
+    "dns monitoring": "dns-monitoring-suite",
+    "backup integrity checker": "backup-integrity-checker",
+    "firewall optimizer": "firewall-rule-optimizer",
+    "network segmentation": "network-segmentation-manager",
+    # New tool cards added for these counters
+    "ad audit": "ad-audit-tool",
+    "access review": "access-review-platform",
+    "application whitelisting": "application-whitelisting",
+    "bitlocker policy": "bitlocker-policy-enforcer",
+    "change management": "change-management-system",
+    "credential manager": "credential-manager",
+    "dlp": "data-loss-prevention-dlp",
+    "endpoint protection": "endpoint-protection-suite",
+    "hardening guide": "hardening-guide",
+    "mfa enforcement": "mfa-enforcement-tool",
+    "pentest": "pentest-as-a-service",
+    "secret scanner": "secret-scanner",
+    "zero trust gateway": "zero-trust-gateway",
+    # Special mechanic counters (fallback to title matching)
+    "emergency-fund (falls vorhanden)": None,
 }
 
 

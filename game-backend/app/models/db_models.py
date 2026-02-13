@@ -44,6 +44,7 @@ class Card(Base):
     rarity = Column(String, nullable=True)
     slug = Column(String, nullable=True)
     requires_target = Column(Boolean, default=False)
+    effects = Column(JSON, nullable=True, default=list)
 
 
 class CyremScenario(Base):

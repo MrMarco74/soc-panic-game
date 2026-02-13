@@ -17,8 +17,9 @@ from app.ws.broadcaster import manager
 logger = logging.getLogger("recorder")
 
 RECORDED_ACTIONS = frozenset({
-    "play_card", "buy_card", "advance_phase", "advance_stage",
-    "choose_target", "counter", "decline_counter", "dice_roll", "discard",
+    "play_card", "play_card_facedown", "activate_facedown", "buy_card",
+    "advance_phase", "advance_stage", "choose_target", "counter",
+    "decline_counter", "dice_roll", "discard",
 })
 
 router = APIRouter()
@@ -112,8 +113,10 @@ async def websocket_endpoint(
                     if result and result.get("error"):
                         await ws.send_json({"type": "error", "data": result})
                     else:
-                        # Broadcast updated state after any state change
-                        await manager.broadcast_state(db, room_code)
+                        # Broadcast updated state using a fresh session to avoid
+                        # stale identity-map objects from expire_on_commit=False
+                        async with async_session_factory() as broadcast_db:
+                            await manager.broadcast_state(broadcast_db, room_code)
 
                         # Send specific events
                         if result:
@@ -132,8 +135,11 @@ async def websocket_endpoint(
                                     room_code, "counter_result",
                                     {"countered": True, "card": result.get("counter_card")}
                                 )
-                except ValueError as e:
-                    await ws.send_json({"type": "error", "data": {"message": str(e)}})
+                except Exception as e:
+                    import traceback
+                    print(f"CRITICAL ERROR in WebSocket message handler: {e}")
+                    traceback.print_exc()
+                    await ws.send_json({"type": "error", "data": {"message": f"Internal server error: {str(e)}"}})
 
     except WebSocketDisconnect:
         manager.disconnect(room_code, player_id)
@@ -194,7 +200,10 @@ async def _handle_message(
     elif msg_type == "buy_card":
         category = msg_data.get("category")
         card = await engine.buy_card(gs.id, pid, category)
-        return {"card": card}
+        result = {"card": card}
+        if card.get("game_over"):
+            result["game_over"] = card["game_over"]
+        return result
 
     elif msg_type == "play_card":
         card_instance_id = msg_data.get("card_instance_id")
@@ -211,6 +220,16 @@ async def _handle_message(
             })
         return result
 
+    elif msg_type == "play_card_facedown":
+        card_instance_id = msg_data.get("card_instance_id")
+        result = await engine.play_card_facedown(gs.id, pid, card_instance_id)
+        return result
+
+    elif msg_type == "activate_facedown":
+        card_instance_id = msg_data.get("card_instance_id")
+        result = await engine.activate_facedown_card(gs.id, pid, card_instance_id)
+        return result
+
     elif msg_type == "advance_stage":
         target_stage = msg_data.get("target_stage")
         return await engine.advance_stage(gs.id, pid, target_stage)
@@ -224,13 +243,16 @@ async def _handle_message(
 
     elif msg_type == "dice_roll":
         roll = msg_data.get("roll")
-        result = await engine.resolve_dice(gs.id, roll)
+        result = await engine.resolve_dice(gs.id, roll, player_id=pid)
         await manager.broadcast_event(room_code, "dice_result", result)
         return result
 
     elif msg_type == "discard":
         card_ids = msg_data.get("card_instance_ids", [])
         return await engine.discard_cards(gs.id, pid, card_ids)
+
+    elif msg_type == "use_emergency_credit":
+        return await engine.use_emergency_credit(gs.id, pid)
 
     elif msg_type == "cyrem_select":
         scenario_id = msg_data.get("scenario_id")
@@ -277,7 +299,9 @@ async def _handle_message(
         # Check if all players are ready (need at least SOC + APT)
         from sqlalchemy.orm import selectinload
         room_result = await db.execute(
-            select(Room).where(Room.room_code == room_code).options(selectinload(Room.players))
+            select(Room).where(Room.room_code == room_code)
+            .options(selectinload(Room.players))
+            .with_for_update()
         )
         fresh_room = room_result.scalar_one()
         players = fresh_room.players
@@ -291,7 +315,6 @@ async def _handle_message(
             engine = GameEngine(db, settings)
             await engine.setup_game(fresh_room.id)
             await db.commit()
-            await manager.broadcast_state(db, room_code)
 
             # Start recording
             gs_q = await db.execute(
@@ -300,9 +323,11 @@ async def _handle_message(
             gs_for_rec = gs_q.scalar_one_or_none()
             if gs_for_rec:
                 player_ids = [str(p.id) for p in players if p.role in ("SOC", "APT")]
+                print(f"DEBUG: Starting recorder for game {gs_for_rec.id}")
                 await recorder.start_game(
                     str(gs_for_rec.id), room_code, player_ids
                 )
+                print("DEBUG: Recorder started.")
 
             return {"auto_started": True}
 
