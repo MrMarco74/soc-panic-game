@@ -1,0 +1,2325 @@
+/* ===================================================
+   SOC-PANIC Digital Game – Dynamic UI Renderer
+   =================================================== */
+
+const STRINGS = {
+  phases: {
+    BUDGET: { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die nächste Phase.', title: 'Einkommen' },
+    SHOP:   { icon: '&#128722;', text: 'Shop geöffnet: Karte wählen.', title: 'Karten kaufen', description: 'Öffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.' },
+    ACTION: { icon: '&#9889;',   text: 'Aktionsphase.', title: 'Karte spielen', description: 'Tippe auf eine Handkarte und wähle «Karte spielen» im Detail-Popup.' },
+    CLEANUP:{ icon: '&#128465;', text: 'Aufräumen: Max 7 Handkarten.', title: 'Aufräumen', description: 'Wirf überschüssige Karten ab (max 7 Handkarten).' },
+  },
+  actions: {
+    soc_hidden: { icon: '&#128737;', title: 'Zug: SOC – Verdeckt legen', text: 'Lege deine Verteidigungskarten verdeckt ab. Tippe auf eine Handkarte und wähle «Verdeckt legen».', wait: 'Zug: SOC legt verdeckt', wait_text: 'Das SOC-Team legt Verteidigungskarten verdeckt ab. Warte auf deinen Zug.' },
+    apt_attack: { icon: '&#128128;', title: 'Zug: APT – Angriff', text: 'Spiele deine Angriffskarten! Tippe auf eine Handkarte und wähle «Karte spielen».', wait: 'Zug: APT greift an', wait_text: 'Das APT-Team spielt Angriffskarten. Warte auf deinen Gegenzug.' },
+    soc_react:  { icon: '&#128737;', title: 'Zug: SOC – Reaktion', text: 'Reagiere auf den Angriff! Aktiviere verdeckte Karten oder spiele Handkarten.', wait: 'Zug: SOC reagiert', wait_text: 'Das SOC-Team reagiert auf deinen Angriff. Warte auf die Auflösung.' },
+    resolve:    { icon: '&#9889;',  title: 'Auflösung', text: 'Effekte werden aufgelöst.' },
+  },
+  buttons: {
+    ready: 'Bereit!',
+    ready_wait: 'Bereit! (warte auf andere...)',
+    waiting_start: 'Das Spiel startet, wenn alle bereit sind.',
+    next_phase: 'Nächste Phase &#9654;',
+    end_game: 'Spiel beenden',
+    confirm_end: 'Spiel wirklich beenden?',
+    pass_turn: 'Mache nichts (Passen)',
+    roll_dice: 'Würfeln',
+    rolling: 'Wird geworfen...',
+    play_card: 'Karte spielen',
+    play_facedown: 'Verdeckt legen (Phase 3a)',
+    activate: 'Aktivieren',
+    discard_select: 'Auswählen zum Abwerfen',
+    confirm_discard: 'Ausgewählte Karten abwerfen',
+  },
+  shop: {
+    title: 'Shop – Karten kaufen',
+    defense: 'Defense',
+    tools: 'Tools',
+    apt_tools: 'APT Tools',
+    insider: 'Insider/Bug',
+    events: 'Events',
+    management: 'Management',
+  },
+  panels: {
+    hand: 'Handkarten',
+    discard_warning: ' — Abwerfen!',
+    active_effects: 'Aktive Effekte',
+    active_modifiers: 'Aktive Modifikatoren',
+    target: 'Ziel wählen',
+    synergy: 'Synergie-Kette',
+    log: 'Spielprotokoll',
+    scenario: 'Szenario wählen',
+    notes: 'Notizen',
+    active_scenario: 'Aktives Szenario',
+  },
+  endscreen: {
+    major_breach: 'MAJOR BREACH',
+    containment: 'CONTAINMENT',
+    stats: 'Spielstatistiken',
+    rounds: 'Runden gespielt',
+    new_game: 'Neues Spiel',
+    back_lobby: 'Zurück zur Lobby',
+  },
+  log_keywords: {
+    buy: ['kauft', 'gekauft'],
+    play: ['spielt', 'setzt', 'Synergie', 'verliert', 'gewinnt', 'aktiviert'],
+    counter: ['kontert', 'Konter', 'Schadensreduktion', 'Immunität'],
+    ignore: ['Phase gestartet', 'Phase beginnt', 'Phase beendet'],
+    budget: 'Budget',
+  },
+  notifications: {
+    play_card: 'spielt eine Karte!',
+    dismiss: 'Gelesen',
+    dice_result: 'Ergebnis!',
+    dice_roll_req: 'Wurf erforderlich!',
+    rolling_dice: 'Würfel werfen!',
+    roll_now: 'Würfeln!',
+    opponent_rolling: 'Gegner würfelt...',
+  },
+  effects: {
+    soc_damage: 'SOC verliert {amount} Punkte',
+    soc_gain: 'SOC gewinnt {amount} Punkte',
+    point_change: '{target} {sign}{amount} Punkte',
+    synergy_bonus: 'Synergie-Bonus: +{amount}',
+    cost_mod: 'Kostenmodifikator: x{factor}',
+    dice_req: 'Würfelwurf erforderlich',
+    negated: '❌ Effekt negiert!',
+    prevented: '🚫 Karte verhindert!',
+    negate_next: '⚡ Nächste {card_type}-Karte wird negiert',
+    damage_red: '🛡️ Schadensreduktion: {value}',
+    damage_imm: '🛡️ Nächster Angriff: kein Punktverlust',
+    prevent_card: '🚫 Verhindert nächste {card_type}-Karte',
+    reveal: '🔍 Karte aufgedeckt!',
+    extra_play: '⏩ Extra-Zug!',
+    skip_turn: '⏸️ {target} muss aussetzen',
+    discard: '🗑️ {target} wirft {card_type}-Karte ab',
+    draw: '🃏 {count} Karte(n) gezogen',
+    peek: '👁️ Oberste {deck}-Karte angesehen',
+    remove: '✖ {count} {card_type}-Karte(n) entfernt',
+    damage_bonus: '💥 +{amount} Bonusschaden',
+    stage_advance: '⬆️ Stage {stage} erreichbar',
+  }
+};
+
+/**
+ * SoundManager handles loading and playing game audio.
+ */
+class SoundManager {
+  constructor() {
+    this.muted = localStorage.getItem('soc_panic_muted') === 'true';
+    this.volume = 0.5;
+    this.sounds = {};
+    this.initialized = false;
+    this.lobbyMusic = null;
+    this._lobbyMusicPlaying = false;
+    this.manifest = {
+      // UI
+      'click':        'audio/EPIDEMIC/click.ogg',
+      'draw':         'audio/EPIDEMIC/draw.ogg',
+      'notification': 'audio/EPIDEMIC/notification.ogg',
+      // GAME
+      'buy':          'audio/EPIDEMIC/buy.ogg',
+      'play':         'audio/EPIDEMIC/play.ogg',
+      'phase':        'audio/EPIDEMIC/phase.ogg',
+      'dice_roll':    'audio/EPIDEMIC/dice_roll.ogg',
+      'dice_pos':     'audio/EPIDEMIC/dice_pos.ogg',
+      'dice_neg':     'audio/EPIDEMIC/dice_neg.ogg',
+      'discard':      'audio/EPIDEMIC/discard.ogg',
+      // EFFECTS
+      'damage':       'audio/EPIDEMIC/damage.ogg',
+      'gain':         'audio/EPIDEMIC/gain.ogg',
+      'counter':      'audio/EPIDEMIC/counter.ogg',
+      'blocked':      'audio/EPIDEMIC/blocked.ogg',
+      'synergy':      'audio/EPIDEMIC/synergy.ogg',
+      // WIN/LOSE
+      'game_won':     'audio/EPIDEMIC/game_won.ogg',
+      'game_lost':    'audio/EPIDEMIC/game_lost.ogg',
+    };
+  }
+
+  init() {
+    if (this.initialized) return;
+
+    // Create audio elements for each sound effect
+    for (const [key, path] of Object.entries(this.manifest)) {
+      const audio = new Audio(path);
+      audio.volume = this.volume;
+      this.sounds[key] = audio;
+    }
+
+    // Lobby background music (looping, lower volume)
+    this.lobbyMusic = new Audio('audio/EPIDEMIC/lobby_sound.ogg');
+    this.lobbyMusic.loop = true;
+    this.lobbyMusic.volume = 0.7 * this.volume;
+
+    this.initialized = true;
+    console.log('SoundManager initialized');
+  }
+
+  play(key) {
+    if (this.muted || !this.initialized) return;
+    const sound = this.sounds[key];
+    if (sound) {
+      // Clone for overlapping plays of same sound
+      const clone = sound.cloneNode();
+      clone.volume = this.volume;
+      clone.play().catch(e => console.warn('Audio play failed:', e));
+    }
+  }
+
+  startLobbyMusic() {
+    if (!this.initialized || this._lobbyMusicPlaying) return;
+    this._lobbyMusicPlaying = true;
+    if (!this.muted && this.lobbyMusic) {
+      this.lobbyMusic.currentTime = 0;
+      this.lobbyMusic.play().catch(() => {});
+    }
+  }
+
+  stopLobbyMusic() {
+    this._lobbyMusicPlaying = false;
+    if (this.lobbyMusic) {
+      this.lobbyMusic.pause();
+      this.lobbyMusic.currentTime = 0;
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    localStorage.setItem('soc_panic_muted', this.muted);
+    if (this.lobbyMusic) {
+      if (this.muted) {
+        this.lobbyMusic.pause();
+      } else if (this._lobbyMusicPlaying) {
+        this.lobbyMusic.play().catch(() => {});
+      }
+    }
+    return this.muted;
+  }
+}
+
+const gameSounds = new SoundManager();
+window.gameSounds = gameSounds;
+
+class GameRenderer {
+  constructor() {
+    this.panelStates = {
+      'shop-panel': true // default collapsed
+    };
+    this._currentView = null;
+  }
+
+  togglePanel(id) {
+    this.panelStates[id] = !this.panelStates[id];
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.toggle('collapsed', this.panelStates[id]);
+    }
+  }
+
+  renderState(state) {
+    if (!state) return;
+    
+    // Initialize sound manager on first state update (user interaction)
+    gameSounds.init();
+
+    // Sound Logic: Detect changes from previous state
+    if (this.lastState) {
+      // Phase changed
+      if (this.lastState.phase !== state.phase) {
+        gameSounds.play('phase');
+      }
+      
+      // Points changed (Damage vs Gain)
+      const prevPoints = this.lastState.my_player ? this.lastState.my_player.points : 0;
+      const currPoints = state.my_player ? state.my_player.points : 0;
+      if (currPoints < prevPoints) {
+        gameSounds.play('damage');
+        const diff = prevPoints - currPoints;
+        if (diff >= 5) {
+          this._triggerScreenShake();
+        }
+      } else if (currPoints > prevPoints) {
+        gameSounds.play('gain');
+      }
+
+      // Check for synergy in log
+      const prevLogLen = this.lastState.log ? this.lastState.log.length : 0;
+      const currLog = state.log || [];
+      if (currLog.length > prevLogLen) {
+        const lastEntry = currLog[currLog.length - 1];
+        if (lastEntry && lastEntry.message && lastEntry.message.includes('Synergie')) {
+          gameSounds.play('synergy');
+        }
+      }
+
+      // Check for card draws
+      const prevHand = this.lastState.my_player ? this.lastState.my_player.hand_count : 0;
+      const currHand = state.my_player ? state.my_player.hand_count : 0;
+      if (currHand > prevHand && state.phase !== 'SHOP') { // Skip shop (already has buy sound)
+        gameSounds.play('draw');
+      }
+    }
+
+    this.currentState = state;
+    this.lastState = JSON.parse(JSON.stringify(state)); // Deep copy for next compare
+
+    if (state.status === 'LOBBY') {
+      gameSounds.startLobbyMusic();
+      this.renderLobby(state);
+      this._initListeners(state);
+      return;
+    }
+
+    // Handle LOADING state (game_state not yet loaded on server)
+    if (state.phase === 'LOADING') {
+      gameSounds.stopLobbyMusic();
+      const c = document.getElementById('game-container') || document.body;
+      c.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:80vh;color:#aaa;font-size:1.2rem;">Spiel wird geladen…</div>`;
+      return;
+    }
+
+    // Stop lobby music once we leave the lobby
+    gameSounds.stopLobbyMusic();
+
+    if (state.phase === 'GAME_OVER') {
+      this.renderEndscreen(state);
+      return;
+    }
+
+    const role = state.my_player ? state.my_player.role : 'SOC';
+
+    // Spectator mode: delegate to appropriate view with read-only overlay
+    if (state.is_spectator || role === 'SPECTATOR') {
+      this.renderSpectator(state);
+      return;
+    }
+
+    const switched = state.my_player ? state.my_player.switched_to_apt : false;
+    const effectiveRole = switched ? 'APT' : role;
+
+    if (effectiveRole === 'SOC') this.renderSOC(state);
+    else if (effectiveRole === 'APT') this.renderAPT(state);
+    else if (role === 'GM') this.renderGM(state);
+    else if (role === 'CYREM') this.renderCYREM(state);
+  }
+
+  // ── LOBBY ──────────────────────────────────────
+
+  renderLobby(state) {
+    const inner = document.querySelector('.inner--lobby');
+    console.log('Renderer: renderLobby called', { innerExists: !!inner, roomCode: state.room_code });
+    if (!inner) return;
+
+    const players = state.players || [];
+    const myId = state.my_player ? state.my_player.id : null;
+    const me = players.find(p => p.id === myId);
+    const iAmReady = me ? me.ready : false;
+
+    const playerListHTML = players.map(p => {
+      const readyIcon = p.ready ? ' \u2705' : ' \u23F3';
+      return `<div class="pill pill--${p.role.toLowerCase()}" style="flex:1 1 45%; margin:2px;">
+        <span class="pill-label">${p.role}</span>
+        <span class="pill-value">${this._esc(p.name)}${readyIcon}</span>
+      </div>`;
+    }).join('');
+
+    const lobbyCreate = document.getElementById('lobby-create');
+    if (lobbyCreate && state.room_code) {
+      const codeEl = lobbyCreate.querySelector('.game-code');
+      if (codeEl) codeEl.textContent = state.room_code;
+    }
+
+    // Aggressive UI cleanup once in lobby
+    const selectorsToHide = [
+      '.lobby-btn-group', 
+      // '.lobby-logo',  <-- Keep logo visible!
+      'h1', 
+      'h1', 
+      'p[style*="opacity: 0.6"]',
+      '#demo-start-btn',
+      '.lobby-form',
+      '.role-picker',
+      '.section-title'
+    ];
+    
+    selectorsToHide.forEach(sel => {
+        document.querySelectorAll(sel).forEach(el => {
+            // SKIP the logo container and the image inside it
+            if (el.id === 'lobby-logo-container' || el.closest('#lobby-logo-container')) {
+                return;
+            }
+
+            // Only hide header-ish h1/p, not the ones in the lobby display
+            if (el.tagName === 'H1' || (el.tagName === 'P' && el.textContent.includes('Card Game'))) {
+                 el.style.display = 'none';
+            } else if (!el.closest('#lobby-code-display') && !el.closest('#player-list')) {
+                 el.style.display = 'none';
+            }
+        });
+    });
+
+    // Force logo visible
+    document.querySelectorAll('.lobby-logo').forEach(el => el.style.display = 'block');
+
+    // Ensure the create/join panels themselves are handled correctly
+    const createPanel = document.getElementById('lobby-create');
+    const joinPanel = document.getElementById('lobby-join');
+
+    if (createPanel) {
+        createPanel.style.display = 'block';
+        createPanel.style.marginTop = '0';
+        // Hide the "Lobby erstellen" button specifically
+        const createBtn = createPanel.querySelector('.phase-btn--primary');
+        if (createBtn) createBtn.style.display = 'none';
+    }
+    if (joinPanel) joinPanel.style.display = 'none';
+
+    // Show room code display
+    const codeDisplay = document.getElementById('lobby-code-display');
+    if (codeDisplay) {
+      codeDisplay.classList.remove('hidden');
+      codeDisplay.style.cssText = 'display: block !important;';
+    }
+
+    // Update player list area
+    let playerArea = document.getElementById('player-list');
+    if (!playerArea) {
+      playerArea = document.createElement('div');
+      playerArea.id = 'player-list';
+      const footer = inner.querySelector('.game-footer');
+      if (footer) inner.insertBefore(playerArea, footer);
+      else inner.appendChild(playerArea);
+    }
+    const myRole = state.my_player ? state.my_player.role : '';
+    const isSpectator = myRole === 'SPECTATOR';
+
+    const readySection = isSpectator
+      ? `<div class="spectator-lobby-msg" style="text-align:center;padding:16px;font-size:1.1rem;opacity:0.8;margin-top:16px;">
+           &#128065; Du bist Zuschauer &mdash; das Spiel startet, wenn SOC und APT bereit sind.
+         </div>`
+      : `<button class="phase-btn ${iAmReady ? 'phase-btn--soc' : 'phase-btn--primary'}"
+              style="width:100%;padding:16px;font-size:1.2rem;font-weight:700;margin-top:16px;"
+              onclick="gameSounds.play('click'); window.gameAPI.ready()">
+        ${iAmReady ? STRINGS.buttons.ready_wait : '\u25B6 ' + STRINGS.buttons.ready}
+      </button>
+
+      <p style="text-align:center;font-size:0.8rem;opacity:0.6;margin-top:10px;">
+        ${STRINGS.buttons.waiting_start}
+      </p>`;
+
+    playerArea.innerHTML = `
+      <h2 class="section-title">Spieler (${players.length})</h2>
+      <div class="status-header-row" style="flex-wrap:wrap;">${playerListHTML}</div>
+      ${readySection}
+    `;
+  }
+
+  // ── SPECTATOR VIEW ─────────────────────────────
+
+  renderSpectator(state) {
+    const followSide = state.spectator_follow || 'GLOBAL';
+
+    // Delegate rendering to the appropriate role view
+    if (followSide === 'SOC') {
+      this.renderSOC(state);
+    } else if (followSide === 'APT') {
+      this.renderAPT(state);
+    } else {
+      // GLOBAL = GM-level view
+      this.renderGM(state);
+    }
+
+    // Post-process: add spectator class and inject view switcher
+    const inner = document.querySelector('.inner');
+    if (!inner) return;
+    inner.classList.add('spectator-mode');
+
+    // Inject floating view-switcher bar at top
+    const existingSwitcher = inner.querySelector('.spectator-switcher');
+    if (!existingSwitcher) {
+      const switcher = document.createElement('div');
+      switcher.className = 'spectator-switcher';
+      switcher.innerHTML = `
+        <span class="spectator-switcher-label">&#128065; Zuschauer-Perspektive:</span>
+        <button class="spectator-btn${followSide === 'GLOBAL' ? ' active' : ''}" data-side="GLOBAL">Global</button>
+        <button class="spectator-btn${followSide === 'SOC' ? ' active' : ''}" data-side="SOC">SOC</button>
+        <button class="spectator-btn${followSide === 'APT' ? ' active' : ''}" data-side="APT">APT</button>
+      `;
+      inner.insertBefore(switcher, inner.firstChild);
+
+      // Wire up buttons
+      switcher.querySelectorAll('.spectator-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const side = btn.dataset.side;
+          if (window.gameAPI) {
+            window.gameAPI.spectatorFollow(side);
+          }
+        });
+      });
+    }
+  }
+
+  // ── SOC PLAYER VIEW ────────────────────────────
+
+  renderSOC(state) {
+    const inner = document.querySelector('.inner');
+    if (!inner) return;
+    inner.className = 'inner';
+
+    const my = state.my_player;
+
+    // Check if we need a full re-render (phase change or first render)
+    const isFirstRender = !this.lastState;
+    const isPhaseChange = this.lastState && this.lastState.phase !== state.phase;
+    const isBigChange = isFirstRender || isPhaseChange;
+
+    if (isBigChange) {
+      // SETUP phase: SOC waits while APT chooses target
+      if (state.phase === 'SETUP') {
+        inner.innerHTML = `
+          ${this.renderStatusHeader(state, 'soc')}
+          <div class="setup-waiting">
+            <div class="setup-waiting-icon">&#9203;</div>
+            <div class="setup-waiting-text">APT wählt ein Ziel… Bitte warten.</div>
+            <div class="setup-waiting-sub">Das Spiel beginnt, sobald das APT-Team ein Ziel gewählt hat.</div>
+          </div>
+          <h2 class="section-title">${STRINGS.panels.hand} (${my.hand.length}/7)</h2>
+          <div class="hand-disabled">
+            <div class="mini-grid" id="hand-grid">${my.hand.map(c => {
+              const prevHand = (this.lastState && this.lastState.my_player) ? (this.lastState.my_player.hand || []) : [];
+              const isNew = !prevHand.some(pc => pc.instance_id === c.instance_id);
+              return this.renderMiniCard(c, isNew);
+            }).join('')}</div>
+          </div>
+        `;
+        return;
+      }
+
+      // EVENT phase: show only the event card prominently
+      if (state.phase === 'EVENT') {
+        inner.innerHTML = `
+          ${this.renderStatusHeader(state, 'soc')}
+          ${this.renderPhaseBar(state.phase, 'soc', state)}
+          <div id="event-area-container">${this._renderEventArea(state)}</div>
+          ${this._renderAdvanceButton(state)}
+        `;
+        window.lastState = state;
+        return;
+      }
+
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'soc')}
+        <div id="income-container">${this._renderIncomeBreakdown(state, 'soc')}</div>
+        <div id="facedown-container">${this._renderFacedownCards(state)}</div>
+        <div id="shop-container">${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}</div>
+        <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
+        <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
+        <div id="effects-container">${this.renderEffectsList(my.active_effects, 'soc', STRINGS.panels.active_effects)}</div>
+        <div id="defenses-container">${this._renderActiveDefenses(state, 'soc')}</div>
+        <div id="round-summary-container">${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'soc') : ''}</div>
+        <div id="action-buttons-container">${this._renderActionButtons(state, 'soc')}</div>
+        <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
+        <div id="full-cards" style="display:none;">
+          ${my.hand.map(c => this.renderFullCard(c)).join('')}
+        </div>
+      `;
+    } else {
+      // Small/Incremental update - just update values if containers exist
+      this._incrementalUpdate(state, 'soc');
+    }
+
+    window.lastState = state;
+    this._initOverlayListeners(state.phase, my.points);
+    this.checkTurnNotification(state);
+    this.checkDefenseNotification(state);
+  }
+
+  // ── APT PLAYER VIEW ────────────────────────────
+
+  renderAPT(state) {
+    const inner = document.querySelector('.inner');
+    if (!inner) return;
+    inner.className = 'inner';
+
+    const my = state.my_player;
+
+    // Target choice screen
+    if (state.apt_target_choices && state.apt_target_choices.length > 0) {
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'apt')}
+        <h2 class="section-title">Ziel wahlen</h2>
+        <div class="scenario-grid">
+          ${state.apt_target_choices.map(t => `
+            <div class="scenario-card" data-target-id="${t.id}" onclick="window.gameAPI.chooseTarget('${t.id}')">
+              <div class="scenario-card-title">${this._esc(t.title)}</div>
+              <div class="scenario-card-desc">${(t.text || []).slice(0, 3).join('<br>')}</div>
+              <span class="scenario-card-badge scenario-card-badge--complex">${t.footer || ''}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    // Check if we need a full re-render (phase change or first render)
+    const isFirstRender = !this.lastState;
+    const isPhaseChange = this.lastState && this.lastState.phase !== state.phase;
+    const isBigChange = isFirstRender || isPhaseChange;
+
+    if (isBigChange) {
+      // EVENT phase: show only the event card prominently
+      if (state.phase === 'EVENT') {
+        inner.innerHTML = `
+          ${this.renderStatusHeader(state, 'apt')}
+          ${this.renderPhaseBar(state.phase, 'apt', state)}
+          <div id="event-area-container">${this._renderEventArea(state)}</div>
+          ${this._renderAdvanceButton(state)}
+        `;
+        window.lastState = state;
+        return;
+      }
+
+      inner.innerHTML = `
+        ${this.renderStatusHeader(state, 'apt')}
+        <div id="income-container">${this._renderIncomeBreakdown(state, 'apt')}</div>
+        <div id="shop-container">${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}</div>
+        <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
+        <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
+        <div id="effects-container">${this.renderEffectsList(my.active_effects, 'apt', STRINGS.panels.active_effects)}</div>
+        <div id="defenses-container">${this._renderActiveDefenses(state, 'apt')}</div>
+        <div id="round-summary-container">${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'apt') : ''}</div>
+        <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
+        <div id="full-cards" style="display:none;">
+          ${my.hand.map(c => this.renderFullCard(c)).join('')}
+        </div>
+      `;
+    } else {
+      // Small/Incremental update
+      this._incrementalUpdate(state, 'apt');
+    }
+
+    window.lastState = state;
+    this._initOverlayListeners(state.phase, my.points);
+    this.checkTurnNotification(state);
+    this.checkDefenseNotification(state);
+  }
+
+  _incrementalUpdate(state, team) {
+    const isSOC = team === 'soc';
+    const my = state.my_player;
+    const target = state.apt_target;
+    const stages = target ? (target.stages || []) : [];
+    const current = stages.find(s => s.current) || stages.filter(s => s.done).pop() || (target ? target.stages[0] : null);
+    const targetDesc = current ? `Stage ${current.index}: ${current.name}` : (target ? `Stage ${target.current_stage}` : '-');
+    const targetTitle = target ? target.title : 'Kein Ziel';
+
+    const enemyPoints = isSOC
+      ? this._getTeamPoints(state.players, 'APT')
+      : this._getTeamPoints(state.players, 'SOC');
+
+    const subPhase = (state.stats || {}).sub_phase;
+    const phaseText = (state.phase === 'ACTION' && subPhase) ? `ACTION (${subPhase})` : state.phase;
+
+    // 1. Update Header Values
+    this._upd('val-target-title', targetTitle);
+    this._upd('val-target-desc', targetDesc);
+    this._upd('val-round', state.round_number);
+    this._upd('val-phase', phaseText);
+    this._upd('val-my-points', my.points);
+    this._upd('val-enemy-points', enemyPoints);
+
+    // 2. Update Sub-Containers if they changed
+    const phaseInfoHtml = this._renderPhaseInfoRow(state.phase, team, state);
+    this._updHtml('phase-info-container', phaseInfoHtml);
+
+    // Hand/Shop check - only update if data changed (to keep scroll/collapsible state)
+    if (this.lastState && this.lastState.my_player) {
+       const prevHandIds = this.lastState.my_player.hand.map(c => c.instance_id).join(',');
+       const currHandIds = my.hand.map(c => c.instance_id).join(',');
+       if (prevHandIds !== currHandIds || my.hand.length !== this.lastState.my_player.hand.length) {
+          this._updHtml('hand-container', this._renderHandWithDiscard(my.hand, my.hand.length > 7));
+          this._updHtml('full-cards', my.hand.map(c => this.renderFullCard(c)).join(''));
+       }
+
+       if (this.lastState.my_player.points !== my.points || this.lastState.cost_multiplier !== state.cost_multiplier) {
+          const shopHtml = this.renderShop(isSOC ? 'SOC' : 'APT', my.points, state.cost_multiplier, state.phase);
+          this._updHtml('shop-container', shopHtml);
+       }
+    }
+
+    // 3. Turn Change Audio Notification
+    if (this.lastState && state.phase === 'ACTION') {
+      const prevSub = (this.lastState.stats || {}).sub_phase;
+      const currSub = (state.stats || {}).sub_phase;
+      
+      if (prevSub !== currSub) {
+          let turnedToMe = false;
+          if (currSub === 'a' && isSOC) turnedToMe = true;
+          if (currSub === 'b' && !isSOC) turnedToMe = true;
+          if (currSub === 'c' && isSOC) turnedToMe = true;
+          
+          if (turnedToMe) {
+              gameSounds.play('notification');
+          }
+      }
+    }
+  }
+
+  _upd(id, val) {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(val)) el.textContent = val;
+  }
+
+  _updHtml(id, html) {
+    const el = document.getElementById(id);
+    if (el && el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  // ── GAMEMASTER VIEW ────────────────────────────
+
+  renderGM(state) {
+    const inner = document.querySelector('.inner');
+    if (!inner) return;
+    inner.className = 'inner inner--wide';
+
+    const socPlayers = state.players.filter(p => p.role === 'SOC');
+    const aptPlayers = state.players.filter(p => p.role === 'APT');
+    const socPoints = socPlayers.reduce((sum, p) => sum + p.points, 0);
+    const aptPoints = aptPlayers.reduce((sum, p) => sum + p.points, 0);
+    const socCards = socPlayers.reduce((sum, p) => sum + p.hand_count, 0);
+    const aptCards = aptPlayers.reduce((sum, p) => sum + p.hand_count, 0);
+
+    const muteIcon = gameSounds.muted ? '🔇' : '🔊';
+
+    inner.innerHTML = `
+      <section class="status-header status-header--gm">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h1 class="status-header-title">SOC-PANIC GameMaster</h1>
+          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+        </div>
+        <div class="status-header-row">
+          <div class="pill pill--gm">
+            <span class="pill-label">Spielcode</span>
+            <span class="pill-value" style="letter-spacing:0.15em;font-family:'Courier New',monospace;">${state.room_code}</span>
+          </div>
+          <div class="pill pill--gm">
+            <span class="pill-label">Runde</span>
+            <span class="pill-value">${state.round_number}</span>
+          </div>
+          <div class="pill pill--gm phase">
+            <span class="pill-label">Phase</span>
+            <span class="pill-value">${state.phase}</span>
+          </div>
+        </div>
+      </section>
+      ${this._renderEventArea(state)}
+      <div class="gm-columns">
+        <div>
+          <section class="panel panel--soc">
+            <div class="panel-title">&#128737; SOC Status</div>
+            <div class="status-header-row" style="margin-top:6px;">
+              <div class="pill pill--soc" style="flex:1 1 45%;"><span class="pill-label">Punkte</span><span class="pill-value">${socPoints}</span></div>
+              <div class="pill pill--soc" style="flex:1 1 45%;"><span class="pill-label">Handkarten</span><span class="pill-value">${socCards}</span></div>
+            </div>
+          </section>
+          <section class="panel panel--apt">
+            <div class="panel-title">&#128128; APT Status</div>
+            <div class="status-header-row" style="margin-top:6px;">
+              <div class="pill pill--apt" style="flex:1 1 45%;"><span class="pill-label">Punkte</span><span class="pill-value">${aptPoints}</span></div>
+              <div class="pill pill--apt" style="flex:1 1 45%;"><span class="pill-label">Handkarten</span><span class="pill-value">${aptCards}</span></div>
+            </div>
+            ${state.apt_target ? `<p style="margin:6px 0 0;font-size:0.85rem;opacity:0.8;">Target: ${this._esc(state.apt_target.title || '')} – Stage ${state.apt_target.current_stage}</p>` : ''}
+          </section>
+          <section class="panel panel--gm" style="text-align:center;">
+            <div style="font-size:2.5rem;font-weight:900;color:#f28c28;text-shadow:0 0 20px rgba(242,140,40,0.4);">Runde ${state.round_number}</div>
+            <div style="font-size:1.2rem;font-weight:700;opacity:0.8;margin-top:4px;">Phase: ${state.phase}</div>
+          </section>
+        </div>
+        <div>
+          <section class="panel panel--gm">
+            <div class="panel-title">Phasensteuerung</div>
+            <div class="phase-control">
+              ${['BUDGET','SHOP','ACTION','CLEANUP'].map(p =>
+                `<button class="phase-control-btn${p === state.phase ? ' active' : ''}">${p}</button>`
+              ).join('')}
+            </div>
+            <button class="phase-next-btn" onclick="window.gameAPI.advancePhase()">Nachste Phase &#9654;</button>
+          </section>
+          <section class="panel panel--gm">
+            <div class="panel-title">Timer</div>
+            <div class="timer-display">03:00</div>
+            <div class="timer-controls">
+              <button class="timer-btn timer-btn--start">Start</button>
+              <button class="timer-btn timer-btn--pause">Pause</button>
+              <button class="timer-btn timer-btn--reset">Reset</button>
+            </div>
+          </section>
+        </div>
+        <div class="gm-full-width">
+          <section class="panel panel--gm">
+            <div class="panel-title">Spielprotokoll</div>
+            <div class="game-log">${this.renderGameLog(state.log)}</div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    this._initTimer();
+  }
+
+  // ── CYREM VIEW ────────────────────────────
+
+  renderCYREM(state) {
+    const inner = document.querySelector('.inner');
+    if (!inner) return;
+    inner.className = 'inner inner--medium';
+
+    const scenario = state.active_scenario;
+    const muteIcon = gameSounds.muted ? '🔇' : '🔊';
+
+    inner.innerHTML = `
+      <section class="status-header status-header--cyrem">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h1 class="status-header-title">CYREM Coordinator</h1>
+          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+        </div>
+        <div class="status-header-row">
+          <div class="pill pill--cyrem"><span class="pill-label">Aktives Spiel</span><span class="pill-value">${state.room_code}</span></div>
+          <div class="pill pill--cyrem"><span class="pill-label">Runde</span><span class="pill-value">${state.round_number}</span></div>
+          <div class="pill pill--cyrem"><span class="pill-label">Phase</span><span class="pill-value">${state.phase}</span></div>
+        </div>
+      </section>
+      ${this._renderEventArea(state)}
+      <h2 class="section-title">Szenario wahlen</h2>
+      <div class="scenario-grid" id="scenario-grid"></div>
+      ${scenario ? `
+        <div id="active-scenario">
+          <section class="panel panel--cyrem">
+            <div class="panel-title">Aktives Szenario: ${this._esc(scenario.title)}</div>
+            <h3 class="section-title" style="margin-top:8px;">Szenario</h3>
+            <ul class="effect-list">${(scenario.scenario || []).map(s => `<li>${this._esc(s)}</li>`).join('')}</ul>
+            <h3 class="section-title">Lernziele</h3>
+            <ul class="effect-list">${(scenario.learning_goals || []).map(s => `<li>${this._esc(s)}</li>`).join('')}</ul>
+            <h3 class="section-title">Moderator-Aktionen</h3>
+            <ul class="effect-list">${(scenario.moderator_actions || []).map(s => `<li>${this._esc(s)}</li>`).join('')}</ul>
+          </section>
+          <h2 class="section-title">Injects auslosen</h2>
+          <div class="inject-bar">
+            ${(scenario.injects || []).map(inj =>
+              `<button class="inject-btn" onclick="window.gameAPI.cyremInject('${this._esc(inj)}')">${this._esc(inj)}</button>`
+            ).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <section class="panel panel--cyrem mt-12">
+        <div class="panel-title">Aktives Spiel</div>
+        <div class="status-header-row" style="margin-top:6px;">
+          <div class="pill pill--soc" style="flex:1 1 45%;"><span class="pill-label">SOC</span><span class="pill-value">${this._getTeamPoints(state.players, 'SOC')}</span></div>
+          <div class="pill pill--apt" style="flex:1 1 45%;"><span class="pill-label">APT</span><span class="pill-value">${this._getTeamPoints(state.players, 'APT')}</span></div>
+        </div>
+      </section>
+      <h2 class="section-title">Notizen</h2>
+      <textarea class="notes-area" placeholder="Beobachtungen..." id="cyrem-notes">${this._esc(state.cyrem_notes || '')}</textarea>
+      <div class="game-footer">${typeof VERSION !== 'undefined' ? (VERSION + ' (Build ' + (typeof BUILD !== 'undefined' ? BUILD : '') + ')') : 'game.soc-panic.de'}</div>
+    `;
+
+    // Load scenarios into grid
+    this._loadScenarioGrid();
+
+    // Notes auto-save
+    const notes = document.getElementById('cyrem-notes');
+    if (notes) {
+      let timer;
+      notes.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => window.gameAPI.cyremNotes(notes.value), 1000);
+      });
+    }
+  }
+
+  // ── ENDSCREEN ──────────────────────────────────
+
+  renderEndscreen(state) {
+    const wrapper = document.querySelector('.page-wrapper');
+    if (!wrapper) return;
+
+    // Play win/lose sound once on transition to GAME_OVER
+    if (!this.lastState || this.lastState.phase !== 'GAME_OVER') {
+      const myRole = state.my_player ? state.my_player.role : '';
+      const isSpectator = myRole === 'SPECTATOR' || myRole === 'GM' || myRole === 'CYREM';
+      if (!isSpectator) {
+        const iWon = state.winner === myRole ||
+          (state.winner === 'SOC' && myRole === 'SOC') ||
+          (state.winner === 'APT' && myRole === 'APT');
+        gameSounds.play(iWon ? 'game_won' : 'game_lost');
+      }
+    }
+
+    const isAPT = state.winner === 'APT';
+    const stats = state.stats || {};
+
+    wrapper.innerHTML = `
+      <div class="endscreen endscreen--${isAPT ? 'apt' : 'soc'}">
+        <div class="endscreen-icon">${isAPT ? '&#128128;' : '&#128737;'}</div>
+        <div class="endscreen-title">${isAPT ? STRINGS.endscreen.major_breach : STRINGS.endscreen.containment}</div>
+        <div class="endscreen-subtitle">${this._winReasonText(state.winner, state.win_reason)}</div>
+        <div class="endscreen-stats">
+          <h3>${STRINGS.endscreen.stats}</h3>
+          <div class="stat-row"><span>${STRINGS.endscreen.rounds}</span><span class="stat-value">${state.round_number}</span></div>
+          <div class="stat-row"><span>Karten gespielt (SOC)</span><span class="stat-value">${stats.cards_played_soc || 0}</span></div>
+          <div class="stat-row"><span>Karten gespielt (APT)</span><span class="stat-value">${stats.cards_played_apt || 0}</span></div>
+          <div class="stat-row"><span>SOC-Punkte (Ende)</span><span class="stat-value text-soc">${this._getTeamPoints(state.players, 'SOC')}</span></div>
+          <div class="stat-row"><span>APT-Punkte (Ende)</span><span class="stat-value text-apt">${this._getTeamPoints(state.players, 'APT')}</span></div>
+          ${state.apt_target ? `<div class="stat-row"><span>Höchste Stage erreicht</span><span class="stat-value">${state.apt_target.current_stage}</span></div>` : ''}
+          <div class="stat-row"><span>Konter eingesetzt</span><span class="stat-value">${stats.counters_used || 0}</span></div>
+        </div>
+        <div class="endscreen-actions">
+          <button class="endscreen-btn" onclick="window.gameAPI.clear(); location.href='index.html'">${STRINGS.endscreen.new_game}</button>
+          <button class="endscreen-link" onclick="window.gameAPI.clear(); location.href='index.html'">${STRINGS.endscreen.back_lobby}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  _winReasonText(winner, reason) {
+    const reasons = {
+      'target_completed': 'Das APT-Team hat die Infrastruktur kompromittiert.',
+      'soc_points_zero': 'Das SOC-Team hat keine Punkte mehr.',
+      'apt_points_zero': 'Das APT-Team hat keine Punkte mehr.',
+      'soc_decks_empty': 'Das SOC-Team hat keine Karten mehr im Stapel.',
+      'apt_decks_empty': 'Das APT-Team hat keine Karten mehr im Stapel.',
+      'apt_stalled': 'Die SOC-Verteidigung hat 3 Runden in Folge gehalten!',
+      'survived_all_rounds': 'Das SOC-Team hat alle Runden \u00fcberstanden!',
+    };
+    return reasons[reason] || (winner === 'APT'
+      ? 'Das APT-Team hat die Infrastruktur kompromittiert.'
+      : 'Das SOC-Team hat den Angriff erfolgreich abgewehrt!');
+  }
+
+  // ── COMPONENT RENDERERS ────────────────────────
+
+  renderStatusHeader(state, team) {
+    const my = state.my_player;
+    const isSOC = team === 'soc';
+    const myPoints = my.points;
+    const target = state.apt_target;
+    const stages = target ? (target.stages || []) : [];
+    const current = stages.find(s => s.current) || stages.filter(s => s.done).pop() || (target ? target.stages[0] : null);
+    const targetDesc = current ? `Stage ${current.index}: ${current.name}` : (target ? `Stage ${target.current_stage}` : '-');
+    const targetTitle = target ? target.title : 'Kein Ziel';
+
+    const enemyLabel = isSOC ? 'APT-Punkte' : 'SOC-Punkte';
+    const enemyPoints = isSOC
+      ? this._getTeamPoints(state.players, 'APT')
+      : this._getTeamPoints(state.players, 'SOC');
+
+    const clickHandler = !isSOC && target ? `onclick="gameSounds.play('click'); window.gameRenderer._showTargetCard('${target.card_id}')" style="cursor:pointer;"` : '';
+
+    const subPhase = (state.stats || {}).sub_phase;
+    const phaseText = (state.phase === 'ACTION' && subPhase) 
+      ? `ACTION (${subPhase})` 
+      : state.phase;
+
+    // Determine if it is this team's turn based on sub-phase
+    let isMyTurn = false;
+    if (state.phase === 'ACTION') {
+        if (subPhase === 'a' && isSOC) isMyTurn = true;
+        if (subPhase === 'b' && !isSOC) isMyTurn = true;
+        if (subPhase === 'c' && isSOC) isMyTurn = true;
+    } else if (state.phase === 'SHOP' || state.phase === 'BUDGET') {
+        isMyTurn = true; // Both can act
+    }
+
+    const muteIcon = gameSounds.muted ? '🔇' : '🔊';
+
+    return `
+      <section class="status-header status-header--${team}">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
+          <div class="status-header-target" ${clickHandler} style="flex: 1; margin: 0;">
+            <div class="target-info">
+              <img src="icons/apttarget.png" class="target-icon" alt="Target">
+              <div class="target-title" id="val-target-title">${this._esc(targetTitle)}</div>
+            </div>
+            <div class="target-status">
+              <div class="target-status-label">Aktueller Status:</div>
+              <div class="target-stage" id="val-target-desc">${this._esc(targetDesc)}</div>
+            </div>
+          </div>
+          
+          <div class="status-header-compact-pills">
+             <div class="compact-pill">
+                <span class="compact-pill-label">Runde</span>
+                <span class="compact-pill-value" id="val-round">${state.round_number}</span>
+             </div>
+             <div class="compact-pill">
+                <span class="compact-pill-label">Phase</span>
+                <span class="compact-pill-value" id="val-phase">${phaseText}</span>
+             </div>
+          </div>
+
+          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+        </div>
+        <div class="status-header-row" style="margin-top: 10px;">
+          <div class="pill pill--${team}"><span class="pill-label">${isSOC ? 'SOC' : 'APT'}-Punkte</span><span class="pill-value" id="val-my-points">${myPoints}</span></div>
+          <div class="pill pill--enemy-${isSOC ? 'apt' : 'soc'}"><span class="pill-label">${enemyLabel}</span><span class="pill-value" id="val-enemy-points">${enemyPoints}</span></div>
+        </div>
+        <div id="phase-info-container">
+          ${this._renderPhaseInfoRow(state.phase, team, state)}
+        </div>
+      </section>
+    `;
+  }
+
+  _renderPhaseInfoRow(phase, team, state) {
+    const infos = {
+      'BUDGET': { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die n\u00e4chste Phase.' },
+      'SHOP':   { icon: '&#128722;', text: 'Shop ge\u00f6ffnet: Karte w\u00e4hlen.' },
+      'ACTION': { icon: '&#9889;',   text: 'Aktionsphase.' },
+      'CLEANUP':{ icon: '&#128465;', text: 'Aufr\u00e4umen: Max 7 Handkarten.' },
+    };
+
+    if (phase === 'ACTION' && state) {
+      const sub = (state.stats || {}).sub_phase || 'a';
+      const points = state.my_player.points;
+      const isSOC = team === 'soc';
+      const isAPT = !isSOC;
+      
+      if (sub === 'a') return isSOC 
+        ? `<div class="status-header-info">Verdeckt legen! W\u00e4hle Tools aus deiner Hand.</div>`
+        : `<div class="status-header-info status-header-info--waiting">SOC legt verdeckt...</div>`;
+      if (sub === 'b') return isAPT
+        ? `<div class="status-header-info">Angriff! Spiele deine Karten.</div>`
+        : `<div class="status-header-info status-header-info--waiting">APT greift an...</div>`;
+      if (sub === 'c') return isSOC
+        ? `<div class="status-header-info">Reaktion! Aktiviere Verdeckte oder spiele Handkarten.</div>`
+        : `<div class="status-header-info status-header-info--waiting">SOC reagiert...</div>`;
+      if (sub === 'd') return `<div class="status-header-info">Aufl\u00f6sung...</div>`;
+    }
+
+    const info = infos[phase];
+    if (!info) return '';
+    const localized = STRINGS.phases[phase];
+    return `<div class="status-header-info status-header-info--${team}">${localized ? localized.text : info.text}</div>`;
+
+  }
+
+  renderPhaseBar(phase, team, state) {
+    return `
+      ${this._renderPhaseInfobox(phase, team, state)}
+    `;
+  }
+
+  renderMiniCard(card, isNew = false) {
+    const cat = (card.category || '').toLowerCase().replace(/[_ ]/g, '');
+    const catMap = {
+      'apttools': 'apttool', 'apttargets': 'apttarget',
+      'defense': 'defense', 'tool': 'tool', 'event': 'event',
+      'management': 'management', 'insider': 'insider', 'bug': 'bug',
+    };
+    const cssClass = catMap[cat] || cat;
+    const icon = card.icon || `${cssClass}.png`;
+    const costText = card.cost !== null && card.cost !== undefined
+      ? (card.cost < 0 ? `Wert: +${Math.abs(card.cost)}` : `Kosten: ${card.cost}`)
+      : '';
+
+    const toolClass = card.tool_class || '';
+    const stageBadge = toolClass
+      ? `<span class="mini-card-stage mini-card-stage--${toolClass.toLowerCase()}">${toolClass}</span>`
+      : '';
+
+    const entryClass = isNew ? 'card-entry' : '';
+
+    return `
+      <button class="mini-card ${cssClass} ${entryClass}"
+              data-card-id="${card.instance_id}"
+              data-instance-id="${card.instance_id}"
+              data-cost="${card.cost || 0}">
+        <div class="mini-card-header">
+          <img src="icons/${this._esc(icon)}" class="mini-card-icon" alt="${this._esc(card.category || '')}">
+          <span>${this._esc(card.category || '')}</span>
+          ${stageBadge}
+        </div>
+        <div class="mini-card-title">${this._esc(card.title || '')}</div>
+        <div class="mini-card-cost">${costText}</div>
+      </button>
+    `;
+  }
+
+  renderFullCard(card) {
+    const cat = (card.category || '').toLowerCase().replace(/[_ ]/g, '');
+    const catMap = { 'apttools': 'apttool', 'apttargets': 'apttarget' };
+    const cssClass = catMap[cat] || cat;
+    const icon = card.icon || `${cssClass}.png`;
+    const costBadge = card.cost !== null && card.cost !== undefined ? card.cost : '';
+    const textHtml = (card.text || []).join('<br>');
+
+    let diceHtml = '';
+    if (card.dice_effect) {
+      diceHtml = `
+        <div class="card-dice-flex">
+          <div class="dice-icon">&#127922;</div>
+          <div class="dice-lines">
+            <div>1: ${this._esc(card.dice_effect.on_1 || '')}</div>
+            <div>2-5: ${this._esc(card.dice_effect.on_normal || '')}</div>
+            <div>6: ${this._esc(card.dice_effect.on_6 || '')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div id="${card.instance_id}" class="card card-${cssClass}">
+        <div class="card-content">
+          <div class="card-header-line">
+            <div class="card-cost-badge">${costBadge}</div>
+            <div class="card-category-title">${this._esc((card.category || '').replace(/_/g, ' '))}</div>
+            <img class="card-header-icon" src="icons/${this._esc(icon)}" alt="">
+          </div>
+          <h3 class="card-title">${this._esc(card.title || '')}</h3>
+          <p class="card-body">${textHtml}</p>
+          ${diceHtml}
+        </div>
+        <div class="card-bottom-row"><span class="card-footer-text">${this._esc(card.footer || '')}</span></div>
+      </div>
+    `;
+  }
+
+  renderTargetTracker(target, fogOfWar) {
+    if (!target) return '';
+    const stages = target.stages || [];
+    const current = stages.find(s => s.current) || stages.filter(s => s.done).pop() || stages[0];
+    const currentText = current ? `Stage ${current.index}: ${current.name}` : `Stage ${target.current_stage}`;
+
+    const clickableStyle = !fogOfWar ? 'cursor:pointer; transition: transform 0.2s;' : '';
+    const clickHandler = !fogOfWar ? `onclick="window.gameRenderer._showTargetCard('${target.card_id}')"` : '';
+    const hoverClass = !fogOfWar ? 'target-panel--clickable' : '';
+
+    return `
+      <section class="target-panel ${hoverClass}" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; align-items:center; ${clickableStyle}" ${clickHandler}>
+        <div class="target-header" style="margin:0;">
+          <img src="icons/apttarget.png" alt="APT Target" class="target-icon" style="width:32px; height:32px;">
+          <div class="target-title" style="font-size:0.9rem;">${this._esc(target.title || 'APT Ziel')}</div>
+        </div>
+        <div class="target-stage-info" style="text-align:right;">
+          <div style="font-size:0.75rem; opacity:0.7;">Aktueller Status:</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--apt);">${this._esc(currentText)}</div>
+        </div>
+      </section>
+    `;
+  }
+
+  _showTargetCard(cardId) {
+    const original = document.getElementById(cardId);
+    if (!original) return;
+    const overlay = document.getElementById('card-overlay');
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (slot) {
+      slot.innerHTML = '';
+      slot.appendChild(original.cloneNode(true));
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  renderSynergyChain(chain) {
+    const classes = ['RECON', 'LATERAL', 'IMPACT'];
+    const active = new Set(chain || []);
+
+    return `
+      <h2 class="section-title">Synergie-Kette</h2>
+      <div class="synergy-chain">
+        ${classes.map((c, i) => `
+          <div class="synergy-box${active.has(c) ? ' active' : ''}">${c}<br><span style="font-size:0.65rem;opacity:0.7;">${active.has(c) ? 'Aktiv' : 'Offen'}</span></div>
+          ${i < classes.length - 1 ? '<div class="synergy-arrow">&#9654;</div>' : ''}
+        `).join('')}
+      </div>
+    `;
+  }
+
+  renderShop(role, points, multiplier, phase) {
+    const isSOC = role === 'SOC';
+    const isShopPhase = phase === 'SHOP' || phase === 'BUDGET';
+
+    // Only show shop during shopping-eligible phases
+    if (!isShopPhase) return '';
+
+    const items = isSOC
+      ? [
+          { icon: 'defense.png', name: STRINGS.shop.defense, category: 'DEFENSE', cost: 0 },
+          { icon: 'tool.png', name: STRINGS.shop.tools, category: 'TOOL', cost: 0 },
+        ]
+      : [
+          { icon: 'apttool.png', name: STRINGS.shop.apt_tools, category: 'APT_TOOLS', cost: 0 },
+          { icon: 'insider.png', name: STRINGS.shop.insider, category: 'INSIDER', cost: 0 },
+        ];
+
+    return `
+      <section class="panel panel--${isSOC ? 'soc' : 'apt'}" id="shop-panel">
+        <div class="panel-title">${STRINGS.shop.title}</div>
+        <div class="panel-body" style="padding-top:8px;">
+          ${ `
+            <div class="shop-grid">
+              ${items.map(item => {
+                const actualCost = Math.round(item.cost * (multiplier || 1));
+                const canAfford = points >= actualCost;
+                const enabled = isShopPhase && canAfford;
+                return `
+                <div class="shop-item ${!enabled ? 'shop-item--disabled' : ''}"
+                     ${enabled ? `onclick="gameSounds.play('buy'); window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;"` : ''}
+                     ${!canAfford && isShopPhase ? `title="Nicht genug Punkte (${points}/${actualCost})"` : ''}>
+                  <img src="icons/${item.icon}" class="shop-item-icon" alt="${item.name}">
+                  <span class="shop-item-name">${item.name}</span>
+                  <span class="shop-item-cost">${actualCost}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+  }
+
+  _renderActiveDefenses(state, team) {
+    const stats = state.stats || {};
+    const items = [];
+
+    if (stats.negate_next) items.push(`\u26a1 N\u00e4chste ${stats.negate_next}-Karte wird negiert`);
+    if (stats.prevent_card_type) items.push(`\u26d4 N\u00e4chste ${stats.prevent_card_type}-Karte wird verhindert`);
+    if (stats.damage_reduction > 0) items.push(`\ud83d\udee1\ufe0f Schadensreduktion: -${stats.damage_reduction}`);
+    if (stats.damage_reduction_pct > 0) items.push(`\ud83d\udee1\ufe0f Schadensreduktion: ${stats.damage_reduction_pct}%`);
+    if (stats.damage_immune) items.push('\ud83d\udee1\ufe0f N\u00e4chster Angriff: kein Punktverlust');
+    if (stats.skip_turn) items.push(`\u23f8 ${stats.skip_turn} muss aussetzen`);
+    if (stats.extra_play) items.push('\u23e9 Extra-Zug verf\u00fcgbar');
+
+    if (items.length === 0) return '';
+    return `
+      <section class="panel panel--${team}">
+        <div class="panel-title">Aktive Modifikatoren</div>
+        <ul class="effect-list">
+          ${items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      </section>
+    `;
+  }
+
+  renderEffectsList(effects, team, title) {
+    if (!effects || effects.length === 0) return '';
+    return `
+      <section class="panel panel--${team}">
+        <div class="panel-title">${title}</div>
+        <ul class="effect-list">
+          ${effects.map(e => `<li><strong>${this._esc(e.title || '')}</strong> ${this._esc((e.text || []).join(' '))}</li>`).join('')}
+        </ul>
+      </section>
+    `;
+  }
+
+  renderGameLog(entries) {
+    return (entries || []).map(e => {
+      const time = e.timestamp ? new Date(e.timestamp).toLocaleTimeString('de-DE') : '';
+      return `
+        <div class="game-log-entry">
+          <span class="log-time">${time}</span>
+          <span class="log-msg log-msg--${e.entry_type}">${this._esc(e.message)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderCounterWindow(card, timeoutMs) {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+
+    const timeout = timeoutMs || 15000;
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (slot) {
+      slot.innerHTML = `
+        <div class="counter-prompt">
+          <h2>Konter-Moglichkeit!</h2>
+          <p>Karte: <strong>${this._esc(card.title || '')}</strong></p>
+          <p>Konter mit passender Karte oder ablehnen</p>
+          <div class="counter-timer" id="counter-timer-bar" style="height:4px;background:var(--soc);border-radius:2px;margin:8px 0;transition:width ${timeout}ms linear;width:100%;"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="phase-btn phase-btn--soc" onclick="window._selectCounterCard()">Kontern</button>
+            <button class="phase-btn phase-btn--disabled" onclick="window.gameAPI.declineCounter(); document.getElementById('card-overlay').classList.remove('active');">Ablehnen</button>
+          </div>
+        </div>
+      `;
+      // Animate timer bar
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('counter-timer-bar');
+        if (bar) bar.style.width = '0%';
+      });
+    }
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    // Auto-decline when timer expires
+    if (this._counterTimer) clearTimeout(this._counterTimer);
+    this._counterTimer = setTimeout(() => {
+      if (overlay.classList.contains('active')) {
+        window.gameAPI.declineCounter();
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    }, timeout);
+  }
+
+  renderDiceResult(roll, effect) {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+
+    const diceFaces = ['\u2680', '\u2681', '\u2682', '\u2683', '\u2684', '\u2685'];
+    const face = diceFaces[(roll || 1) - 1] || '\u2680';
+
+    // Stop rolling animation and show result
+    const cube = document.getElementById('dice-cube');
+    if (cube) {
+      cube.classList.remove('dice-rolling');
+      cube.classList.add('dice-landed');
+      // Show result on the cube after a brief pause
+      setTimeout(() => {
+        const slot = overlay.querySelector('.overlay-card-slot');
+        if (slot) {
+          slot.innerHTML = `
+            <div class="dice-overlay">
+              <h2 class="dice-overlay-title">${STRINGS.notifications.dice_result}</h2>
+              <div class="dice-result-display">
+                <span class="dice-result-face dice-result-bounce">${face}</span>
+                <span class="dice-result-number">${roll}</span>
+              </div>
+              <div class="dice-result-effect">${this._esc(effect || '')}</div>
+              <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+            </div>
+          `;
+        }
+      }, 400);
+    } else {
+      // Fallback if no cube (direct result without animation)
+      const slot = overlay.querySelector('.overlay-card-slot');
+      if (slot) {
+        slot.innerHTML = `
+          <div class="dice-overlay">
+            <h2 class="dice-overlay-title">${STRINGS.notifications.dice_result}</h2>
+            <div class="dice-result-display">
+              <span class="dice-result-face dice-result-bounce">${face}</span>
+              <span class="dice-result-number">${roll}</span>
+            </div>
+            <div class="dice-result-effect">${this._esc(effect || '')}</div>
+            <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+          </div>
+        `;
+      }
+      overlay.classList.add('active');
+    }
+  }
+
+  // ── CARD PLAYED NOTIFICATION ──────────────────
+
+  renderCardPlayedNotification(state, data) {
+    gameSounds.play('notification');
+    const isAPT = data.role === 'APT';
+    // Show notification for everyone to ensure combat/block info is visible
+    // const myId = state && state.my_player ? state.my_player.id : null;
+    // const myRole = state && state.my_player ? state.my_player.role : null;
+    // if (data.player_role === myRole) return;
+
+    const container = document.getElementById('notification-container');
+    const card = data.card || {};
+    const effects = data.effects || [];
+    const team = isAPT ? 'apt' : 'soc';
+
+    // Build effect summary
+    let effectLines = [];
+    for (const e of effects) {
+      if (e.type === 'soc_damage') effectLines.push(this._fmt(STRINGS.effects.soc_damage, { amount: e.amount }));
+      else if (e.type === 'soc_gain') effectLines.push(this._fmt(STRINGS.effects.soc_gain, { amount: e.amount }));
+      else if (e.type === 'point_change') effectLines.push(this._fmt(STRINGS.effects.point_change, { target: e.target || '', sign: e.amount > 0 ? '+' : '', amount: e.amount }));
+      else if (e.type === 'synergy_bonus') effectLines.push(this._fmt(STRINGS.effects.synergy_bonus, { amount: e.amount }));
+      else if (e.type === 'cost_multiplier') effectLines.push(this._fmt(STRINGS.effects.cost_mod, { factor: e.factor }));
+      else if (e.type === 'dice_needed') effectLines.push(STRINGS.effects.dice_req);
+      else if (e.type === 'negated') effectLines.push(STRINGS.effects.negated);
+      else if (e.type === 'prevented') effectLines.push(STRINGS.effects.prevented);
+      else if (e.type === 'negate_next') effectLines.push(this._fmt(STRINGS.effects.negate_next, { card_type: e.card_type || '' }));
+      else if (e.type === 'damage_reduction') effectLines.push(this._fmt(STRINGS.effects.damage_red, { value: e.percent ? e.percent + '%' : '-' + e.amount }));
+      else if (e.type === 'damage_immunity') effectLines.push(STRINGS.effects.damage_imm);
+      else if (e.type === 'prevent_card') effectLines.push(this._fmt(STRINGS.effects.prevent_card, { card_type: e.card_type || '' }));
+      else if (e.type === 'reveal') effectLines.push(STRINGS.effects.reveal);
+      else if (e.type === 'extra_play') effectLines.push(STRINGS.effects.extra_play);
+      else if (e.type === 'skip_turn') effectLines.push(this._fmt(STRINGS.effects.skip_turn, { target: e.target || 'SOC' }));
+      else if (e.type === 'discard') effectLines.push(this._fmt(STRINGS.effects.discard, { target: e.target || '', card_type: e.card_type || '' }));
+      else if (e.type === 'draw_card') effectLines.push(this._fmt(STRINGS.effects.draw, { count: e.count || 1 }));
+      else if (e.type === 'peek') effectLines.push(this._fmt(STRINGS.effects.peek, { deck: e.deck || '' }));
+      else if (e.type === 'remove_card') effectLines.push(this._fmt(STRINGS.effects.remove, { count: e.removed || 0, card_type: e.card_type || '' }));
+      else if (e.type === 'damage_bonus') effectLines.push(this._fmt(STRINGS.effects.damage_bonus, { amount: e.amount }));
+      else if (e.type === 'potential_stage_advance') effectLines.push(this._fmt(STRINGS.effects.stage_advance, { stage: e.stage }));
+    }
+
+    const effectHtml = effectLines.length > 0
+      ? `<div class="cpn-effects">${effectLines.join(' &bull; ')}</div>`
+      : '';
+
+    const textHtml = (card.text || []).join('<br>');
+
+    // Create notification element
+    const notif = document.createElement('div');
+    notif.className = `card-played-notif card-played-notif--${team}`;
+    notif.innerHTML = `
+      <div class="cpn-header">
+        <span class="cpn-icon">${isAPT ? '&#128128;' : '&#128737;'}</span>
+        <span class="cpn-title">${this._esc(data.player_name)} ${STRINGS.notifications.play_card}</span>
+      </div>
+      <div class="cpn-card">
+        <div class="cpn-card-category">${this._esc(card.category || '')}</div>
+        <div class="cpn-card-name">${this._esc(card.title || '')}</div>
+        ${textHtml ? `<div class="cpn-card-text">${textHtml}</div>` : ''}
+      </div>
+      ${effectHtml}
+      <button class="cpn-dismiss cpn-dismiss--${team}">${STRINGS.notifications.dismiss}</button>
+    `;
+    document.body.appendChild(notif);
+
+    // Animate in
+    requestAnimationFrame(() => notif.classList.add('active'));
+
+    // Dismiss only on button click
+    notif.querySelector('.cpn-dismiss').addEventListener('click', () => {
+      notif.classList.remove('active');
+      setTimeout(() => notif.remove(), 400);
+    });
+  }
+
+  // ── PRIVATE HELPERS ────────────────────────────
+
+  _renderRoundSummary(state, team) {
+    const log = state.log || [];
+    const round = state.round_number;
+
+    // Find current round's log entries:
+    // Look backwards for the last "Budget-Phase" marker to find round start
+    let roundStartIdx = 0;
+    const budgetKeyword = STRINGS.phases.BUDGET.title; // "Einkommen"
+    
+    for (let i = log.length - 1; i >= 0; i--) {
+      const msg = log[i].message || '';
+      if (msg.includes('Budget-Phase') || msg.includes(budgetKeyword)) {
+        roundStartIdx = i;
+        break;
+      }
+    }
+    const roundLog = log.slice(roundStartIdx);
+
+    // Categorize entries
+    const income = [];
+    const purchases = [];
+    const cardsPlayed = [];
+    const counters = [];
+    const other = [];
+
+    const keywords = STRINGS.log_keywords;
+
+    for (const entry of roundLog) {
+      const m = entry.message || '';
+      const t = entry.entry_type || '';
+      
+      if (t === 'system' && (m.includes(keywords.budget) || m.includes(budgetKeyword))) {
+        income.push(entry);
+      } else if (keywords.buy.some(k => m.includes(k))) {
+        purchases.push(entry);
+      } else if (t === 'defense' || keywords.counter.some(k => m.includes(k))) {
+        counters.push(entry);
+      } else if (keywords.play.some(k => m.includes(k))) {
+        cardsPlayed.push(entry);
+      } else if (!keywords.ignore.some(k => m.includes(k))) {
+        other.push(entry);
+      }
+    }
+
+    // Points overview
+    const socPoints = this._getTeamPoints(state.players, 'SOC');
+    const aptPoints = this._getTeamPoints(state.players, 'APT');
+    const targetStage = state.apt_target ? state.apt_target.current_stage : 0;
+
+    const renderSection = (title, icon, entries) => {
+      if (entries.length === 0) return '';
+      return `
+        <div class="rs-section">
+          <div class="rs-section-title">${icon} ${title}</div>
+          <ul class="rs-list">
+            ${entries.map(e => `<li class="rs-entry rs-entry--${e.entry_type}">${this._esc(e.message)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    };
+
+    return `
+      <section class="round-summary round-summary--${team}">
+        <div class="rs-header">
+          <span class="rs-header-title">Rundenbericht \u2013 Runde ${round}</span>
+        </div>
+
+        <div class="rs-scores">
+          <div class="rs-score rs-score--soc">
+            <span class="rs-score-label">SOC</span>
+            <span class="rs-score-value">${socPoints}</span>
+          </div>
+          <div class="rs-score rs-score--apt">
+            <span class="rs-score-label">APT</span>
+            <span class="rs-score-value">${aptPoints}</span>
+          </div>
+          ${state.apt_target ? `
+            <div class="rs-score rs-score--stage">
+              <span class="rs-score-label">APT Stage</span>
+              <span class="rs-score-value">${targetStage}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        ${renderSection('Einkommen', '&#128176;', income)}
+        ${renderSection('Eink\u00e4ufe', '&#128722;', purchases)}
+        ${renderSection('Gespielte Karten & Effekte', '&#9889;', cardsPlayed)}
+        ${renderSection('Konter', '&#128737;', counters)}
+        ${renderSection('Sonstiges', '&#128196;', other)}
+      </section>
+    `;
+  }
+
+  _renderHandWithDiscard(hand, needsDiscard) {
+    if (!needsDiscard) {
+      return `<div class="mini-grid">${hand.map(c => {
+        const prevHand = (this.lastState && this.lastState.temp_hand) ? this.lastState.temp_hand : [];
+        const isNew = !prevHand.some(pc => pc.instance_id === c.instance_id);
+        return this.renderMiniCard(c, isNew);
+      }).join('')}</div>`;
+    }
+    const excess = hand.length - 7;
+    return `
+      <p style="color:#ff4444;text-align:center;font-weight:700;margin:4px 0;">
+        ${STRINGS.buttons.discard_select} (${excess}):
+      </p>
+      <div class="mini-grid" id="discard-grid">
+        ${hand.map(c => `
+          <button class="mini-card ${(c.category || '').toLowerCase().replace(/[_ ]/g, '')}"
+                  data-instance-id="${c.instance_id}"
+                  style="position:relative;cursor:pointer;">
+            <div class="mini-card-header">
+              <img src="icons/${this._esc(c.icon || 'tool.png')}" class="mini-card-icon" alt="">
+              <span>${this._esc(c.category || '')}</span>
+            </div>
+            <div class="mini-card-title">${this._esc(c.title || '')}</div>
+            <div class="mini-card-cost">${c.cost != null ? (c.cost < 0 ? 'Wert: +' + Math.abs(c.cost) : 'Kosten: ' + c.cost) : ''}</div>
+            <div class="discard-check" style="display:none;position:absolute;top:4px;right:4px;background:#ff4444;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-weight:900;">\u2717</div>
+          </button>
+        `).join('')}
+      </div>
+      <button class="phase-btn phase-btn--primary" id="discard-confirm-btn"
+              style="width:100%;padding:14px;font-size:1.1rem;margin-top:8px;opacity:0.5;"
+              disabled data-need="${excess}">
+        ${STRINGS.buttons.confirm_discard} (0/${excess})
+      </button>
+    `;
+  }
+
+  _renderIncomeBreakdown(state, team) {
+    if (state.phase !== 'BUDGET') return '';
+    if (state.round_number === 1) return '';
+    const sources = state.income_breakdown || [];
+    if (sources.length === 0) return '';
+    const total = sources.reduce((s, e) => s + e.amount, 0);
+    return `
+      <div class="income-breakdown income-breakdown--${team}">
+        <div class="income-breakdown-title">Einkommens\u00fcbersicht</div>
+        <ul class="income-breakdown-list">
+          ${sources.map(s => `
+            <li class="income-breakdown-item">
+              <span>${this._esc(s.label)}</span>
+              <span class="income-breakdown-amount">+${s.amount}</span>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="income-breakdown-total">
+          <span>Gesamt</span>
+          <span class="income-breakdown-amount">+${total}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  _renderPhaseInfobox(phase, team, state) {
+    const infos = {
+      'BUDGET': STRINGS.phases.BUDGET,
+      'SHOP':   STRINGS.phases.SHOP,
+      'ACTION': STRINGS.phases.ACTION,
+      'CLEANUP':STRINGS.phases.CLEANUP,
+    };
+
+    // Override with sub-phase specific info during ACTION
+    if (phase === 'ACTION' && state) {
+      const subPhase = (state.stats || {}).sub_phase;
+      const isSOC = team === 'soc';
+      const subInfos = {
+        'a': isSOC
+          ? STRINGS.actions.soc_hidden
+          : { icon: STRINGS.actions.soc_hidden.icon, title: STRINGS.actions.soc_hidden.wait, text: STRINGS.actions.soc_hidden.wait_text },
+        'b': isSOC
+          ? { icon: STRINGS.actions.apt_attack.icon, title: STRINGS.actions.apt_attack.wait, text: STRINGS.actions.apt_attack.wait_text }
+          : STRINGS.actions.apt_attack,
+        'c': isSOC
+          ? STRINGS.actions.soc_react
+          : { icon: STRINGS.actions.soc_react.icon, title: STRINGS.actions.soc_react.wait, text: STRINGS.actions.soc_react.wait_text },
+        'd': STRINGS.actions.resolve,
+      };
+      if (subPhase && subInfos[subPhase]) {
+        infos['ACTION'] = subInfos[subPhase];
+      }
+    }
+
+    const info = infos[phase];
+    if (!info) return '';
+
+    // Drop Zone inclusion during ACTION phase for the active player
+    let dropZone = '';
+    const isSOC = team === 'soc';
+    const subPhase = (state.stats || {}).sub_phase;
+    const canPlay = (phase === 'ACTION' && ((subPhase === 'a' && isSOC) || (subPhase === 'b' && !isSOC) || (subPhase === 'c' && isSOC)));
+    
+    if (canPlay) {
+      dropZone = `
+        <div class="drop-zone" 
+             ondragover="window.gameRenderer.handleDragOver(event)" 
+             ondragleave="window.gameRenderer.handleDragLeave(event)" 
+             ondrop="window.gameRenderer.handleDrop(event)">
+          <span class="drop-zone-icon">📥</span>
+          Karte hierher ziehen zum Spielen
+        </div>
+      `;
+    }
+
+    return `
+      <div class="phase-infobox phase-infobox--${team}">
+        <span class="phase-infobox-icon">${info.icon}</span>
+        <div>
+          <div class="phase-infobox-title">${info.title}</div>
+          <div class="phase-infobox-text">${info.text}</div>
+        </div>
+      </div>
+      ${dropZone}
+    `;
+  }
+
+  _renderAdvanceButton(state) {
+    const phase = state.phase;
+    const my = state.my_player;
+    const iAmReady = my.phase_ready;
+
+    // Check if opponent is ready
+    const myRole = my.switched_to_apt ? 'APT' : my.role;
+    const opponentRoles = myRole === 'SOC' ? ['APT'] : ['SOC'];
+    const opponents = (state.players || []).filter(p => opponentRoles.includes(p.role) && p.id !== my.id);
+    const opponentReady = opponents.length > 0 && opponents.every(p => p.phase_ready);
+
+    const labels = {
+      'SETUP': 'Spiel starten \u25B6',
+      'BUDGET': 'Weiter zum Event \u25B6',
+      'EVENT': 'Weiter zur Action \u25B6',
+      'SHOP': 'Einkauf beenden \u25B6',
+      'ACTION': 'Zug beenden \u25B6',
+      'CLEANUP': 'N\u00e4chste Runde \u25B6',
+    };
+    const label = labels[phase] || 'Weiter \u25B6';
+    
+
+
+    let opponentHint = '';
+    if (opponentReady && !iAmReady) {
+      opponentHint = `<div class="phase-ready-hint phase-ready-hint--waiting">Gegner wartet auf dich!</div>`;
+    } else if (iAmReady && !opponentReady) {
+      opponentHint = `<div class="phase-ready-hint">Warte auf Gegner…</div>`;
+    }
+
+    const hasPendingDice = (state.pending_actions || []).some(a => a.action_type === 'dice_roll' && !a.resolved);
+    
+    // Turn restrictions
+    let isMyTurn = true;
+    if (phase === 'ACTION') {
+      const sub = (state.stats || {}).sub_phase || 'a';
+      const myRole = state.my_player.switched_to_apt ? 'APT' : state.my_player.role;
+      if (sub === 'a' && myRole !== 'SOC') isMyTurn = false;
+      if (sub === 'b' && myRole !== 'APT') isMyTurn = false;
+      if (sub === 'c' && myRole !== 'SOC') isMyTurn = false;
+    }
+
+    const btnDisabled = iAmReady || (phase === 'EVENT' && hasPendingDice) || !isMyTurn;
+    const btnClass = btnDisabled ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
+    let btnLabel = label;
+    if (iAmReady) btnLabel = '\u2705 Bereit \u2013 warte auf Gegner\u2026';
+    else if (hasPendingDice) btnLabel = 'Warten auf W\u00fcrfelwurf...';
+    else if (!isMyTurn) btnLabel = 'Warte auf Gegner...';
+    else if (phase === 'ACTION') {
+        // Custom interactive labels
+        const sub = (state.stats || {}).sub_phase || 'a';
+        const myRole = state.my_player.switched_to_apt ? 'APT' : state.my_player.role;
+        if (sub === 'c' && myRole === 'SOC') btnLabel = 'Passen (Keine Reaktion) \u25B6';
+        if (sub === 'b' && myRole === 'APT') btnLabel = 'Action Phase beenden \u25B6';
+    }
+    const btnClick = btnDisabled ? '' : 'onclick="window.gameAPI.advancePhase()"';
+
+    return `
+      <div style="margin:16px 0;text-align:center;">
+        ${opponentHint}
+        <button class="${btnClass}" style="width:100%;padding:16px;font-size:1.1rem;font-weight:700;"
+                ${btnClick}>${btnLabel}</button>
+        <button style="margin-top:12px;background:none;border:1px solid #ff4444;color:#ff4444;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:0.9rem;"
+                onclick="if(confirm('${STRINGS.buttons.confirm_end}')) window.gameAPI.endGame()">${STRINGS.buttons.end_game}</button>
+      </div>
+    `;
+  }
+
+  _renderActionButtons() {
+    // Pass action during sub_phase "c" is handled by _renderAdvanceButton
+    return '';
+  }
+
+
+
+  _getTeamPoints(players, role) {
+    return (players || []).filter(p => p.role === role).reduce((sum, p) => sum + p.points, 0);
+  }
+
+  _fmt(str, map) {
+    if (!str) return '';
+    let res = str;
+    for (const [k, v] of Object.entries(map || {})) {
+      res = res.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+    }
+    return res;
+  }
+
+  _esc(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+  }
+
+  _initOverlayListeners(phase, playerPoints) {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+
+    const slot = overlay.querySelector('.overlay-card-slot');
+    const closeBtn = overlay.querySelector('.overlay-close');
+    const fullCards = document.getElementById('full-cards');
+    const canPlay = phase === 'ACTION';
+
+    const allMiniCards = Array.from(document.querySelectorAll('.mini-grid .mini-card[data-card-id]'));
+    const hasDropZone = !!document.querySelector('.drop-zone');
+
+    allMiniCards.forEach((btn, index) => {
+      // Enable drag-and-drop only when a drop zone is present
+      if (hasDropZone) {
+        btn.draggable = true;
+        btn.ondragstart = (e) => window.gameRenderer.handleDragStart(e);
+        btn.ondragend = (e) => window.gameRenderer.handleDragEnd(e);
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        gameSounds.play('click');
+        this._showCardOverlay(index, allMiniCards, phase, playerPoints, window.lastState);
+      });
+    });
+
+    if (closeBtn) {
+      closeBtn.onclick = (e) => {
+        e.stopPropagation();
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      };
+    }
+
+    // Swipe Support
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    overlay.onmousedown = (e) => { touchStartX = e.screenX; };
+    overlay.onmouseup = (e) => {
+        touchEndX = e.screenX;
+        handleGesture();
+    };
+
+    overlay.ontouchstart = (e) => { touchStartX = e.changedTouches[0].screenX; };
+    overlay.ontouchend = (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleGesture();
+    };
+
+    const handleGesture = () => {
+        const threshold = 50;
+        const currentIndex = parseInt(overlay.getAttribute('data-current-index') || '0', 10);
+        if (touchEndX < touchStartX - threshold) {
+            // Swipe Left -> Next
+            const nextIndex = (currentIndex + 1) % allMiniCards.length;
+            this._showCardOverlay(nextIndex, allMiniCards, phase, playerPoints, window.lastState);
+        }
+        if (touchEndX > touchStartX + threshold) {
+            // Swipe Right -> Prev
+            const prevIndex = (currentIndex - 1 + allMiniCards.length) % allMiniCards.length;
+            this._showCardOverlay(prevIndex, allMiniCards, phase, playerPoints, window.lastState);
+        }
+    };
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Panel toggles
+    document.querySelectorAll('.panel-collapsible .panel-toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        toggle.closest('.panel-collapsible').classList.toggle('collapsed');
+      });
+    });
+
+    // Discard selection
+    this._initDiscardListeners();
+  }
+
+  _initListeners(state) {
+    window.lastState = state;
+    this._initOverlayListenersOnce();
+    this._initDiscardListeners();
+  }
+
+  _initOverlayListenersOnce() {
+    if (this._overlayInitialized) return;
+    this._initOverlaySwipeListeners();
+    this._overlayInitialized = true;
+  }
+
+  _renderEventArea(state) {
+    const eventCard = (state.stats || {}).current_event_card;
+    if (!eventCard) return '';
+    
+    return `
+      <section class="panel panel--gm" style="margin-top:20px; border-style: dashed;">
+        <div class="panel-title">&#127922; Aktuelles Ereignis</div>
+        <div style="display:flex; justify-content:center; padding:10px 0;">
+          ${this.renderFullCard(eventCard)}
+        </div>
+        ${this._renderDiceRollUI(state, eventCard)}
+      </section>
+    `;
+  }
+
+  _renderDiceRollUI(state, card) {
+    if (!card.dice_effect) return '';
+    // Check if there is a pending dice roll
+    const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+    if (!pa) return '';
+
+    const my = state.my_player;
+    const canRoll = pa.data.played_by === String(my.id) || pa.data.played_by === null;
+
+    return `
+      <div class="dice-roll-ui" style="text-align:center; padding:10px; border-top: 1px solid #444;">
+        <p>${STRINGS.notifications.dice_roll_req}</p>
+        ${canRoll
+          ? `<button class="phase-btn phase-btn--primary" onclick="window.gameRenderer.showDiceOverlay()">\u{1F3B2} ${STRINGS.buttons.roll_dice}</button>`
+          : `<button class="phase-btn phase-btn--disabled">${STRINGS.notifications.opponent_rolling}</button>`
+        }
+      </div>
+    `;
+  }
+
+  showDiceOverlay() {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (!slot) return;
+
+    slot.innerHTML = `
+      <div class="dice-overlay">
+        <h2 class="dice-overlay-title">\u{1F3B2} ${STRINGS.notifications.rolling_dice}</h2>
+        <div class="dice-scene">
+          <div class="dice-cube" id="dice-cube">
+            <div class="dice-face dice-face--1"><span>\u2680</span></div>
+            <div class="dice-face dice-face--2"><span>\u2681</span></div>
+            <div class="dice-face dice-face--3"><span>\u2682</span></div>
+            <div class="dice-face dice-face--4"><span>\u2683</span></div>
+            <div class="dice-face dice-face--5"><span>\u2684</span></div>
+            <div class="dice-face dice-face--6"><span>\u2685</span></div>
+          </div>
+        </div>
+        <button class="phase-btn phase-btn--primary" style="width:100%;margin-top:16px;padding:16px;font-size:1.2rem;" id="roll-dice-btn">\u{1F3B2} ${STRINGS.notifications.roll_now}</button>
+      </div>
+    `;
+    overlay.classList.add('active');
+
+    const rollBtn = document.getElementById('roll-dice-btn');
+    if (rollBtn) {
+      rollBtn.addEventListener('click', () => {
+        rollBtn.disabled = true;
+        rollBtn.textContent = STRINGS.buttons.rolling;
+        const cube = document.getElementById('dice-cube');
+        if (roll === 1) {
+          gameSounds.play('dice_neg');
+        } else {
+          gameSounds.play('dice_pos');
+        }
+
+        if (cube) {
+          cube.classList.add('dice-rolling');
+        }
+        gameSounds.play('dice_roll');
+        window.gameAPI.resolveDice();
+      });
+    }
+  }
+
+  _initDiscardListeners() {
+    const grid = document.getElementById('discard-grid');
+    const btn = document.getElementById('discard-confirm-btn');
+    if (!grid || !btn) return;
+
+    const need = parseInt(btn.getAttribute('data-need') || '0', 10);
+    const selected = new Set();
+
+    grid.querySelectorAll('.mini-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        gameSounds.play('click');
+        const id = card.getAttribute('data-instance-id');
+        const check = card.querySelector('.discard-check');
+        if (selected.has(id)) {
+          selected.delete(id);
+          card.style.outline = '';
+          if (check) check.style.display = 'none';
+        } else if (selected.size < need) {
+          selected.add(id);
+          card.style.outline = '3px solid #ff4444';
+          if (check) check.style.display = 'block';
+        }
+        btn.textContent = STRINGS.buttons.confirm_discard + ' (' + selected.size + '/' + need + ')';
+        btn.disabled = selected.size !== need;
+        btn.style.opacity = selected.size === need ? '1' : '0.5';
+      });
+    });
+
+    btn.addEventListener('click', () => {
+      if (selected.size === need) {
+        gameSounds.play('discard');
+        window.gameAPI.discard(Array.from(selected));
+      }
+    });
+  }
+
+  _initTimer() {
+    let seconds = 180;
+    let running = false;
+    let interval = null;
+
+    const display = document.querySelector('.timer-display');
+    const startBtn = document.querySelector('.timer-btn--start');
+    const pauseBtn = document.querySelector('.timer-btn--pause');
+    const resetBtn = document.querySelector('.timer-btn--reset');
+
+    function render() {
+      if (!display) return;
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      display.classList.toggle('warning', seconds <= 30);
+    }
+
+    if (startBtn) startBtn.onclick = () => {
+      if (running) return;
+      running = true;
+      interval = setInterval(() => {
+        if (seconds > 0) { seconds--; render(); }
+        else { clearInterval(interval); running = false; }
+      }, 1000);
+    };
+    if (pauseBtn) pauseBtn.onclick = () => { clearInterval(interval); running = false; };
+    if (resetBtn) resetBtn.onclick = () => { clearInterval(interval); running = false; seconds = 180; render(); };
+    render();
+  }
+
+  _initOverlaySwipeListeners() {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+
+    let touchStartX = 0;
+    overlay.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+    overlay.addEventListener('touchend', e => {
+      const touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < touchStartX - 50) this._navigateOverlay(1);
+      if (touchEndX > touchStartX + 50) this._navigateOverlay(-1);
+    }, {passive: true});
+
+    const closeBtn = overlay.querySelector('.overlay-close');
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        overlay.classList.remove('active');
+      };
+    }
+  }
+
+  _navigateOverlay(direction) {
+    const overlay = document.getElementById('card-overlay');
+    const currentIndex = parseInt(overlay.getAttribute('data-current-index') || '0', 10);
+    const all = document.querySelectorAll('.mini-card');
+    if (all.length === 0) return;
+    
+    let nextIndex = currentIndex + direction;
+    if (nextIndex < 0) nextIndex = all.length - 1;
+    if (nextIndex >= all.length) nextIndex = 0;
+    
+    const nextBtn = all[nextIndex];
+    if (nextBtn && window.lastState) {
+       this._showCardOverlay(nextIndex, Array.from(all), window.lastState.phase, window.lastState.my_player.points, window.lastState);
+    }
+  }
+
+  async _loadScenarioGrid() {
+    try {
+      const scenarios = await window.gameAPI.getCyremScenarios();
+      const grid = document.getElementById('scenario-grid');
+      if (!grid) return;
+      grid.innerHTML = scenarios.map(s => `
+        <div class="scenario-card" onclick="window.gameAPI.selectScenario('${s.id}')">
+          <div class="scenario-card-title">${this._esc(s.title)}</div>
+          <div class="scenario-card-desc">${this._esc((s.scenario || [])[0] || '')}</div>
+        </div>
+      `).join('');
+    } catch (e) { /* scenarios not loaded */ }
+  }
+
+  _showCardOverlay(index, allMiniCards, phase, playerPoints, state) {
+    const overlay = document.getElementById('card-overlay');
+    const slot = overlay.querySelector('.overlay-card-slot');
+    const subPhase = (state.stats || {}).sub_phase;
+    const isSOC = state.my_player.role === 'SOC' && !state.my_player.switched_to_apt;
+    const isAPT = state.my_player.role === 'APT' || state.my_player.switched_to_apt;
+
+    const btn = allMiniCards[index];
+    if (!btn) return;
+    
+    const cardId = btn.getAttribute('data-card-id');
+    const original = document.getElementById(cardId);
+    if (!original) return;
+    
+    if (slot) {
+      slot.innerHTML = '';
+      slot.appendChild(original.cloneNode(true));
+
+      const instanceId = btn.getAttribute('data-instance-id');
+      const cardCost = parseInt(btn.getAttribute('data-cost') || '0', 10);
+      
+      if (instanceId) {
+        if (phase === 'ACTION') {
+            if (subPhase === 'a' && isSOC) {
+                const cat = (btn.className || '').toLowerCase();
+                if (cat.includes('defense') || cat.includes('tool') || cat.includes('management')) {
+                    this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
+                } else {
+                    // VERDECKT LEGEN
+                    const fdBtn = document.createElement('button');
+                    fdBtn.className = 'phase-btn phase-btn--primary';
+                    fdBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
+                    fdBtn.textContent = '\ud83d\udc41 ' + STRINGS.buttons.play_facedown;
+                    fdBtn.onclick = () => {
+                       gameSounds.play('play');
+                       window.gameAPI.playCardFacedown(instanceId);
+                       overlay.classList.remove('active');
+                    };
+                    slot.appendChild(fdBtn);
+                }
+            } else if (subPhase === 'c' && isSOC) {
+                // Check if this card belongs to facedown cards (via attribute)
+                const isFacedown = btn.closest('.panel--soc') && btn.closest('.panel--soc').querySelector('.panel-title').textContent.includes('Verdeckte');
+                
+                if (isFacedown) {
+                    const actBtn = document.createElement('button');
+                    actBtn.className = 'phase-btn phase-btn--primary';
+                    actBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
+                    actBtn.textContent = '\u26A1 ' + STRINGS.buttons.activate;
+                    actBtn.onclick = () => {
+                       gameSounds.play('play');
+                       window.gameAPI.activateFacedownCard(instanceId);
+                       overlay.classList.remove('active');
+                    };
+                    slot.appendChild(actBtn);
+                } else {
+                    this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
+                }
+           } else if (subPhase === 'b' && isAPT) {
+                // APT ATTACK
+                this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
+           } else {
+                const hint = document.createElement('div');
+                hint.className = 'play-disabled-hint';
+                hint.textContent = STRINGS.notifications.opponent_rolling; // Reuse waiting string
+                slot.appendChild(hint);
+           }
+        } else {
+          const hint = document.createElement('div');
+          hint.className = 'play-disabled-hint';
+          hint.textContent = STRINGS.phases.ACTION.description;
+          slot.appendChild(hint);
+        }
+      }
+    }
+    overlay.setAttribute('data-current-index', index);
+    overlay.classList.add('active');
+  }
+
+  _addPlayButton(slot, instanceId, playerPoints, cardCost, overlay) {
+    if (cardCost > 0 && playerPoints < cardCost) {
+      const hint = document.createElement('div');
+      hint.className = 'play-disabled-hint';
+      hint.textContent = `Nicht genug Punkte (${playerPoints}/${cardCost})`;
+      slot.appendChild(hint);
+    } else {
+      const playBtn = document.createElement('button');
+      playBtn.className = 'phase-btn phase-btn--primary';
+      playBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;font-size:1.1rem;';
+      playBtn.textContent = '\u25B6 ' + STRINGS.buttons.play_card;
+      playBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        gameSounds.play('play');
+        window.gameAPI.playCard(instanceId);
+        overlay.classList.remove('active');
+      });
+      slot.appendChild(playBtn);
+    }
+  }
+
+  _renderFacedownCards(state) {
+    const fd = (state.stats || {}).facedown_cards || {};
+    const myId = String(state.my_player.id);
+    const myCards = fd[myId] || [];
+    if (myCards.length === 0) return '';
+    
+    return `
+      <section class="panel panel--soc">
+        <div class="panel-title">Verdeckte Karten (${myCards.length})</div>
+        <div class="mini-grid">
+          ${myCards.map(c => {
+            const prevFD = (this.lastState && this.lastState.stats && this.lastState.stats.facedown_cards) ? this.lastState.stats.facedown_cards[myId] || [] : [];
+            const isNew = !prevFD.some(pc => pc.instance_id === c.instance_id);
+            return this.renderMiniCard(c, isNew);
+          }).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  checkTurnNotification(state) {
+    const my = state.my_player;
+    const phase = state.phase;
+    const subPhase = (state.stats || {}).sub_phase;
+    const round = state.round_number;
+    
+    // Create a signature to prevent duplicate popups for the same turn state
+    const signature = `${round}-${phase}-${subPhase || ''}-${my.role}`;
+    
+    if (this._lastTurnSignature === signature) return;
+    
+    let title = '';
+    let text = '';
+    let icon = '';
+    let isMyTurn = false;
+    
+    // Logic to determine if it's "My Turn" and what to show
+    const isSOC = my.role === 'SOC' && !my.switched_to_apt;
+    const isAPT = my.role === 'APT' || my.switched_to_apt;
+
+    if (phase === 'SHOP') {
+      isMyTurn = true;
+      icon = '&#128722;';
+      title = 'Einkaufsphase';
+      text = 'Rüste dich aus! Kaufe Karten, um dich für die nächste Runde vorzubereiten.';
+    } else if (phase === 'CLEANUP') {
+      if (my.hand.length > 7) {
+        isMyTurn = true;
+        icon = '&#128465;';
+        title = 'Aufräumen';
+        text = `Du hast ${my.hand.length} Karten. Das Handlimit ist 7. Bitte wirf überschüssige Karten ab.`;
+      }
+    } else if (phase === 'ACTION') {
+      if (subPhase === 'a' && isSOC) {
+        isMyTurn = true;
+        icon = '&#128737;';
+        title = 'Dein Zug: Vorbereitung';
+        text = 'Lege Verteidigungskarten verdeckt ab, um dich auf den Angriff vorzubereiten.';
+      } else if (subPhase === 'b' && isAPT) {
+        isMyTurn = true;
+        icon = '&#128128;';
+        title = 'Dein Zug: Angriff';
+        text = 'Spiele deine Angriffskarten aus, um SOC zu schwächen!';
+      } else if (subPhase === 'c' && isSOC) {
+        isMyTurn = true;
+        icon = '&#9889;';
+        title = 'Dein Zug: Reaktion';
+        text = 'Reagiere auf den Angriff! Aktiviere verdeckte Karten oder spiele Handkarten.';
+      }
+    } else if (phase === 'EVENT') {
+      // Show generic Event Phase popup for everyone (or just active?)
+      // User complaint: "got no notification popup". 
+      // Let's show it for everyone to announce the event card.
+      isMyTurn = true;
+      icon = '&#9889;'; // Lightning bolt
+      title = 'Event Phase';
+      text = 'Ein neues Ereignis tritt ein! Überprüfe die Auswirkungen.';
+
+      // Specific override for dice roll
+      const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+      if (pa && (pa.data.played_by === String(my.id) || pa.data.played_by === null)) {
+        icon = '&#127922;';
+        title = 'Würfeln erforderlich!';
+        text = 'Ein Ereignis verlangt einen Würfelwurf von dir.';
+      }
+    }
+
+    if (isMyTurn) {
+      this.showTurnPopup(title, text, icon, isSOC ? 'soc' : 'apt');
+      this._lastTurnSignature = signature;
+    }
+  }
+
+  showTurnPopup(title, text, icon, theme) {
+    // Remove existing if any
+    const existing = document.querySelector('.turn-popup-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'turn-popup-overlay';
+    
+    overlay.innerHTML = `
+      <div class="turn-popup-modal turn-popup-modal--${theme}">
+        <span class="turn-popup-icon">${icon}</span>
+        <div class="turn-popup-title">${title}</div>
+        <div class="turn-popup-desc">${text}</div>
+        <button class="turn-popup-btn">Alles klar, los geht's!</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // Animate in
+    requestAnimationFrame(() => {
+      overlay.classList.add('active');
+    });
+
+    const close = () => {
+      overlay.classList.remove('active');
+      setTimeout(() => overlay.remove(), 300);
+    };
+
+    overlay.querySelector('.turn-popup-btn').addEventListener('click', close);
+  }
+
+  checkDefenseNotification(state) {
+    const log = state.log || [];
+    if (log.length === 0) return;
+
+    // Check for new defense logs
+    const lastLog = log[log.length - 1];
+    
+    // Create a unique ID for this log entry to prevent duplicate popups
+    // Using created + message as unique-ish ID
+    const msgId = `${lastLog.created_at || ''}-${lastLog.message}`;
+    
+    if (this._lastDefenseMsgId === msgId) return;
+    
+    // Check if it is a defense log 
+    // Backend sets entry_type="defense"
+    if (lastLog.entry_type === 'defense') {
+      this.showDefensePopup(lastLog.message);
+      this._lastDefenseMsgId = msgId;
+    }
+  }
+
+  showDefensePopup(text) {
+    const overlay = document.createElement('div');
+    overlay.className = 'turn-popup-overlay';
+    
+    overlay.innerHTML = `
+      <div class="turn-popup-modal" style="border-color: #00C6A3; box-shadow: 0 20px 50px rgba(0, 198, 163, 0.3);">
+        <span class="turn-popup-icon">&#128737;</span>
+        <div class="turn-popup-title" style="background: linear-gradient(135deg, #00C6A3 0%, #66ffdb 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Abwehr erfolgreich!</div>
+        <div class="turn-popup-desc" style="white-space: pre-wrap;">${this._esc(text)}</div>
+        <button class="turn-popup-btn" style="background: linear-gradient(135deg, #00C6A3 0%, #009e82 100%); box-shadow: 0 4px 12px rgba(0, 198, 163, 0.4);">Weiter</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    const close = () => {
+      overlay.classList.remove('active');
+      setTimeout(() => overlay.remove(), 300);
+    };
+
+    overlay.querySelector('.turn-popup-btn').addEventListener('click', close);
+  }
+
+  // ── VFX & INTERACTIONS ──────────────────────────
+
+  handleDragStart(e) {
+    const cardId = e.target.closest('.mini-card').getAttribute('data-instance-id');
+    e.dataTransfer.setData('text/plain', cardId);
+    e.target.closest('.mini-card').classList.add('dragging');
+  }
+
+  handleDragEnd(e) {
+    e.target.closest('.mini-card').classList.remove('dragging');
+  }
+
+  handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drop-zone--active');
+  }
+
+  handleDragLeave(e) {
+    e.currentTarget.classList.remove('drop-zone--active');
+  }
+
+  handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drop-zone--active');
+    const cardId = e.dataTransfer.getData('text/plain');
+    if (cardId) {
+      console.log('Drag-and-Drop: Playing card', cardId);
+      // Optional: Add playing animation to the card element if still in DOM
+      const cardEl = document.querySelector(`.mini-card[data-instance-id="${cardId}"]`);
+      if (cardEl) cardEl.classList.add('card-playing');
+      
+      gameSounds.play('play');
+      window.gameAPI.playCard(cardId);
+    }
+  }
+
+  handleMuteToggle(btn) {
+    const isMuted = gameSounds.toggleMute();
+    btn.textContent = isMuted ? '🔇' : '🔊';
+  }
+
+  _triggerScreenShake() {
+    const wrapper = document.querySelector('.page-wrapper');
+    if (!wrapper) return;
+    wrapper.classList.remove('screen-shake');
+    void wrapper.offsetWidth; // Trigger reflow
+    wrapper.classList.add('screen-shake');
+    setTimeout(() => wrapper.classList.remove('screen-shake'), 500);
+  }
+}
+
+window.gameRenderer = new GameRenderer();

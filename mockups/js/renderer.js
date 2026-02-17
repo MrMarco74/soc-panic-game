@@ -21,10 +21,15 @@ class GameRenderer {
   renderState(state) {
     if (!state) return;
 
-    if (state.status === 'LOBBY' || state.phase === 'LOBBY') {
+    if (state.status === 'LOBBY') {
       this.renderLobby(state);
-      this._initListeners(state); // Added this line based on the instruction
+      this._initListeners(state);
       return;
+    }
+
+    // Handle LOADING state (game_state not yet loaded on server)
+    if (state.phase === 'LOADING') {
+      return; // Wait for next state update with full game data
     }
 
     if (state.phase === 'GAME_OVER') {
@@ -187,9 +192,9 @@ class GameRenderer {
       ${this.renderStatusHeader(state, 'soc')}
       ${this._renderIncomeBreakdown(state, 'soc')}
       ${this._renderFacedownCards(state)}
+      ${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}
       <h2 class="section-title">Handkarten${my.hand.length > 7 ? ' <span style="color:#ff4444;">— Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
-      ${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}
       ${this.renderEffectsList(my.active_effects, 'soc', 'Aktive SOC-Effekte')}
       ${this._renderActiveDefenses(state, 'soc')}
       ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'soc') : ''}
@@ -246,9 +251,9 @@ class GameRenderer {
     inner.innerHTML = `
       ${this.renderStatusHeader(state, 'apt')}
       ${this._renderIncomeBreakdown(state, 'apt')}
+      ${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}
       <h2 class="section-title">Handkarten${my.hand.length > 7 ? ' <span style="color:#ff4444;">\u2014 Abwerfen!</span>' : ''}</h2>
       ${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}
-      ${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}
       ${this.renderEffectsList(my.active_effects, 'apt', 'Aktive APT-Effekte')}
       ${this._renderActiveDefenses(state, 'apt')}
       ${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'apt') : ''}
@@ -398,7 +403,7 @@ class GameRenderer {
       </section>
       <h2 class="section-title">Notizen</h2>
       <textarea class="notes-area" placeholder="Beobachtungen..." id="cyrem-notes">${this._esc(state.cyrem_notes || '')}</textarea>
-      <div class="game-footer">game.soc-panic.de</div>
+      <div class="game-footer">${typeof VERSION !== 'undefined' ? (VERSION + ' (Build ' + (typeof BUILD !== 'undefined' ? BUILD : '') + ')') : 'game.soc-panic.de'}</div>
     `;
 
     // Load scenarios into grid
@@ -1173,18 +1178,8 @@ class GameRenderer {
     `;
   }
 
-  _renderActionButtons(state, team) {
-    if (state.phase !== 'ACTION') return '';
-    const sub = (state.stats || {}).sub_phase;
-    const isSOC = team === 'soc';
-
-    if (sub === 'c' && isSOC) {
-       return `
-         <div style="margin:8px 0; text-align:center;">
-            <button class="phase-btn phase-btn--primary" onclick="window.gameAPI.passTurn()" style="background:#555; width:100%; padding:14px;">Mache nichts (Passen)</button>
-         </div>
-       `;
-    }
+  _renderActionButtons() {
+    // Pass action during sub_phase "c" is handled by _renderAdvanceButton
     return '';
   }
 

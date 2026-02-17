@@ -175,7 +175,8 @@ class GameAPI {
   }
 
   passTurn() {
-    this.send('decline_counter', {});
+    // Alias for advancePhase — used by renderer.js during sub_phase "c"
+    this.advancePhase();
   }
 
   useEmergencyCredit() {
@@ -208,6 +209,10 @@ class GameAPI {
 
   ready() {
     this.send('ready', {});
+  }
+
+  spectatorFollow(side) {
+    this.send('spectator_follow', { side });
   }
 
   endGame() {

@@ -18,10 +18,13 @@ from app.models.db_models import (
 
 
 async def create_player_view(
-    db: AsyncSession, room: Room, player: Player
+    db: AsyncSession, room: Room, player: Player, follow_side: Optional[str] = None
 ) -> dict:
     """Create a filtered game state view for a specific player (fog of war)."""
     gs = room.game_state
+    if not gs and room.status != "LOBBY":
+        await db.refresh(room, ["game_state"])
+        gs = room.game_state
     if not gs:
         return _lobby_view(room, player)
 
@@ -44,16 +47,27 @@ async def create_player_view(
     if gs.apt_target_card_id:
         target_card = await db.get(Card, gs.apt_target_card_id)
 
-    # Load game log filtered by role
-    log_entries = await filter_game_log(db, gs.id, player.role)
+    # Determine effective role for fog-of-war filtering
+    role = player.role
+    is_spectator = role == "SPECTATOR"
+
+    if is_spectator and follow_side:
+        if follow_side == "GLOBAL":
+            effective_role = "GM"
+        elif follow_side in ("SOC", "APT"):
+            effective_role = follow_side
+        else:
+            effective_role = "GM"
+    else:
+        effective_role = role
+
+    # Load game log filtered by effective role
+    log_entries = await filter_game_log(db, gs.id, effective_role)
 
     # Load active scenario
     active_scenario = None
     if room.active_scenario_id:
         active_scenario = await db.get(CyremScenario, room.active_scenario_id)
-
-    # Build view based on role
-    role = player.role
 
     view = {
         "room_code": room.room_code,
@@ -66,18 +80,23 @@ async def create_player_view(
         "win_reason": gs.win_reason,
         "paused": room.paused,
         "my_player": _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id)) if my_pgs else None,
-        "players": [_build_player_summary(p, role) for p in all_pgs],
-        "apt_target": _build_target_view(gs, target_card, role),
+        "players": [_build_player_summary(p, effective_role) for p in all_pgs],
+        "apt_target": _build_target_view(gs, target_card, effective_role),
         "synergy_chain": gs.synergy_chain or [],
         "decks": decks,
         "log": log_entries,
-        "pending_actions": await _get_pending_actions(db, gs.id, role),
+        "pending_actions": await _get_pending_actions(db, gs.id, effective_role),
         "stats": _build_stats_view(gs),
-        "income_breakdown": (gs.stats or {}).get("income_breakdown", {}).get(role, []) if gs.phase == "BUDGET" else [],
-        "apt_target_choices": gs.apt_target_choices if role in ("APT", "GM") else None,
+        "income_breakdown": (gs.stats or {}).get("income_breakdown", {}).get(effective_role, []) if gs.phase == "BUDGET" else [],
+        "apt_target_choices": gs.apt_target_choices if effective_role in ("APT", "GM") else None,
     }
 
-    if role in ("CYREM", "GM"):
+    # Spectator metadata
+    if is_spectator:
+        view["is_spectator"] = True
+        view["spectator_follow"] = follow_side or "GLOBAL"
+
+    if effective_role in ("CYREM", "GM"):
         if active_scenario:
             view["active_scenario"] = {
                 "id": active_scenario.id,
@@ -122,7 +141,7 @@ def _lobby_view(room: Room, player: Player) -> dict:
         "room_code": room.room_code,
         "status": room.status,
         "round_number": 0,
-        "phase": "LOBBY",
+        "phase": "LOBBY" if room.status == "LOBBY" else "LOADING",
         "max_rounds": 8,
         "cost_multiplier": 1.0,
         "winner": None,
