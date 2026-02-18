@@ -262,6 +262,7 @@ class GameRenderer {
     }
 
     this.currentState = state;
+    this.prevState = this.lastState;  // Keep reference to previous state for render methods
     this.lastState = JSON.parse(JSON.stringify(state)); // Deep copy for next compare
 
     if (state.status === 'LOBBY') {
@@ -470,8 +471,8 @@ class GameRenderer {
     const my = state.my_player;
 
     // Check if we need a full re-render (phase change or first render)
-    const isFirstRender = !this.lastState;
-    const isPhaseChange = this.lastState && this.lastState.phase !== state.phase;
+    const isFirstRender = !this.prevState;
+    const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
     const isBigChange = isFirstRender || isPhaseChange;
 
     if (isBigChange) {
@@ -487,7 +488,7 @@ class GameRenderer {
           <h2 class="section-title">${STRINGS.panels.hand} (${my.hand.length}/7)</h2>
           <div class="hand-disabled">
             <div class="mini-grid" id="hand-grid">${my.hand.map(c => {
-              const prevHand = (this.lastState && this.lastState.my_player) ? (this.lastState.my_player.hand || []) : [];
+              const prevHand = (this.prevState && this.prevState.my_player) ? (this.prevState.my_player.hand || []) : [];
               const isNew = !prevHand.some(pc => pc.instance_id === c.instance_id);
               return this.renderMiniCard(c, isNew);
             }).join('')}</div>
@@ -563,8 +564,8 @@ class GameRenderer {
     }
 
     // Check if we need a full re-render (phase change or first render)
-    const isFirstRender = !this.lastState;
-    const isPhaseChange = this.lastState && this.lastState.phase !== state.phase;
+    const isFirstRender = !this.prevState;
+    const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
     const isBigChange = isFirstRender || isPhaseChange;
 
     if (isBigChange) {
@@ -634,23 +635,33 @@ class GameRenderer {
     this._updHtml('phase-info-container', phaseInfoHtml);
 
     // Hand/Shop check - only update if data changed (to keep scroll/collapsible state)
-    if (this.lastState && this.lastState.my_player) {
-       const prevHandIds = this.lastState.my_player.hand.map(c => c.instance_id).join(',');
+    if (this.prevState && this.prevState.my_player) {
+       const prevHandIds = this.prevState.my_player.hand.map(c => c.instance_id).join(',');
        const currHandIds = my.hand.map(c => c.instance_id).join(',');
-       if (prevHandIds !== currHandIds || my.hand.length !== this.lastState.my_player.hand.length) {
+       if (prevHandIds !== currHandIds || my.hand.length !== this.prevState.my_player.hand.length) {
           this._updHtml('hand-container', this._renderHandWithDiscard(my.hand, my.hand.length > 7));
           this._updHtml('full-cards', my.hand.map(c => this.renderFullCard(c)).join(''));
        }
 
-       if (this.lastState.my_player.points !== my.points || this.lastState.cost_multiplier !== state.cost_multiplier) {
+       if (this.prevState.my_player.points !== my.points || this.prevState.cost_multiplier !== state.cost_multiplier) {
           const shopHtml = this.renderShop(isSOC ? 'SOC' : 'APT', my.points, state.cost_multiplier, state.phase);
           this._updHtml('shop-container', shopHtml);
+       }
+
+       // Facedown cards check
+       const prevFD = (this.prevState.stats || {}).facedown_cards || {};
+       const currFD = (state.stats || {}).facedown_cards || {};
+       const prevMyFD = prevFD[String(my.id)] || [];
+       const currMyFD = currFD[String(my.id)] || [];
+
+       if (prevMyFD.length !== currMyFD.length || JSON.stringify(prevMyFD) !== JSON.stringify(currMyFD)) {
+          this._updHtml('facedown-container', this._renderFacedownCards(state));
        }
     }
 
     // 3. Turn Change Audio Notification
-    if (this.lastState && state.phase === 'ACTION') {
-      const prevSub = (this.lastState.stats || {}).sub_phase;
+    if (this.prevState && state.phase === 'ACTION') {
+      const prevSub = (this.prevState.stats || {}).sub_phase;
       const currSub = (state.stats || {}).sub_phase;
       
       if (prevSub !== currSub) {
@@ -845,7 +856,7 @@ class GameRenderer {
     if (!wrapper) return;
 
     // Play win/lose sound once on transition to GAME_OVER
-    if (!this.lastState || this.lastState.phase !== 'GAME_OVER') {
+    if (!this.prevState || this.prevState.phase !== 'GAME_OVER') {
       const myRole = state.my_player ? state.my_player.role : '';
       const isSpectator = myRole === 'SPECTATOR' || myRole === 'GM' || myRole === 'CYREM';
       if (!isSpectator) {
@@ -1034,6 +1045,7 @@ class GameRenderer {
       <button class="mini-card ${cssClass} ${entryClass}"
               data-card-id="${card.instance_id}"
               data-instance-id="${card.instance_id}"
+              data-category="${card.category || ''}"
               data-cost="${card.cost || 0}">
         <div class="mini-card-header">
           <img src="icons/${this._esc(icon)}" class="mini-card-icon" alt="${this._esc(card.category || '')}">
@@ -1488,7 +1500,7 @@ class GameRenderer {
   _renderHandWithDiscard(hand, needsDiscard) {
     if (!needsDiscard) {
       return `<div class="mini-grid">${hand.map(c => {
-        const prevHand = (this.lastState && this.lastState.temp_hand) ? this.lastState.temp_hand : [];
+        const prevHand = (this.prevState && this.prevState.temp_hand) ? this.prevState.temp_hand : [];
         const isNew = !prevHand.some(pc => pc.instance_id === c.instance_id);
         return this.renderMiniCard(c, isNew);
       }).join('')}</div>`;
@@ -1865,16 +1877,10 @@ class GameRenderer {
         rollBtn.disabled = true;
         rollBtn.textContent = STRINGS.buttons.rolling;
         const cube = document.getElementById('dice-cube');
-        if (roll === 1) {
-          gameSounds.play('dice_neg');
-        } else {
-          gameSounds.play('dice_pos');
-        }
-
+        gameSounds.play('dice_roll');
         if (cube) {
           cube.classList.add('dice-rolling');
         }
-        gameSounds.play('dice_roll');
         window.gameAPI.resolveDice();
       });
     }
@@ -2023,11 +2029,9 @@ class GameRenderer {
       if (instanceId) {
         if (phase === 'ACTION') {
             if (subPhase === 'a' && isSOC) {
-                const cat = (btn.className || '').toLowerCase();
-                if (cat.includes('defense') || cat.includes('tool') || cat.includes('management')) {
-                    this._addPlayButton(slot, instanceId, playerPoints, cardCost, overlay);
-                } else {
-                    // VERDECKT LEGEN
+                const cat = (btn.getAttribute('data-category') || '').toUpperCase().replace(/ /g, '_');
+                if (cat === 'DEFENSE' || cat === 'TOOL' || cat === 'MANAGEMENT') {
+                    // In Phase 3a, SOC MUST play cards facedown.
                     const fdBtn = document.createElement('button');
                     fdBtn.className = 'phase-btn phase-btn--primary';
                     fdBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
@@ -2038,6 +2042,11 @@ class GameRenderer {
                        overlay.classList.remove('active');
                     };
                     slot.appendChild(fdBtn);
+                } else {
+                    const hint = document.createElement('div');
+                    hint.className = 'play-disabled-hint';
+                    hint.textContent = 'Diese Karte kann in Phase 3a nicht gespielt werden.';
+                    slot.appendChild(hint);
                 }
             } else if (subPhase === 'c' && isSOC) {
                 // Check if this card belongs to facedown cards (via attribute)
@@ -2111,7 +2120,7 @@ class GameRenderer {
         <div class="panel-title">Verdeckte Karten (${myCards.length})</div>
         <div class="mini-grid">
           ${myCards.map(c => {
-            const prevFD = (this.lastState && this.lastState.stats && this.lastState.stats.facedown_cards) ? this.lastState.stats.facedown_cards[myId] || [] : [];
+            const prevFD = (this.prevState && this.prevState.stats && this.prevState.stats.facedown_cards) ? this.prevState.stats.facedown_cards[myId] || [] : [];
             const isNew = !prevFD.some(pc => pc.instance_id === c.instance_id);
             return this.renderMiniCard(c, isNew);
           }).join('')}
