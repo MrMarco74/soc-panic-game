@@ -115,6 +115,18 @@ body::after {
   background: radial-gradient(circle at top left, rgba(255,200,102,0.25), rgba(0,0,0,0.9));
 }
 
+.status-header--active {
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.1);
+  border-color: #fff;
+  animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+  0% { border-color: rgba(255,255,255,0.6); }
+  50% { border-color: rgba(255,255,255,1); box-shadow: 0 0 35px rgba(255, 255, 255, 0.6), inset 0 0 25px rgba(255, 255, 255, 0.2); }
+  100% { border-color: rgba(255,255,255,0.6); }
+}
+
 .status-header-title {
   font-size: 1.4rem;
   font-weight: 800;
@@ -142,10 +154,41 @@ body::after {
   background: rgba(0, 0, 0, 0.5);
   border: 2px solid rgba(255, 255, 255, 0.15);
   border-radius: 14px;
-  padding: 12px 18px;
-  margin-bottom: 15px;
+  padding: 10px 14px;
+  margin-bottom: 0;
   box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
   transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.status-header-compact-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compact-pill {
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 4px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.compact-pill-label {
+  opacity: 0.7;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+}
+
+.compact-pill-value {
+  font-weight: 800;
+  color: #fff;
 }
 
 .status-header-target[onclick]:hover {
@@ -257,6 +300,10 @@ body::after {
 /* CYREM variant */
 .pill--cyrem { border-color: rgba(255,200,102,0.4); }
 .pill--cyrem .pill-value { color: #ffc866; text-shadow: 0 0 8px rgba(255,200,102,0.7); }
+
+/* Spectator variant */
+.pill--spectator { border-color: rgba(52,152,219,0.4); }
+.pill--spectator .pill-value { color: #5dade2; text-shadow: 0 0 8px rgba(52,152,219,0.7); }
 
 /* Opponent info pills (tinted) */
 .pill--enemy-apt { border-color: rgba(255,75,129,0.3); }
@@ -1426,6 +1473,82 @@ body::after {
   box-shadow: 0 0 18px rgba(255,200,102,0.4);
 }
 
+.role-card--spectator {
+  border-color: #3498db;
+}
+
+.role-card--spectator.selected {
+  background: rgba(52,152,219,0.15);
+  box-shadow: 0 0 18px rgba(52,152,219,0.4);
+}
+
+/* ── Spectator Mode ──────────────────────────── */
+
+.spectator-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(52,152,219,0.15);
+  border: 1px solid rgba(52,152,219,0.3);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.spectator-switcher-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-right: 4px;
+}
+
+.spectator-btn {
+  padding: 6px 14px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spectator-btn:hover {
+  background: rgba(52,152,219,0.2);
+  border-color: rgba(52,152,219,0.5);
+}
+
+.spectator-btn.active {
+  background: rgba(52,152,219,0.35);
+  border-color: #3498db;
+  box-shadow: 0 0 8px rgba(52,152,219,0.3);
+}
+
+.spectator-mode .phase-btn,
+.spectator-mode .shop-buy-btn,
+.spectator-mode .ready-btn,
+.spectator-mode .card-actions,
+.spectator-mode .discard-btn,
+.spectator-mode .timer-controls,
+.spectator-mode .phase-next-btn,
+.spectator-mode .phase-control,
+.spectator-mode button[onclick*="advancePhase"],
+.spectator-mode button[onclick*="playCard"],
+.spectator-mode button[onclick*="buyCard"],
+.spectator-mode button[onclick*="ready"],
+.spectator-mode button[onclick*="discard"],
+.spectator-mode button[onclick*="counter"],
+.spectator-mode button[onclick*="endGame"],
+.spectator-mode button[onclick*="EmergencyCredit"] {
+  display: none !important;
+}
+
+.role-card--ai {
+  border-color: #9b59b6;
+}
+
 .role-card-icon {
   font-size: 2rem;
   margin-bottom: 6px;
@@ -2386,4 +2509,196 @@ body::after {
   60%  { transform: scale(1.3) rotate(10deg);  opacity: 1; }
   80%  { transform: scale(0.9) rotate(-5deg); }
   100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Turn Notification Popup */
+.turn-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.turn-popup-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.turn-popup-modal {
+  background: rgba(20, 20, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 90%;
+  width: 400px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 255, 255, 0.05);
+  transform: translateY(20px) scale(0.95);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.27);
+}
+
+.turn-popup-overlay.active .turn-popup-modal {
+  transform: translateY(0) scale(1);
+}
+
+.turn-popup-icon {
+  font-size: 4rem;
+  margin-bottom: 16px;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+
+.turn-popup-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.turn-popup-desc {
+  color: #ccc;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.turn-popup-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.1s, filter 0.2s;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.turn-popup-btn:active {
+  transform: scale(0.98);
+}
+
+.turn-popup-btn:hover {
+  filter: brightness(1.1);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Modifiers for roles */
+.turn-popup-modal--soc .turn-popup-title {
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.turn-popup-modal--apt .turn-popup-title {
+  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.turn-popup-modal--apt .turn-popup-btn {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+/* =========================
+   VFX & ANIMATIONS
+   ========================= */
+
+@keyframes cardEntry {
+  from { transform: translateY(50px) rotate(5deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0deg); opacity: 1; }
+}
+
+.card-entry {
+  animation: cardEntry 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+}
+
+@keyframes cardPlay {
+  0% { transform: scale(1); filter: brightness(1) blur(0); }
+  50% { transform: scale(1.1); filter: brightness(2) blur(2px); }
+  100% { transform: scale(0.8); filter: brightness(0) blur(10px); opacity: 0; }
+}
+
+.card-playing {
+  animation: cardPlay 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  10%, 30%, 50%, 70%, 90% { transform: translate(-4px, -2px); }
+  20%, 40%, 60%, 80% { transform: translate(4px, 2px); }
+}
+
+.screen-shake {
+  animation: screenShake 0.4s ease-in-out;
+}
+
+/* =========================
+   DRAG & DROP STYLES
+   ========================= */
+.mini-card {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.mini-card[draggable="true"] {
+  cursor: grab;
+}
+
+.mini-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.mini-card.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.drop-zone {
+  border: 2px dashed rgba(242, 140, 40, 0.3);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 12px 0;
+  transition: all 0.2s;
+  background: rgba(242, 140, 40, 0.05);
+}
+
+.drop-zone--active {
+  border-color: #f28c28;
+  background: rgba(242, 140, 40, 0.15);
+  color: #fff;
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(242, 140, 40, 0.2);
+}
+
+.drop-zone-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  display: block;
 }

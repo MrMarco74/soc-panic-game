@@ -691,7 +691,10 @@ class GameEngine:
                 raise ValueError("APT muss diese Runde aussetzen!")
 
         if sub_phase == "a":
-            raise ValueError("In Phase 3a können Karten nur verdeckt gelegt werden.")
+            if not is_apt:
+                raise ValueError("In Phase 3a musst du deine Karten verdeckt legen.")
+            else:
+                raise ValueError("In Phase 3a legt SOC verdeckt. Bitte warten.")
         if sub_phase == "b" and not is_apt:
             raise ValueError("In Phase 3b ist nur APT am Zug.")
         if sub_phase == "c" and is_apt:
@@ -753,49 +756,46 @@ class GameEngine:
         result = {"card": card_in_hand, "effects": []}
 
         if category == "APT_TOOLS":
-            # Check for SOC face-down cards (Auto-Reveal)
+            # Check for SOC face-down cards (Auto-Reveal with matching)
             stats = dict(gs.stats or {})
-            fd = dict(stats.get("facedown_cards", {}))
-            soc_fd_list = []
-            soc_pid = ""
+            fd_map = dict(stats.get("facedown_cards", {}))
             
-            # Aggregate all SOC face-down cards
-            for pid, cards in fd.items():
-                 # Verify role is SOC (should be by definition of facedown)
-                 # but we can trust facedown_cards structure for now.
-                 if cards:
-                     soc_fd_list.extend(cards)
-                     soc_pid = pid # Take last pid found. Multi-SOC handling might need refinement
-                     
-            if soc_fd_list:
-                # AUTO-REVEAL: Pop the first card
-                revealed_card = soc_fd_list.pop(0)
-                
-                # Update DB state for face-down
-                if soc_fd_list:
-                    fd[soc_pid] = soc_fd_list
-                else:
-                    del fd[soc_pid]
-                stats["facedown_cards"] = fd
-                gs.stats = stats
-                
-                # Log the event
-                await self._add_log(
-                    gs, "system", 
-                    f"AUTOREVEAL: {revealed_card.get('title')} wurde aufgedeckt! APT-Angriff '{card_in_hand.get('title')}' neutralisiert (Simuliert).", 
-                    ["SOC", "APT", "GM", "CYREM"]
-                )
-                
-                # Discard both cards (Conceptually). 
-                # APT card is already popped from hand above.
-                # SOC card is popped from fd list above.
-                
-                # NO RESOLUTION of APT card effect? 
-                # "It is automatically revealed and discarded." -> Suggests loop continues.
-                # APT stays active (Tick-Tock Step 1 loop)
-                # sub_phase remains 'b'
-                
-                result = {"card": card_in_hand, "effects": [{"type": "neutralized", "by": revealed_card}]}
+            # Extract required counter from APT tool footer
+            counter_name = parse_counter_from_footer(card_in_hand.get("footer", ""))
+            
+            match_found = False
+            if counter_name:
+                for pid, facedown_cards in fd_map.items():
+                    # Check if any card in this player's face-down list can counter
+                    matching_card = find_counter_card(facedown_cards, counter_name)
+                    if matching_card:
+                        # Found a match! Reveal and neutralize.
+                        # Remove the specific matching instance
+                        new_facedown = [c for c in facedown_cards if c.get("instance_id") != matching_card.get("instance_id")]
+                        
+                        # Update the map
+                        if new_facedown:
+                            fd_map[pid] = new_facedown
+                        else:
+                            del fd_map[pid]
+                            
+                        stats["facedown_cards"] = fd_map
+                        gs.stats = stats
+                        
+                        # Log the event
+                        await self._add_log(
+                            gs, "system", 
+                            f"AUTOREVEAL: '{matching_card.get('title')}' wurde aufgedeckt! APT-Angriff '{card_in_hand.get('title')}' neutralisiert.", 
+                            ["SOC", "APT", "GM", "CYREM"]
+                        )
+                        match_found = True
+                        break  # Only one auto-reveal per attack
+            
+            if match_found:
+                # Attack neutralized, return result early
+                # Note: APT card is already popped from hand and added to played_cards above
+                await self.db.commit()
+                return result
                 
             else:
                 # NO Face-down cards -> Normal APT Attack
@@ -925,14 +925,13 @@ class GameEngine:
         if not card_in_hand:
             raise ValueError("Karte nicht in der Hand")
 
-        if card_in_hand.get("category") != "TOOL":
-            raise ValueError("Nur TOOL-Karten dürfen verdeckt gelegt werden!")
+        if card_in_hand.get("category") not in ("TOOL", "DEFENSE"):
+            raise ValueError("Nur TOOL- oder DEFENSE-Karten dürfen verdeckt gelegt werden!")
             
         # Check and pay cost
-        cost = card_in_hand.get("cost", 0)
-        # Apply cost multiplier if applicable? (Usually 1.0, but let's be safe)
-        # However, face-down play usually implies paying the base cost or current cost.
-        # Let's use the cost from the card instance which should be correct.
+        base_cost = card_in_hand.get("cost", 0)
+        # Apply cost multiplier
+        cost = int(base_cost * gs.cost_multiplier)
         
         if pgs.points < cost:
              raise ValueError(f"Nicht genug Punkte ({pgs.points}/{cost})")
@@ -1170,6 +1169,7 @@ class GameEngine:
         if target_stage:
              result_effects_log.append({"type": "potential_stage_advance", "stage": target_stage})
 
+        await self.db.commit()
         return {"card": card, "effects": result_effects_log}
 
     async def _apply_draw_card(
@@ -1255,6 +1255,7 @@ class GameEngine:
                 f"{player.name} spielt \"{card.get('title')}\" – Würfel wird benötigt",
                 ["SOC", "APT", "GM", "CYREM"],
             )
+            await self.db.commit()
             return {"card": card, "effects": [{"type": "dice_needed"}], "pending_dice": True}
 
         # Handle effects for non-dice events
@@ -1286,6 +1287,7 @@ class GameEngine:
             f"{player.name} spielt \"{card.get('title')}\"",
             ["SOC", "APT", "GM", "CYREM"],
         )
+        await self.db.commit()
         return {"card": card, "effects": result_effects}
 
     async def _play_defense(self, gs: GameState, pgs: PlayerGameState, player: Player, card: dict) -> dict:
@@ -1327,6 +1329,7 @@ class GameEngine:
             f"{player.name} spielt \"{card.get('title')}\"",
             ["SOC", "GM", "CYREM"],
         )
+        await self.db.commit()
         return {"card": card, "effects": result_effects}
 
     async def _play_management(self, gs: GameState, pgs: PlayerGameState, player: Player, card: dict) -> dict:
@@ -1386,6 +1389,7 @@ class GameEngine:
             f"{player.name} spielt \"{card.get('title')}\"",
             ["SOC", "APT", "GM", "CYREM"],
         )
+        await self.db.commit()
         return {"card": card, "effects": result_effects}
 
     async def _play_insider(self, gs: GameState, pgs: PlayerGameState, player: Player, card: dict) -> dict:
@@ -1478,6 +1482,7 @@ class GameEngine:
         # Counter window
         await self._create_counter_window(gs, card, player)
 
+        await self.db.commit()
         return {"card": card, "effects": result_effects, "insider_triggered": is_soc}
 
     async def _play_tool(self, gs: GameState, pgs: PlayerGameState, player: Player, card: dict) -> dict:
@@ -1542,6 +1547,7 @@ class GameEngine:
             f"{player.name} setzt \"{card.get('title')}\" ein",
             ["SOC", "GM"],
         )
+        await self.db.commit()
         return {"card": card, "effects": result_effects}
 
     async def advance_stage(
@@ -1964,8 +1970,9 @@ class GameEngine:
             )
 
     async def _create_counter_window(self, gs: GameState, card: dict, player: Player, target_stage: int | None = None):
-        """Create a counter window PendingAction with expiry."""
+        """Create a counter window PendingAction with expiry, or advance stage immediately if no counter."""
         counter_name = parse_counter_from_footer(card.get("footer", ""))
+        
         if counter_name:
             timeout_seconds = self.settings.COUNTER_WINDOW_MS / 1000
             pa_data = {
@@ -1983,6 +1990,15 @@ class GameEngine:
                 expires_at=datetime.now(timezone.utc) + timedelta(seconds=timeout_seconds),
             )
             self.db.add(pa)
+            
+        elif target_stage is not None:
+             # No counter possible, but stage advancement is needed immediately
+             await self.advance_stage(gs.id, player.id, target_stage=target_stage)
+             await self._add_log(
+                gs, "system",
+                f"Stage-Aufstieg abgeschlossen! (durch {card.get('tool_class', 'Tool')}-Karte)",
+                ["SOC", "APT", "GM", "CYREM"]
+            )
 
     async def resolve_expired_counters(self, game_state_id: uuid.UUID) -> list[dict]:
         """Auto-resolve any expired counter windows. Returns list of resolved actions."""

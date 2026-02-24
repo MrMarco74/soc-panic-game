@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     COUNTER_WINDOW_MS: int = 15000
     SYNERGY_BONUS: int = 15  # Bonus points for completing RECON→LATERAL→IMPACT chain
 
+    # Player Limits
+    MAX_SOC_PLAYERS: int = 4
+    MAX_APT_PLAYERS: int = 1
+    MAX_GM_PLAYERS: int = 1
+    MAX_CYREM_PLAYERS: int = 1
+    MAX_SPECTATOR_PLAYERS: int = 10
+
     SHOP_COSTS: dict = {
         "DEFENSE": 0,
         "TOOL": 0,

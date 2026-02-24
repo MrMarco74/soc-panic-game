@@ -566,7 +566,11 @@ class GameRenderer {
       : '';
 
     return `
-      <button class="mini-card ${cssClass}" data-card-id="${card.instance_id}" data-instance-id="${card.instance_id}" data-cost="${card.cost || 0}">
+      <button class="mini-card ${cssClass}" 
+              data-card-id="${card.instance_id}" 
+              data-instance-id="${card.instance_id}" 
+              data-category="${card.category || ''}"
+              data-cost="${card.cost || 0}">
         <div class="mini-card-header">
           <img src="icons/${this._esc(icon)}" class="mini-card-icon" alt="${this._esc(card.category || '')}">
           <span>${this._esc(card.category || '')}</span>
@@ -1322,37 +1326,76 @@ class GameRenderer {
   showDiceOverlay() {
     const overlay = document.getElementById('card-overlay');
     if (!overlay) return;
+
+    // [NEW] Get state to check permissions
+    const state = window.lastState || {};
+    const my = state.my_player || {};
+    
+    // Find pending dice action
+    const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+
+    let canRoll = true;
+    // If played_by is set, strictly enforce it.
+    if (pa && pa.data && pa.data.played_by && String(pa.data.played_by) !== String(my.id)) {
+      canRoll = false;
+    }
+
     const slot = overlay.querySelector('.overlay-card-slot');
     if (!slot) return;
 
-    slot.innerHTML = `
-      <div class="dice-overlay">
-        <h2 class="dice-overlay-title">\u{1F3B2} W\u00fcrfel werfen!</h2>
-        <div class="dice-scene">
-          <div class="dice-cube" id="dice-cube">
-            <div class="dice-face dice-face--1"><span>\u2680</span></div>
-            <div class="dice-face dice-face--2"><span>\u2681</span></div>
-            <div class="dice-face dice-face--3"><span>\u2682</span></div>
-            <div class="dice-face dice-face--4"><span>\u2683</span></div>
-            <div class="dice-face dice-face--5"><span>\u2684</span></div>
-            <div class="dice-face dice-face--6"><span>\u2685</span></div>
+    if (canRoll) {
+      slot.innerHTML = `
+        <div class="dice-overlay">
+          <h2 class="dice-overlay-title">\u{1F3B2} W\u00fcrfel werfen!</h2>
+          <div class="dice-scene">
+            <div class="dice-cube" id="dice-cube">
+              <div class="dice-face dice-face--1"><span>\u2680</span></div>
+              <div class="dice-face dice-face--2"><span>\u2681</span></div>
+              <div class="dice-face dice-face--3"><span>\u2682</span></div>
+              <div class="dice-face dice-face--4"><span>\u2683</span></div>
+              <div class="dice-face dice-face--5"><span>\u2684</span></div>
+              <div class="dice-face dice-face--6"><span>\u2685</span></div>
+            </div>
           </div>
+          <button class="phase-btn phase-btn--primary" style="width:100%;margin-top:16px;padding:16px;font-size:1.2rem;" id="roll-dice-btn">\u{1F3B2} W\u00fcrfeln!</button>
         </div>
-        <button class="phase-btn phase-btn--primary" style="width:100%;margin-top:16px;padding:16px;font-size:1.2rem;" id="roll-dice-btn">\u{1F3B2} W\u00fcrfeln!</button>
-      </div>
-    `;
-    overlay.classList.add('active');
-
-    const rollBtn = document.getElementById('roll-dice-btn');
-    if (rollBtn) {
-      rollBtn.addEventListener('click', () => {
-        rollBtn.disabled = true;
-        rollBtn.textContent = 'Wird geworfen...';
-        const cube = document.getElementById('dice-cube');
-        if (cube) cube.classList.add('dice-rolling');
-        window.gameAPI.resolveDice();
-      });
+      `;
+      
+      const rollBtn = document.getElementById('roll-dice-btn');
+      if (rollBtn) {
+        rollBtn.addEventListener('click', () => {
+          rollBtn.disabled = true;
+          rollBtn.textContent = 'Wird geworfen...';
+          const cube = document.getElementById('dice-cube');
+          if (cube) cube.classList.add('dice-rolling');
+          window.gameAPI.resolveDice();
+        });
+      }
+    } else {
+      // Show passive waiting message for non-rollers
+      // We use a static cube or a passively rotating one via CSS if available, 
+      // but here just a static visual is fine to indicate "waiting".
+      slot.innerHTML = `
+        <div class="dice-overlay">
+          <h2 class="dice-overlay-title">Warten auf Mitspieler...</h2>
+           <div class="dice-scene">
+             <div class="dice-cube" style="animation: none; transform: rotateX(-20deg) rotateY(-20deg);">
+              <div class="dice-face dice-face--1"><span>?</span></div>
+              <div class="dice-face dice-face--2"><span>?</span></div>
+              <div class="dice-face dice-face--3"><span>?</span></div>
+              <div class="dice-face dice-face--4"><span>?</span></div>
+              <div class="dice-face dice-face--5"><span>?</span></div>
+              <div class="dice-face dice-face--6"><span>?</span></div>
+             </div>
+           </div>
+           <p style="text-align:center; margin-top:16px; opacity:0.7;">
+             ${pa && pa.data.played_by ? 'Ein anderer Spieler' : 'Jemand'} muss w\u00fcrfeln.
+           </p>
+        </div>
+      `;
     }
+    
+    overlay.classList.add('active');
   }
 
   _initDiscardListeners() {
@@ -1495,21 +1538,35 @@ class GameRenderer {
       
       if (instanceId) {
         if (phase === 'ACTION') {
+           const isFacedown = btn.closest('.panel--soc') && btn.closest('.panel--soc').querySelector('.panel-title').textContent.includes('Verdeckte');
+           
            if (subPhase === 'a' && isSOC) {
-                // VERDECKT LEGEN
-                const fdBtn = document.createElement('button');
-                fdBtn.className = 'phase-btn phase-btn--primary';
-                fdBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
-                fdBtn.textContent = '\ud83d\udc41 Verdeckt legen (Phase 3a)';
-                fdBtn.onclick = () => {
-                   window.gameAPI.playCardFacedown(instanceId);
-                   overlay.classList.remove('active');
-                };
-                slot.appendChild(fdBtn);
+                if (isFacedown) {
+                    const hint = document.createElement('div');
+                    hint.className = 'play-disabled-hint';
+                    hint.textContent = 'Diese Karte liegt bereits verdeckt.';
+                    slot.appendChild(hint);
+                } else {
+                    const cat = btn.getAttribute('data-category') || '';
+                    if (cat === 'TOOL' || cat === 'DEFENSE') {
+                        // VERDECKT LEGEN
+                        const fdBtn = document.createElement('button');
+                        fdBtn.className = 'phase-btn phase-btn--primary';
+                        fdBtn.style.cssText = 'width:100%;margin-top:12px;padding:14px;';
+                        fdBtn.textContent = '\ud83d\udc41 Verdeckt legen (Phase 3a)';
+                        fdBtn.onclick = () => {
+                           window.gameAPI.playCardFacedown(instanceId);
+                           overlay.classList.remove('active');
+                        };
+                        slot.appendChild(fdBtn);
+                    } else {
+                        const hint = document.createElement('div');
+                        hint.className = 'play-disabled-hint';
+                        hint.textContent = 'Nur Tool- oder Defense-Karten k\u00f6nnen verdeckt gelegt werden.';
+                        slot.appendChild(hint);
+                    }
+                }
            } else if (subPhase === 'c' && isSOC) {
-                // Check if this card belongs to facedown cards (via attribute)
-                const isFacedown = btn.closest('.panel--soc') && btn.closest('.panel--soc').querySelector('.panel-title').textContent.includes('Verdeckte');
-                
                 if (isFacedown) {
                     const actBtn = document.createElement('button');
                     actBtn.className = 'phase-btn phase-btn--primary';
@@ -1572,14 +1629,10 @@ class GameRenderer {
     if (myCards.length === 0) return '';
     
     return `
-      <section class="panel panel--soc panel-collapsible">
-        <div class="panel-toggle">
-           <span class="panel-title">Verdeckte Karten (${myCards.length})</span>
-        </div>
-        <div class="panel-body">
-          <div class="mini-grid">
-             ${myCards.map(c => this.renderMiniCard(c)).join('')}
-          </div>
+      <section class="panel panel--soc">
+        <div class="panel-title">Verdeckte Karten (${myCards.length})</div>
+        <div class="mini-grid">
+           ${myCards.map(c => this.renderMiniCard(c)).join('')}
         </div>
       </section>
     `;

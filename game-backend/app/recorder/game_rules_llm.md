@@ -439,9 +439,13 @@ Hidden trap cards for SOC players. Each SOC player receives 1 at game start, fac
 ### How It Works
 1. When APT_TOOLS, INSIDER, or MANAGEMENT cards are played, the system checks if the card's footer contains "Konter: [Name]"
 2. If a counter name is found (and it's not "Keine"/none), a **counter window** of 15 seconds is created
-3. During this window, SOC can play a matching TOOL card from their hand to negate the effect
-4. If countered: the original card's damage is reversed (SOC regains lost points), the counter card is removed from SOC's hand
-5. If the window expires without a counter, the effect stands
+   - During this window, SOC can play a matching TOOL card from their hand to negate the effect.
+   - If countered: the original card's damage is reversed (SOC regains lost points), the counter card is removed from SOC's hand.
+   - If the window expires without a counter, the effect stands.
+3. **Important Exception (Instant Resolution)**:
+   - If an APT_TOOL (specifically RECON, LATERAL, or IMPACT class) has NO counter listed (or "Keine"), it resolves **immediately**.
+   - If the tool triggers a Target Stage Advancement (e.g., meeting stage requirements), the stage advances instantly without a counter window.
+   - Example: *Log-Wiper Pro* (IMPACT tool) advances the stage from 2 to 3 instantly if unresolved.
 
 ### Counter Resolution
 - SOC sends `counter` message with `card_instance_id` of the TOOL card to use

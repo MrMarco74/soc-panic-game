@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -35,7 +36,6 @@ async def seed_cards(db: AsyncSession, data_dir: str) -> int:
             with open(filepath, "r", encoding="utf-8") as f:
                 cards_data = json.load(f)
         except json.JSONDecodeError as e:
-            import logging
             logging.getLogger(__name__).warning(f"Skipping {filename}: invalid JSON ({e})")
             continue
 
@@ -87,17 +87,9 @@ def _normalize_category(category: str) -> str:
     mapping = {
         "APT TARGETS": "APT_TARGETS",
         "APT TOOLS": "APT_TOOLS",
-        "APT_TARGETS": "APT_TARGETS",
-        "APT_TOOLS": "APT_TOOLS",
-        "EVENT": "EVENT",
-        "MANAGEMENT": "MANAGEMENT",
-        "DEFENSE": "DEFENSE",
-        "INSIDER": "INSIDER",
-        "TOOL": "TOOL",
         "BUG": "INSIDER",
-        "PLACEHOLDER": "PLACEHOLDER",
     }
-    return mapping.get(category.upper().strip(), category.upper().replace(" ", "_"))
+    return mapping.get(category.upper().strip(), category.upper().strip().replace(" ", "_"))
 
 
 def _update_card(card: Card, data: dict, category: str):

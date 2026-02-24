@@ -12,7 +12,7 @@ from app.models.db_models import Base
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+asyncpg://socpanic:socpanic@localhost:5433/socpanic_test",
+    "postgresql+asyncpg://socpanic:socpanic_dev@localhost:5433/socpanic_test",
 )
 
 # Use NullPool to avoid connection reuse issues in tests

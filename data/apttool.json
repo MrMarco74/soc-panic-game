@@ -9,7 +9,7 @@
       "Ein automatisiertes Skript löscht zeitgesteuert kritische Logdateien.",
       "Das SOC-Team verliert 10 Punkte, da forensische Spuren fehlen."
     ],
-    "footer": "Kosten: 10 Punkte",
+    "footer": "Kosten: 10 Punkte | Konter: SIEM Integration",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -41,7 +41,7 @@
       "Ein unentdeckter Keylogger liefert dir sensible Zugangsdaten.",
       "Das SOC-Team verliert 6 Punkte, da mehrere Accounts kompromittiert wurden."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -73,7 +73,7 @@
       "Ein Deep-Recon-Tool sammelt Netzwerkdetails.",
       "Es eröffnet dir neue Angriffswege. Das SOC-Team verliert 4 Punkte."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -105,7 +105,7 @@
       "Gestohlene Session-Tokens erlauben dir unbemerkt lateral zu gehen.",
       "Das SOC-Team verliert 8 Punkte."
     ],
-    "footer": "Kosten: 8 Punkte",
+    "footer": "Kosten: 8 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -137,7 +137,7 @@
       "Du injizierst schädlichen Code in legitime Prozesse.",
       "Das SOC-Team verliert 9 Punkte, da die Analyse erschwert wird."
     ],
-    "footer": "Kosten: 9 Punkte",
+    "footer": "Kosten: 9 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -169,7 +169,7 @@
       "Eine persistente Verbindung nach außen bleibt unentdeckt aktiv.",
       "Das SOC-Team verliert 5 Punkte."
     ],
-    "footer": "Kosten: 5 Punkte",
+    "footer": "Kosten: 5 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -201,7 +201,7 @@
       "Ein automatisierter Bot probiert tausende Logins durch.",
       "Das SOC-Team verliert 4 Punkte durch ausgelöste Alarme und Analysezeit."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -233,7 +233,7 @@
       "Ein unbekannter Exploit verschafft dir sofortige Privilegien.",
       "Das SOC-Team verliert 11 Punkte."
     ],
-    "footer": "Kosten: 11 Punkte",
+    "footer": "Kosten: 11 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -265,7 +265,7 @@
       "Dein Traffic wird über mehrere verschleierte Proxys geleitet.",
       "Das SOC-Team verliert 6 Punkte durch Analyseverzögerungen."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -297,7 +297,7 @@
       "Du führst Malware direkt im Speicher aus.",
       "Das SOC-Team verliert 8 Punkte, da keine Artefakte bleiben."
     ],
-    "footer": "Kosten: 8 Punkte",
+    "footer": "Kosten: 8 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -329,7 +329,7 @@
       "Ein Exploit ermöglicht es dir, dich zum Administrator zu erheben.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -361,7 +361,7 @@
       "Du platzierst eine kaum erkennbare Backdoor im System.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -393,7 +393,7 @@
       "Große Datenmengen werden komprimiert und unauffällig herausgeschleust.",
       "Das SOC-Team verliert 13 Punkte."
     ],
-    "footer": "Kosten: 13 Punkte",
+    "footer": "Kosten: 13 Punkte | Konter: SIEM Integration",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -425,7 +425,7 @@
       "Du löschst System-Backups, um Wiederherstellung zu verhindern.",
       "Das SOC-Team verliert 10 Punkte."
     ],
-    "footer": "Kosten: 10 Punkte",
+    "footer": "Kosten: 10 Punkte | Konter: Backup Integrity Checker",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -457,7 +457,7 @@
       "Du verteilst präparierte Verknüpfungen, die Malware starten.",
       "Das SOC-Team verliert 10 Punkte."
     ],
-    "footer": "Kosten: 10 Punkte",
+    "footer": "Kosten: 10 Punkte | Konter: SIEM Integration",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -489,7 +489,7 @@
       "Ein Tunnel durch DNS-Pakete ermöglicht dir heimliche Datenübertragung.",
       "Das SOC-Team verliert 5 Punkte."
     ],
-    "footer": "Kosten: 5 Punkte",
+    "footer": "Kosten: 5 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -521,7 +521,7 @@
       "Du extrahierst Passwörter und Token direkt aus dem RAM.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -553,7 +553,7 @@
       "Automatisierte Phishing-Mails generieren massenhaft Zugangsdaten.",
       "Das SOC-Team verliert 4 Punkte."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Email Threat Scanner",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -585,7 +585,7 @@
       "Du manipulierst gezielt einzelne Logeinträge.",
       "Das SOC-Team verliert 6 Punkte durch falsche Spuren."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: Log Correlation Engine",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -617,7 +617,7 @@
       "Ein selbstgebautes Rootkit versteckt deine Prozesse dauerhaft.",
       "Das SOC-Team verliert 11 Punkte."
     ],
-    "footer": "Kosten: 11 Punkte",
+    "footer": "Kosten: 11 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -649,7 +649,7 @@
       "Ein extrem leiser Portscan sammelt unbemerkt offene Dienste.",
       "Das SOC-Team verliert 3 Punkte."
     ],
-    "footer": "Kosten: 3 Punkte",
+    "footer": "Kosten: 3 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -681,7 +681,7 @@
       "Du schleust manipulierte Werbung ein, die interne Systeme infiziert.",
       "Das SOC-Team verliert 4 Punkte."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Email Threat Scanner",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -713,7 +713,7 @@
       "Du generierst gefälschte Kerberos-Tickets.",
       "Das SOC-Team verliert 11 Punkte."
     ],
-    "footer": "Kosten: 11 Punkte",
+    "footer": "Kosten: 11 Punkte | Konter: MFA Enforcement Tool",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -745,7 +745,7 @@
       "Gestohlene SSH-Keys ermöglichen dir dauerhaften Zugang.",
       "Das SOC-Team verliert 8 Punkte."
     ],
-    "footer": "Kosten: 8 Punkte",
+    "footer": "Kosten: 8 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -777,7 +777,7 @@
       "Du platzierst Persistenz direkt in der Registry.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -809,7 +809,7 @@
       "Payloads werden in vielen kleinen Chunks versteckt.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -841,7 +841,7 @@
       "Du erzeugst mehrere Reverse Shells, die schwer zu blockieren sind.",
       "Das SOC-Team verliert 9 Punkte."
     ],
-    "footer": "Kosten: 9 Punkte",
+    "footer": "Kosten: 9 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -873,7 +873,7 @@
       "Gespeicherte Browser-Token werden abgegriffen.",
       "Das SOC-Team verliert 4 Punkte."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -905,7 +905,7 @@
       "Du mapst interne SMB-Shares unbemerkt.",
       "Das SOC-Team verliert 3 Punkte."
     ],
-    "footer": "Kosten: 3 Punkte",
+    "footer": "Kosten: 3 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -937,7 +937,7 @@
       "Ein Framework lädt automatisch passende Exploits nach.",
       "Das SOC-Team verliert 8 Punkte."
     ],
-    "footer": "Kosten: 8 Punkte",
+    "footer": "Kosten: 8 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -969,7 +969,7 @@
       "Du kompromittierst interne API-Schlüssel.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: Account Lockdown Script",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1001,7 +1001,7 @@
       "Ein Rogue-Access-Point fängt authentifizierte User ab.",
       "Das SOC-Team verliert 4 Punkte."
     ],
-    "footer": "Kosten: 4 Punkte",
+    "footer": "Kosten: 4 Punkte | Konter: Network Flow Analyzer",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1033,7 +1033,7 @@
       "Dein Prozess tarnt sich als Systemdienst.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1065,7 +1065,7 @@
       "Ein präparierter USB-Stick führt Code beim Einstecken aus.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1097,7 +1097,7 @@
       "Deine Command-&-Control-Server rotieren automatisch.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1129,7 +1129,7 @@
       "Du platzierst Schadcode in einer legitimen Update-Kette.",
       "Das SOC-Team verliert 16 Punkte."
     ],
-    "footer": "Kosten: 16 Punkte",
+    "footer": "Kosten: 16 Punkte | Konter: SIEM Integration",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1161,7 +1161,7 @@
       "Du manipulierst Firmware eines Geräts unbemerkt.",
       "Das SOC-Team verliert 13 Punkte."
     ],
-    "footer": "Kosten: 13 Punkte",
+    "footer": "Kosten: 13 Punkte | Konter: SIEM Integration",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1193,7 +1193,7 @@
       "Du nutzt aufgezeichnete Sitzungen, um Aktionen nachzustellen.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Kosten: 6 Punkte",
+    "footer": "Kosten: 6 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,
@@ -1225,7 +1225,7 @@
       "Du lädst verschlüsselte Payloads in mehreren Stufen nach.",
       "Das SOC-Team verliert 7 Punkte."
     ],
-    "footer": "Kosten: 7 Punkte",
+    "footer": "Kosten: 7 Punkte | Konter: EDR",
     "card_type": "APT_TOOLS",
     "effect_type": null,
     "effect_value": null,

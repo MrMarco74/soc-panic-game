@@ -4,7 +4,8 @@
    =================================================== */
 
 const VERSION = "v2.0.3";
-console.log("SOC-PANIC Digital Game Client - ", VERSION);
+const BUILD = "20250214.1";
+console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + ")");
 
 (function () {
   'use strict';
@@ -37,6 +38,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
         break;
 
       case 'counter_window':
+        if (window.gameSounds) window.gameSounds.play('counter');
         renderer.renderCounterWindow(msg.data.card, msg.data.timeout_ms || 15000);
         break;
 
@@ -79,6 +81,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
 
       case 'counter_result':
         if (msg.data.countered) {
+          if (window.gameSounds) window.gameSounds.play('blocked');
           var overlay = document.getElementById('card-overlay');
           if (overlay) overlay.classList.remove('active');
         }
@@ -127,6 +130,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
 
     if (createBtn) {
       createBtn.addEventListener('click', function () {
+        if (window.gameSounds) window.gameSounds.play('click');
         createBtn.classList.add('active');
         if (joinBtn) joinBtn.classList.remove('active');
         if (createPanel) createPanel.classList.remove('hidden');
@@ -138,6 +142,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
 
     if (joinBtn) {
       joinBtn.addEventListener('click', function () {
+        if (window.gameSounds) window.gameSounds.play('click');
         joinBtn.classList.add('active');
         if (createBtn) createBtn.classList.remove('active');
         if (joinPanel) joinPanel.classList.remove('hidden');
@@ -153,24 +158,16 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
     var joinCodeIdx = urlParams.get('join');
     var hostRoleIdx = urlParams.get('hostRole');
     
-    // Show GM/CYREM only if marco
+    // Show GM/CYREM but lock them if not marco
+    var gmCard = document.getElementById('role-gm');
+    var cyremCard = document.getElementById('role-cyrem');
+
     if (isMarco) {
-      var gmCard = document.getElementById('role-gm');
-      var cyremCard = document.getElementById('role-cyrem');
-      if (gmCard) gmCard.style.display = 'flex';
-      if (cyremCard) cyremCard.style.display = 'flex';
+      if (gmCard) gmCard.classList.remove('locked');
+      if (cyremCard) cyremCard.classList.remove('locked');
     } else {
-      // Ensure they stay locked just in case
-      var roleGm = document.getElementById('role-gm');
-      var roleCyrem = document.getElementById('role-cyrem');
-      if (roleGm) {
-          roleGm.classList.add('locked');
-          roleGm.style.display = 'none';
-      }
-      if (roleCyrem) {
-          roleCyrem.classList.add('locked');
-          roleCyrem.style.display = 'none';
-      }
+      if (gmCard) gmCard.classList.add('locked');
+      if (cyremCard) cyremCard.classList.add('locked');
     }
  // Auto-fill Join Code if present
     if (joinCodeIdx) {
@@ -227,6 +224,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
     document.querySelectorAll('.role-card').forEach(function (card) {
       card.addEventListener('click', function () {
         if (card.classList.contains('locked')) return;
+        if (window.gameSounds) window.gameSounds.play('click');
         
         document.querySelectorAll('.role-card').forEach(function (c) { c.classList.remove('selected'); });
         card.classList.add('selected');
@@ -237,6 +235,7 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
           var roleMap = {
             'SOC Team': 'SOC', 'APT Team': 'APT',
             'GameMaster': 'GM', 'CYREM': 'CYREM',
+            'Spectator': 'SPECTATOR', 'AI Opponent': 'AI'
           };
           selectedRole = roleMap[roleTitle] || roleTitle;
         }
@@ -302,13 +301,14 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
 
     function updateRoleLocks(data) {
        var players = data.players || [];
-       var counts = { SOC: 0, APT: 0, GM: 0, CYREM: 0 };
-       players.forEach(p => { counts[p.role]++; });
+       var counts = { SOC: 0, APT: 0, GM: 0, CYREM: 0, SPECTATOR: 0 };
+       players.forEach(p => { counts[p.role] = (counts[p.role] || 0) + 1; });
 
        var socFull = counts.SOC >= 4;
        var aptFull = counts.APT >= 1;
        var gmTaken = counts.GM >= 1;
        var cyremTaken = counts.CYREM >= 1;
+       var spectatorFull = counts.SPECTATOR >= 10;
 
        // Use actual presence (>= 1) for auto-select, not max-limit thresholds
        var hasSoc = counts.SOC >= 1;
@@ -318,7 +318,8 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
           { key: 'SOC', el: document.querySelector('.role-card--soc'), taken: socFull },
           { key: 'APT', el: document.querySelector('.role-card--apt'), taken: aptFull },
           { key: 'GM', el: document.getElementById('role-gm'), taken: gmTaken },
-          { key: 'CYREM', el: document.getElementById('role-cyrem'), taken: cyremTaken }
+          { key: 'CYREM', el: document.getElementById('role-cyrem'), taken: cyremTaken },
+          { key: 'SPECTATOR', el: document.getElementById('role-spectator'), taken: spectatorFull }
        ];
 
         roles.forEach(r => {
@@ -368,6 +369,8 @@ console.log("SOC-PANIC Digital Game Client - ", VERSION);
           if (card.id === 'role-gm' || card.id === 'role-cyrem') {
              if (!isMarco) return;
           }
+          // Keep AI locked (still not implemented)
+          if (card.id === 'role-ai') return;
           card.classList.remove('locked');
        });
     }

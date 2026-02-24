@@ -12,6 +12,8 @@ from app.config import Settings
 from app.engine.game_engine import GameEngine
 from app.models.db_models import Player, Room
 
+_settings = Settings()
+
 
 # Characters for room codes (no ambiguous: 0/O, 1/I/L)
 CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ2345689"
@@ -176,7 +178,7 @@ async def _get_room_by_code(db: AsyncSession, room_code: str) -> Room:
 
 
 def _validate_role(role: str):
-    valid = {"SOC", "APT", "GM", "CYREM"}
+    valid = {"SOC", "APT", "GM", "CYREM", "SPECTATOR"}
     if role not in valid:
         raise ValueError(f"Ungültige Rolle: {role}")
 
@@ -186,12 +188,14 @@ def _check_role_limits(existing_players: list[Player], new_role: str):
     for p in existing_players:
         role_counts[p.role] = role_counts.get(p.role, 0) + 1
 
-    # Max 1 APT, 1 GM, 1 CYREM, 1-4 SOC
-    if new_role == "APT" and role_counts.get("APT", 0) >= 1:
+    # Max limits from settings
+    if new_role == "APT" and role_counts.get("APT", 0) >= _settings.MAX_APT_PLAYERS:
         raise ValueError("Es gibt bereits einen APT-Spieler")
-    if new_role == "GM" and role_counts.get("GM", 0) >= 1:
+    if new_role == "GM" and role_counts.get("GM", 0) >= _settings.MAX_GM_PLAYERS:
         raise ValueError("Es gibt bereits einen GameMaster")
-    if new_role == "CYREM" and role_counts.get("CYREM", 0) >= 1:
+    if new_role == "CYREM" and role_counts.get("CYREM", 0) >= _settings.MAX_CYREM_PLAYERS:
         raise ValueError("Es gibt bereits einen CYREM-Koordinator")
-    if new_role == "SOC" and role_counts.get("SOC", 0) >= 4:
-        raise ValueError("Maximal 4 SOC-Spieler")
+    if new_role == "SOC" and role_counts.get("SOC", 0) >= _settings.MAX_SOC_PLAYERS:
+        raise ValueError(f"Maximal {_settings.MAX_SOC_PLAYERS} SOC-Spieler")
+    if new_role == "SPECTATOR" and role_counts.get("SPECTATOR", 0) >= _settings.MAX_SPECTATOR_PLAYERS:
+        raise ValueError(f"Maximal {_settings.MAX_SPECTATOR_PLAYERS} Zuschauer")

@@ -20,6 +20,10 @@ Supporting components:
 - **Scripts/gen_nfc_tokens.sh** — Generates NFC authentication tokens for physical game login
 - **website/** — Legacy PHP web app (NFC token auth, landing page, dashboard). Separate from the game backend.
 
+## Game Rules & Mechanics
+For a complete reference of game mechanics, card types, and win conditions (designed for LLM context), see:
+`game-backend/app/recorder/game_rules_llm.md`
+
 ## Game Backend Structure
 
 - `app/engine/game_engine.py` — Core `GameEngine` class orchestrating game flow (setup, card play, phases, rounds, win conditions)

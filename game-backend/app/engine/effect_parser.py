@@ -174,6 +174,14 @@ def parse_card_effects(text_lines: list[str], cost: Optional[int] = None, effect
     for m in re.finditer(r"[Rr]eduziert\s+APT-Punkte\s+um\s+(\d+)", full_text_n):
         effects.append(PointChange(target="APT", amount=-int(m.group(1))))
 
+    # Aktiver Spieler erhält/gewinnt N Punkte
+    for m in re.finditer(r"[Aa]ktiver?\s+[Ss]pieler\s+(?:erh.lt|gewinnt|bekommt)\s+(\d+)\s+Punkte?", full_text_n):
+        effects.append(PointChange(target="ACTIVE", amount=int(m.group(1))))
+
+    # Aktiver Spieler verliert N Punkte
+    for m in re.finditer(r"[Aa]ktiver?\s+[Ss]pieler\s+verliert\s+(\d+)\s+Punkte?", full_text_n):
+        effects.append(PointChange(target="ACTIVE", amount=-int(m.group(1))))
+
     # verdreifacht (must check before verdoppelt)
     if re.search(r"verdreifacht?", full_text_n, re.IGNORECASE):
         effects.append(CostMultiplier(factor=3.0))

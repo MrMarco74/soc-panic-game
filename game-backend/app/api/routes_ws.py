@@ -14,7 +14,7 @@ from app.recorder import recorder
 from app.rooms import room_manager
 from app.ws.broadcaster import manager
 
-logger = logging.getLogger("recorder")
+logger = logging.getLogger(__name__)
 
 RECORDED_ACTIONS = frozenset({
     "play_card", "play_card_facedown", "activate_facedown", "buy_card",
@@ -56,6 +56,7 @@ async def websocket_endpoint(
             data = await ws.receive_json()
             msg_type = data.get("type", "")
             msg_data = data.get("data", {})
+            logger.debug("WS: Received message %s from player %s in room %s", msg_type, player_id, room_code)
 
             async with async_session_factory() as db:
                 try:
@@ -136,9 +137,7 @@ async def websocket_endpoint(
                                     {"countered": True, "card": result.get("counter_card")}
                                 )
                 except Exception as e:
-                    import traceback
-                    print(f"CRITICAL ERROR in WebSocket message handler: {e}")
-                    traceback.print_exc()
+                    logger.exception("Critical error in WebSocket message handler: %s", e)
                     await ws.send_json({"type": "error", "data": {"message": f"Internal server error: {str(e)}"}})
 
     except WebSocketDisconnect:
@@ -180,8 +179,13 @@ async def _handle_message(
                     {"card": exp.get("card", {})},
                 )
 
+    # Spectator guard: spectators can only send ready and spectator_follow
+    player_obj = await db.get(Player, pid)
+    if player_obj and player_obj.role == "SPECTATOR" and msg_type not in ("ready", "spectator_follow"):
+        return {"error": "Zuschauer können keine Spielaktionen durchführen"}
+
     # Actions that require a running game
-    needs_game = msg_type not in ("ready", "pause", "resume", "end_game", "cyrem_select", "cyrem_inject", "cyrem_eval_toggle", "cyrem_notes")
+    needs_game = msg_type not in ("ready", "pause", "resume", "end_game", "cyrem_select", "cyrem_inject", "cyrem_eval_toggle", "cyrem_notes", "spectator_follow")
     if needs_game and not gs:
         return {"error": "Spiel wurde noch nicht gestartet"}
 
@@ -323,11 +327,11 @@ async def _handle_message(
             gs_for_rec = gs_q.scalar_one_or_none()
             if gs_for_rec:
                 player_ids = [str(p.id) for p in players if p.role in ("SOC", "APT")]
-                print(f"DEBUG: Starting recorder for game {gs_for_rec.id}")
+                logger.debug("Starting recorder for game %s", gs_for_rec.id)
                 await recorder.start_game(
                     str(gs_for_rec.id), room_code, player_ids
                 )
-                print("DEBUG: Recorder started.")
+                logger.debug("Recorder started.")
 
             return {"auto_started": True}
 
@@ -359,6 +363,16 @@ async def _handle_message(
         await db.commit()
         await manager.broadcast_event(room_code, "game_resumed", {})
         return {}
+
+    elif msg_type == "spectator_follow":
+        side = msg_data.get("side", "GLOBAL")
+        if side not in ("GLOBAL", "SOC", "APT"):
+            return {"error": f"Ungültige Perspektive: {side}"}
+        manager.set_spectator_follow(room_code, player_id, side)
+        # Send updated view to just this player
+        async with async_session_factory() as follow_db:
+            await manager.broadcast_state_to_player(follow_db, room_code, player_id)
+        return {"follow_side": side}
 
     else:
         return {"error": f"Unknown message type: {msg_type}"}

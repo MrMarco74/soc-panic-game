@@ -26,7 +26,6 @@ services:
       - ./Scripts/soc-panic-script/data:/app/seed_data:ro
       - ./Scripts/soc-panic-script/cyrem_trainings.json:/app/seed_data/../cyrem_trainings.json:ro
       - ./recordings:/app/recordings
-      - ./game-backend:/app
     depends_on:
       db:
         condition: service_healthy
