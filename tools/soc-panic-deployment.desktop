@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=SOC-PANIC Deployment Manager
+Comment=Manage Deployments and Local Instances for SOC-PANIC Digital
+Exec=/home/user/Documents/gitlab/soc-panic_digital/tools/start.sh
+Path=/home/user/Documents/gitlab/soc-panic_digital/tools/
+Icon=/home/user/Documents/gitlab/soc-panic_digital/tools/release_icon.png
+Terminal=false
+Categories=Development;Utility;Game;
+StartupNotify=true
+StartupWMClass=soc-panic-deploy-gui

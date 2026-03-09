@@ -1,0 +1,6 @@
+pyyaml
+rich
+google-generativeai
+PySide6>=6.6.0
+PySide6-Fluent-Widgets>=1.5.0
+Pillow
