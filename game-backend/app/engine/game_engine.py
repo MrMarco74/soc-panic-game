@@ -40,9 +40,18 @@ from app.models.db_models import (
 
 
 class GameEngine:
+    ERR_GAME_STATE_NOT_FOUND = "Game state not found"
+    ERR_CARD_NOT_IN_HAND = "Karte nicht in der Hand"
+
     def __init__(self, db: AsyncSession, settings: Settings):
         self.db = db
         self.settings = settings
+
+    def _get_base_role(self, role: str) -> str:
+        """Normalize LLM roles to their base roles."""
+        if role == "APT_LLM": return "APT"
+        if role == "SOC_LLM": return "SOC"
+        return role
 
     async def setup_game(self, room_id: uuid.UUID) -> GameState:
         """Initialize a new game for the given room."""
@@ -74,8 +83,10 @@ class GameEngine:
 
         # Create player game states
         for player in room.players:
-            if player.role == "APT":
+            if player.role in ("APT", "LLM", "APT_LLM"):
                 starting_points = self.settings.APT_STARTING_POINTS * 2
+            elif player.role == "SOC_LLM":
+                starting_points = self.settings.SOC_STARTING_POINTS
             else:
                 starting_points = self.settings.SOC_STARTING_POINTS
             
@@ -100,7 +111,7 @@ class GameEngine:
         await self._deal_initial_cards(gs, room.players)
         logger.debug("Initial cards dealt.")
 
-        await self._add_log(gs, "system", "Spiel gestartet", ["SOC", "APT", "GM", "CYREM", "SPECTATOR"])
+        self._add_log(gs, "system", "Spiel gestartet", ["SOC", "APT", "GM", "CYREM", "SPECTATOR", "LLM", "SOC_LLM", "APT_LLM"])
         await self.db.commit()
         return gs
 
@@ -118,8 +129,8 @@ class GameEngine:
 
     async def _deal_initial_cards(self, gs: GameState, players: list[Player]):
         """Deal starting hands according to rules."""
-        apt_player = next((p for p in players if p.role == "APT"), None)
-        soc_players = [p for p in players if p.role == "SOC"]
+        apt_player = next((p for p in players if self._get_base_role(p.role) == "APT"), None)
+        soc_players = [p for p in players if self._get_base_role(p.role) == "SOC"]
 
         if apt_player:
             # APT draws 3 target choices
@@ -138,42 +149,18 @@ class GameEngine:
             gs.apt_target_choices = target_choices
 
             # APT draws initial hand - NOW 0 cards as per new rules
-            apt_pgs = await self._get_player_state(gs.id, apt_player.id)
-            # apt_tool_deck = await self._get_deck(gs.id, "APT_TOOLS")
-            # for _ in range(min(self.settings.APT_INITIAL_HAND, len(apt_tool_deck.card_ids))):
-            #     card_id = self._draw_from_deck(apt_tool_deck)
-            #     card = await self.db.get(Card, card_id)
-            #     if card:
-            #         apt_pgs.hand = [*apt_pgs.hand, self._card_to_hand_item(card)]
+            await self._get_player_state(gs.id, apt_player.id)
 
-            await self._add_log(gs, "apt", "APT wählt sein Ziel (Start mit leerem Deck)", ["APT", "GM"])
+            self._add_log(gs, "apt", "APT wählt sein Ziel (Start mit leerem Deck)", ["APT", "GM"])
 
         # SOC Lead (first SOC player) - NOW 0 cards
         if soc_players:
-            # soc_lead = soc_players[0]
-            # soc_lead_pgs = await self._get_player_state(gs.id, soc_lead.id)
-            # tool_deck = await self._get_deck(gs.id, "TOOL")
-            # for _ in range(min(self.settings.SOC_LEAD_TOOLS, len(tool_deck.card_id))):
-            #     card_id = self._draw_from_deck(tool_deck)
-            #     card = await self.db.get(Card, card_id)
-            #     if card:
-            #         soc_lead_pgs.hand = [*soc_lead_pgs.hand, self._card_to_hand_item(card)]
 
-            await self._add_log(
+            self._add_log(
                 gs, "soc", "SOC-Team bereitet sich vor (Start mit leerem Deck)", ["SOC", "GM"]
             )
 
         # Each SOC player draws 1 insider card - NOW 0 cards
-        # insider_deck = await self._get_deck(gs.id, "INSIDER")
-        # for soc_p in soc_players:
-        #     if not insider_deck.card_ids:
-        #         break
-        #     card_id = self._draw_from_deck(insider_deck)
-        #     pgs = await self._get_player_state(gs.id, soc_p.id)
-        #     pgs.insider_card_id = card_id
-        #     await self._add_log(
-        #         gs, "system", f"{soc_p.name} erhält eine Insider-Karte", ["GM"]
-        #     )
 
         await self.db.flush()
 
@@ -181,7 +168,7 @@ class GameEngine:
         """APT selects one of the two drawn targets."""
         gs = await self.db.get(GameState, game_state_id)
         if not gs:
-            raise ValueError("Game state not found")
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
 
         choices = gs.apt_target_choices or []
         logger.debug("apt_choose_target called for game %s, player %s", game_state_id, player_id)
@@ -203,160 +190,137 @@ class GameEngine:
         for pgs_item in all_pgs:
             pgs_item.phase_ready = False
 
-        await self._add_log(gs, "apt", "APT hat ein Ziel gewählt", ["APT", "GM"])
+        self._add_log(gs, "apt", "APT hat ein Ziel gewählt", ["APT", "GM"])
         await self._start_budget_phase(gs)
         await self.db.commit()
 
     async def advance_phase(self, game_state_id: uuid.UUID, player_id: uuid.UUID | None = None, force: bool = False) -> dict:
-        """Mark a player as ready for the next phase; advance only when all SOC+APT are ready.
-
-        Args:
-            game_state_id: The game state to advance.
-            player_id: The player signalling readiness. None for GM force-advance.
-            force: If True (GM), skip readiness checks and advance immediately.
-
-        Returns:
-            dict with 'phase', 'advanced' (bool), and 'phase_ready_players' info.
-        """
-        gs = await self.db.get(GameState, game_state_id)
+        """Mark a player as ready for the next phase; advance only when all SOC+APT are ready."""
+        result = await self.db.execute(
+            select(GameState).where(GameState.id == game_state_id).with_for_update()
+        )
+        gs = result.scalar_one_or_none()
         if not gs:
-            raise ValueError("Game state not found")
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
 
         phase_order = ["BUDGET", "EVENT", "ACTION", "CLEANUP"]
         current_idx = phase_order.index(gs.phase) if gs.phase in phase_order else -1
-
         if current_idx == -1:
             raise ValueError(f"Cannot advance from phase {gs.phase}")
 
-        all_pgs = await self._get_all_player_states(gs.id)
-
-        # If not a force-advance, mark this player as phase_ready
+        # Use refresh=True to ensure we see the latest data from other players
+        all_pgs = await self._get_all_player_states(gs.id, refresh=True)
         if not force and player_id:
             my_pgs = next((p for p in all_pgs if p.player_id == player_id), None)
             if my_pgs:
+                p_name = my_pgs.player.name if my_pgs.player else str(player_id)
+                logger.info(f"Setting phase_ready=True for player {p_name}")
                 my_pgs.phase_ready = True
                 await self.db.flush()
 
-        # Check if all active players (SOC+APT, accounting for insider switches) are ready
         active_pgs = [
             p for p in all_pgs
-            if p.player and (p.player.role in ("SOC", "APT") or p.switched_to_apt)
+            if p.player and (self._get_base_role(p.player.role) in ("SOC", "APT") or p.switched_to_apt)
             and p.player.role not in ("GM", "CYREM")
         ]
-        # SPECIAL ACTION PHASE LOGIC (Tick-Tock)
-        # Does NOT wait for "all_ready" because turn-based
-        if gs.phase == "ACTION" and not force:
-            stats = dict(gs.stats or {})
-            sub_phase = stats.get("sub_phase", "a")
-            
-            advanced = False
-            
-            if sub_phase == "a":
-                # SOC is the only one who needs to be ready for 3a -> 3b
-                soc_players = [p for p in active_pgs if p.player.role == "SOC"]
-                soc_ready = all(p.phase_ready for p in soc_players)
-                
-                if soc_ready:
-                    # Step 3a -> 3b
-                    stats["sub_phase"] = "b"
-                    gs.stats = stats
-                    for p in all_pgs: p.phase_ready = False
-                    await self._add_log(gs, "system", "Phase 3b: APT ist am Zug.", ["SOC", "APT", "GM", "CYREM"])
-                    await self.db.commit()
-                    return {"phase": gs.phase, "sub_phase": "b", "advanced": True}
-                else:
-                    await self.db.commit()
-                    return {"phase": gs.phase, "sub_phase": "a", "advanced": False}
-
-            elif sub_phase == "b":
-                # APT needs to be ready to end action phase
-                # ONLY APT can advance from Phase 3b to Cleanup (Ending the loop)
-                if not player_id: # Force/GM
-                     pass
-                else:
-                    player = await self.db.get(Player, player_id)
-                    # Allow APT or Insider-Switched-to-APT
-                    is_apt = (player.role == "APT") or next((p for p in active_pgs if p.player_id == player_id and p.switched_to_apt), False)
-                    if not is_apt:
-                         # SOC pressing ready in 3b — reset the premature flag set above and reject
-                         if my_pgs:
-                             my_pgs.phase_ready = False
-                         await self.db.commit()
-                         return {"phase": gs.phase, "sub_phase": "b", "advanced": False}
-
-                apt_players = [p for p in active_pgs if p.player.role == "APT" or p.switched_to_apt]
-                apt_ready = all(p.phase_ready for p in apt_players)
-                 
-                if apt_ready:
-                    # Advance Phase standard logic (3b -> Cleanup)
-                    for p in all_pgs:
-                         p.phase_ready = False
-
-                    next_idx = current_idx + 1
-                    if next_idx >= len(phase_order):
-                        await self._end_round(gs)
-                    else:
-                        gs.phase = phase_order[next_idx]
-                        await self._start_phase(gs)
-
-                    await self.db.commit()
-                    return {"phase": gs.phase, "advanced": True}
-                else:
-                    await self.db.commit()
-                    return {"phase": gs.phase, "sub_phase": "b", "advanced": False}
-
-            elif sub_phase == "c":
-                # SOC needs to be ready to finish defense (SKIP)
-                soc_players = [p for p in active_pgs if p.player.role == "SOC"]
-                soc_ready = all(p.phase_ready for p in soc_players)
-                
-                if soc_ready:
-                    # Skip defense -> resolve effects -> back to b
-                    await self._resolve_action_subphase_d(gs, all_pgs)
-                    await self.db.commit()
-                    return {"phase": gs.phase, "sub_phase": "b", "advanced": True}
-                else:
-                    await self.db.commit()
-                    return {"phase": gs.phase, "sub_phase": "c", "advanced": False}
         
-        # STANDARD PHASE LOGIC (Lock-step for Budget, Event, Cleanup)
-        all_ready = force or all(p.phase_ready for p in active_pgs)
+        ready_states = [f"{p.player.name if p.player else '?'}: {p.phase_ready}" for p in active_pgs]
+        logger.info(f"Phase {gs.phase} advancement check for room {gs.room_id}: {', '.join(ready_states)}")
 
-        if all_ready:
-            # Enforce hand limit before leaving CLEANUP
-            if gs.phase == "CLEANUP":
-                for p in active_pgs:
-                    if len(p.hand or []) > self.settings.HAND_LIMIT:
-                        p.phase_ready = False
-                        await self.db.commit()
-                        player_name = p.player.name if p.player else "?"
-                        raise ValueError(
-                            f"{player_name} hat noch {len(p.hand)} Karten (max {self.settings.HAND_LIMIT}). Bitte zuerst abwerfen."
-                        )
+        if gs.phase == "ACTION" and not force:
+            return await self._handle_action_phase_advance(gs, all_pgs, active_pgs, player_id)
 
-            # Reset phase_ready for all players
-            for p in all_pgs:
-                p.phase_ready = False
+        return await self._handle_standard_phase_advance(gs, all_pgs, active_pgs, current_idx, phase_order, force)
 
-            next_idx = current_idx + 1
-            if next_idx >= len(phase_order):
-                await self._end_round(gs)
-            else:
-                # If we are leaving the EVENT phase, clear the event card
-                if gs.phase == "EVENT":
-                    stats = dict(gs.stats or {})
-                    if "current_event_card" in stats:
-                        del stats["current_event_card"]
-                        gs.stats = stats
+    async def _handle_action_phase_advance(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState], player_id: uuid.UUID | None) -> dict:
+        """Handle turn-based transitions within the ACTION phase (Sub-phases a, b, c)."""
+        stats = dict(gs.stats or {})
+        sub_phase = stats.get("sub_phase", "a")
 
-                gs.phase = phase_order[next_idx]
-                await self._start_phase(gs)
-
-            await self.db.commit()
-            return {"phase": gs.phase, "advanced": True}
+        if sub_phase == "a":
+            return await self._advance_subphase_a(gs, all_pgs, active_pgs, stats)
+        elif sub_phase == "b":
+            return await self._advance_subphase_b(gs, all_pgs, active_pgs, player_id)
+        elif sub_phase == "c":
+            return await self._advance_subphase_c(gs, all_pgs, active_pgs)
 
         await self.db.commit()
-        return {"phase": gs.phase, "advanced": False}
+        return {"phase": gs.phase, "sub_phase": sub_phase, "advanced": False}
+
+    async def _advance_subphase_a(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState], stats: dict) -> dict:
+        soc_players = [p for p in active_pgs if p.player.role in ("SOC", "SOC_LLM")]
+        if all(p.phase_ready for p in soc_players):
+            stats["sub_phase"] = "b"
+            gs.stats = stats
+            for p in all_pgs: p.phase_ready = False
+            self._add_log(gs, "system", "Phase 3b: APT ist am Zug.", ["SOC", "APT", "GM", "CYREM"])
+            await self.db.commit()
+            return {"phase": gs.phase, "sub_phase": "b", "advanced": True}
+        await self.db.commit()
+        return {"phase": gs.phase, "sub_phase": "a", "advanced": False}
+
+    async def _advance_subphase_b(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState], player_id: uuid.UUID | None) -> dict:
+        if player_id:
+            player = await self.db.get(Player, player_id)
+            is_apt = (player.role in ("APT", "APT_LLM")) or next((p for p in active_pgs if p.player_id == player_id and p.switched_to_apt), False)
+            if not is_apt:
+                my_pgs = next((p for p in all_pgs if p.player_id == player_id), None)
+                if my_pgs: my_pgs.phase_ready = False
+                await self.db.commit()
+                return {"phase": gs.phase, "sub_phase": "b", "advanced": False}
+
+        apt_players = [p for p in active_pgs if p.player.role in ("APT", "APT_LLM") or p.switched_to_apt]
+        if all(p.phase_ready for p in apt_players):
+            for p in all_pgs: p.phase_ready = False
+            gs.phase = "CLEANUP"
+            await self._start_phase(gs)
+            await self.db.commit()
+            return {"phase": gs.phase, "advanced": True}
+        await self.db.commit()
+        return {"phase": gs.phase, "sub_phase": "b", "advanced": False}
+
+    async def _advance_subphase_c(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState]) -> dict:
+        soc_players = [p for p in active_pgs if p.player.role in ("SOC", "SOC_LLM")]
+        if all(p.phase_ready for p in soc_players):
+            await self._resolve_action_subphase_d(gs, all_pgs)
+            await self.db.commit()
+            return {"phase": gs.phase, "sub_phase": "b", "advanced": True}
+        await self.db.commit()
+        return {"phase": gs.phase, "sub_phase": "c", "advanced": False}
+
+
+    async def _handle_standard_phase_advance(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState], current_idx: int, phase_order: list[str], force: bool) -> dict:
+        """Handle lock-step transitions for non-turn-based phases."""
+        if not force and not all(p.phase_ready for p in active_pgs):
+            await self.db.commit()
+            return {"phase": gs.phase, "advanced": False}
+
+        if gs.phase == "CLEANUP":
+            self._check_cleanup_hand_limits(active_pgs)
+
+        for p in all_pgs: p.phase_ready = False
+
+        next_idx = current_idx + 1
+        if next_idx >= len(phase_order):
+            await self._end_round(gs)
+        else:
+            if gs.phase == "EVENT":
+                stats = dict(gs.stats or {})
+                stats.pop("current_event_card", None)
+                gs.stats = stats
+            
+            gs.phase = phase_order[next_idx]
+            await self._start_phase(gs)
+
+        await self.db.commit()
+        return {"phase": gs.phase, "advanced": True}
+
+    def _check_cleanup_hand_limits(self, active_pgs: list[PlayerGameState]):
+        for p in active_pgs:
+            if len(p.hand or []) > self.settings.HAND_LIMIT:
+                p.phase_ready = False
+                player_name = p.player.name if p.player else "?"
+                raise ValueError(f"{player_name} hat noch {len(p.hand)} Karten (max {self.settings.HAND_LIMIT}). Bitte zuerst abwerfen.")
 
     async def _start_phase(self, gs: GameState):
         """Initialize a new phase."""
@@ -369,7 +333,7 @@ class GameEngine:
             stats["sub_phase"] = "a"  # Start with SOC Pre-Action (Face-down)
             stats["facedown_cards"] = {}
             gs.stats = stats
-            await self._add_log(gs, "system", "Phase 3a: SOC bereitet sich vor (Karten verdeckt legen)", ["SOC", "APT", "GM", "CYREM"])
+            self._add_log(gs, "system", "Phase 3a: SOC bereitet sich vor (Karten verdeckt legen)", ["SOC", "APT", "GM", "CYREM"])
         elif gs.phase == "CLEANUP":
             await self._start_cleanup_phase(gs)
 
@@ -391,7 +355,7 @@ class GameEngine:
                 stats["current_event_card"] = card_item
                 gs.stats = stats
 
-                await self._add_log(
+                self._add_log(
                     gs, "system",
                     f"Zufälliges Ereignis ({category}): \"{card.title}\"",
                     ["SOC", "APT", "GM", "CYREM"]
@@ -399,27 +363,30 @@ class GameEngine:
 
                 # Check for dice roll requirement
                 if card.dice_effect:
-                    # One random player gets to roll (for animation sync/turn-blocking)
-                    all_states = await self._get_all_player_states(gs.id)
-                    eligible = [p for p in all_states if p.player and p.player.role in ("SOC", "APT")]
-                    roller = random.choice(eligible) if eligible else None
-
-                    pa = PendingAction(
-                        game_state_id=gs.id,
-                        action_type="dice_roll",
-                        data={
-                            "card": card_item,
-                            "played_by": str(roller.player_id) if roller else None,
-                            "is_event_phase": True,
-                        },
-                    )
-                    self.db.add(pa)
-                    await self._add_log(gs, "system", f"Würfelwurf erforderlich! {roller.player.name if roller else ''} ist am Zug.", ["SOC", "APT", "GM", "CYREM"])
+                    await self._setup_event_dice_roll(gs, card_item)
                 else:
-                    # Auto-apply effects for non-dice cards
-                    await self._apply_event_phase_card(gs, card_item, category)
+                    await self._apply_event_phase_card(gs, card_item)
 
-    async def _apply_event_phase_card(self, gs: GameState, card: dict, category: str):
+    async def _setup_event_dice_roll(self, gs: GameState, card_item: dict):
+        """Setup a pending action for an event dice roll."""
+        all_states = await self._get_all_player_states(gs.id)
+        eligible = [p for p in all_states if p.player and self._get_base_role(p.player.role) in ("SOC", "APT")]
+        roller = random.choice(eligible) if eligible else None
+
+        pa = PendingAction(
+            game_state_id=gs.id,
+            action_type="dice_roll",
+            data={
+                "card": card_item,
+                "played_by": str(roller.player_id) if roller else None,
+                "is_event_phase": True,
+            },
+        )
+        self.db.add(pa)
+        roller_name = roller.player.name if roller else ""
+        self._add_log(gs, "system", f"Würfelwurf erforderlich! {roller_name} ist am Zug.", ["SOC", "APT", "GM", "CYREM"])
+
+    async def _apply_event_phase_card(self, gs: GameState, card: dict):
         """Apply effects of non-dice cards drawn during event phase."""
         effects_parsed = parse_card_effects(
             card.get("text", []), card.get("cost"), card.get("effects")
@@ -436,7 +403,7 @@ class GameEngine:
             elif isinstance(effect, DrawCard):
                 # Give drawn card to a random eligible player
                 all_states = await self._get_all_player_states(gs.id)
-                eligible = [p for p in all_states if p.player and p.player.role in ("SOC", "APT")]
+                eligible = [p for p in all_states if p.player and self._get_base_role(p.player.role) in ("SOC", "APT")]
                 if eligible:
                     target_pgs = random.choice(eligible)
                     await self._apply_draw_card(gs, target_pgs, effect.count, effect.from_category)
@@ -446,13 +413,13 @@ class GameEngine:
         # Log effect summary
         cost = card.get("cost", 0)
         if cost > 0:
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Ereignis-Effekt: SOC verliert {cost} Punkte",
                 ["SOC", "APT", "GM", "CYREM"],
             )
         elif cost < 0:
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Ereignis-Effekt: SOC gewinnt {abs(cost)} Punkte",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -465,44 +432,51 @@ class GameEngine:
         income_breakdown = {}
 
         for pgs in player_states:
-            player = await self.db.get(Player, pgs.player_id)
-            if not player:
+            total, sources, role_key = await self._calculate_player_income(pgs)
+            if not role_key:
                 continue
 
-            is_soc = player.role == "SOC" and not pgs.switched_to_apt
-            is_apt = player.role == "APT" or pgs.switched_to_apt
-            if not is_soc and not is_apt:
-                continue
-
-            role_key = "SOC" if is_soc else "APT"
-            base_income = self.settings.SOC_INCOME if is_soc else self.settings.APT_INCOME
-            sources = [{"label": "Basis-Einkommen", "amount": base_income}]
-
-            # Bonus from active effects (cards that grant recurring income)
-            for eff in (pgs.active_effects or []):
-                eff_text = " ".join(eff.get("text", []))
-                # Check for recurring income patterns like "+N Punkte pro Runde"
-                m = re.search(r"\+(\d+)\s+Punkte?\s+pro\s+Runde", eff_text)
-                if m:
-                    bonus = int(m.group(1))
-                    sources.append({"label": eff.get("title", "Karte"), "amount": bonus})
-
-            total = sum(s["amount"] for s in sources)
             pgs.points += total
             income_breakdown[role_key] = sources
 
-            log_role = "soc" if is_soc else "apt"
-            vis = ["SOC", "GM", "CYREM"] if is_soc else ["APT", "GM", "CYREM"]
+            player = await self.db.get(Player, pgs.player_id)
+            log_role = role_key.lower()
+            vis = ["SOC", "GM", "CYREM"] if role_key == "SOC" else ["APT", "GM", "CYREM"]
             detail = ", ".join(f"{s['label']}: +{s['amount']}" for s in sources)
-            await self._add_log(gs, log_role, f"{player.name} erhält +{total} Einkommen ({detail})", vis)
+            self._add_log(gs, log_role, f"{player.name} erhält +{total} Einkommen ({detail})", vis)
 
-        stats["income_breakdown"] = income_breakdown
-        stats["stage_advanced_this_round"] = False  # Reset stage advancement limit
-        stats["free_cards_played_soc"] = 0  # Reset free card limit
-        stats["free_cards_played_apt"] = 0
+        stats.update({
+            "income_breakdown": income_breakdown,
+            "stage_advanced_this_round": False,
+            "free_cards_played_soc": 0,
+            "free_cards_played_apt": 0
+        })
         gs.stats = stats
-        await self._add_log(gs, "system", f"Runde {gs.round_number} – Budget-Phase", ["SOC", "APT", "GM", "CYREM"])
+        self._add_log(gs, "system", f"Runde {gs.round_number} – Budget-Phase", ["SOC", "APT", "GM", "CYREM"])
         await self.db.flush()
+
+    async def _calculate_player_income(self, pgs: PlayerGameState) -> tuple[int, list[dict], str]:
+        """Calculate base and bonus income for a player."""
+        player = await self.db.get(Player, pgs.player_id)
+        if not player:
+            return 0, [], ""
+
+        is_soc = self._get_base_role(player.role) == "SOC" and not pgs.switched_to_apt
+        is_apt = self._get_base_role(player.role) == "APT" or pgs.switched_to_apt
+        if not is_soc and not is_apt:
+            return 0, [], ""
+
+        role_key = "SOC" if is_soc else "APT"
+        base_income = self.settings.SOC_INCOME if is_soc else self.settings.APT_INCOME
+        sources = [{"label": "Basis-Einkommen", "amount": base_income}]
+
+        for eff in (pgs.active_effects or []):
+            eff_text = " ".join(eff.get("text", []))
+            m = re.search(r"\+(\d+)\s+Punkte?\s+pro\s+Runde", eff_text)
+            if m:
+                sources.append({"label": eff.get("title", "Karte"), "amount": int(m.group(1))})
+        
+        return sum(s["amount"] for s in sources), sources, role_key
 
     async def _start_cleanup_phase(self, gs: GameState):
         """Reset round-specific state."""
@@ -526,7 +500,7 @@ class GameEngine:
         for pa in result.scalars().all():
             pa.resolved = True
 
-        await self._add_log(gs, "system", "Cleanup-Phase gestartet", ["SOC", "APT", "GM", "CYREM"])
+        self._add_log(gs, "system", "Cleanup-Phase gestartet", ["SOC", "APT", "GM", "CYREM"])
         await self.db.flush()
 
     async def _end_round(self, gs: GameState):
@@ -550,7 +524,7 @@ class GameEngine:
             gs.phase = "GAME_OVER"
             gs.winner = win[0]
             gs.win_reason = win[1]
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Spiel beendet! {win[0]} gewinnt ({win[1]})",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -568,7 +542,7 @@ class GameEngine:
             else:
                 gs.winner = "SOC"
                 gs.win_reason = "survived_all_rounds"
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Spiel beendet! {gs.winner} gewinnt ({gs.win_reason})",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -587,7 +561,7 @@ class GameEngine:
         """Buy a card from the shop."""
         gs = await self.db.get(GameState, game_state_id)
         if not gs:
-            raise ValueError("Game state not found")
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
         if gs.phase not in ["BUDGET", "SHOP"]:
             raise ValueError("Kartenkauf nur in der BUDGET- oder SHOP-Phase möglich")
 
@@ -605,12 +579,7 @@ class GameEngine:
             raise ValueError(f"Hand voll! Du hast bereits {len(pgs.hand)} Karten (Max: {self.settings.HAND_LIMIT}). Spiele oder wirf Karten ab.")
 
         # Calculate cost - FREE SHOP UPDATE
-        # base_cost = self.settings.SHOP_COSTS.get(category, 0)
-        # actual_cost = int(base_cost * gs.cost_multiplier)
         actual_cost = 0
-
-        # if pgs.points < actual_cost:
-        #    raise ValueError(f"Nicht genug Punkte ({pgs.points} < {actual_cost})")
 
         # Draw from deck
         deck = await self._get_deck(gs.id, category)
@@ -629,12 +598,17 @@ class GameEngine:
         pgs.points -= actual_cost
         pgs.hand = [*pgs.hand, self._card_to_hand_item(card)]
 
-        await self._add_log(
-            gs,
-            "soc" if player.role == "SOC" and not pgs.switched_to_apt else "apt",
-            f"{player.name} kauft 1x {category}",
-            ["SOC", "APT", "GM", "CYREM"] if player.role == "GM" else
-            (["SOC", "GM"] if player.role == "SOC" else ["APT", "GM"]),
+        log_role = self._get_base_role(player.role).lower() if not pgs.switched_to_apt else "apt"
+        base_role = self._get_base_role(player.role)
+        if base_role == "GM":
+            log_targets = ["SOC", "APT", "GM", "CYREM"]
+        elif base_role == "SOC":
+            log_targets = ["SOC", "GM"]
+        else:
+            log_targets = ["APT", "GM"]
+
+        self._add_log(
+            gs, log_role, f"{player.name} kauft 1x {category}", log_targets
         )
 
         # Check win after point change
@@ -654,7 +628,7 @@ class GameEngine:
 
     def _validate_shop_access(self, role: str, switched_to_apt: bool, category: str):
         """Validate that a player role can buy from the given category."""
-        effective_role = "APT" if switched_to_apt else role
+        effective_role = "APT" if switched_to_apt else self._get_base_role(role)
 
         soc_categories = {"DEFENSE", "TOOL"}
         apt_categories = {"APT_TOOLS", "INSIDER"}
@@ -671,188 +645,107 @@ class GameEngine:
     ) -> dict:
         """Play a card from hand."""
         gs = await self.db.get(GameState, game_state_id)
-        if not gs:
-            raise ValueError("Game state not found")
-        if gs.phase != "ACTION":
-            raise ValueError("Karten können nur in der Action-Phase gespielt werden")
+        if not gs: raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
+        if gs.phase != "ACTION": raise ValueError("Karten können nur in der Action-Phase gespielt werden")
         
         player = await self.db.get(Player, player_id)
         pgs = await self._get_player_state(gs.id, player_id)
+        self._validate_play_requirements(gs, player, pgs)
 
-        sub_phase = (gs.stats or {}).get("sub_phase", "a")
-        is_apt = player.role == "APT" or pgs.switched_to_apt
+        card_in_hand, card_index = self._find_card_in_hand(pgs, card_instance_id)
+        if card_in_hand.get("category") == "APT_TARGETS": raise ValueError("Zielkarten können nicht gespielt werden")
 
-        # Check skip_turn enforcement
-        skip_target = (gs.stats or {}).get("skip_turn")
-        if skip_target:
-            if skip_target == "SOC" and not is_apt:
-                raise ValueError("SOC muss diese Runde aussetzen!")
-            if skip_target == "APT" and is_apt:
-                raise ValueError("APT muss diese Runde aussetzen!")
+        actual_cost = self._calculate_and_pay_cost(gs, pgs, card_in_hand)
+        if actual_cost == 0: self._enforce_free_card_limit(gs, player, pgs)
 
-        if sub_phase == "a":
-            if not is_apt:
-                raise ValueError("In Phase 3a musst du deine Karten verdeckt legen.")
-            else:
-                raise ValueError("In Phase 3a legt SOC verdeckt. Bitte warten.")
-        if sub_phase == "b" and not is_apt:
-            raise ValueError("In Phase 3b ist nur APT am Zug.")
-        if sub_phase == "c" and is_apt:
-            raise ValueError("In Phase 3c reagiert SOC.")
-        if sub_phase == "c" and not is_apt:
-            # SOC Response Phase - Playing a card here is the response.
-            pass
-
-        # Find card in hand
-        card_in_hand = None
-        card_index = -1
-        for i, c in enumerate(pgs.hand):
-            if c.get("instance_id") == card_instance_id:
-                card_in_hand = c
-                card_index = i
-                break
-
-        if card_in_hand is None:
-            raise ValueError("Karte nicht in der Hand")
-
-        if card_in_hand.get("category") == "APT_TARGETS":
-            raise ValueError("Zielkarten können nicht gespielt werden")
-
-        # Check if player can afford the card
-        base_cost = card_in_hand.get("cost", 0)
-        # Apply cost modifiers
-        cost_multiplier = gs.cost_multiplier
-        # Future: Add dynamic cost modifiers from gs.stats if needed
-        actual_cost = int(base_cost * cost_multiplier)
-
-        if pgs.points < actual_cost:
-            raise ValueError(f"Nicht genug Punkte ({pgs.points} < {actual_cost})")
-        
-        # Deduct cost
-        pgs.points -= actual_cost
-        
-        # Enforce Free Card Limit (Max 2 per round per side)
-        is_apt_side = player.role == "APT" or pgs.switched_to_apt
-        side_key = "free_cards_played_apt" if is_apt_side else "free_cards_played_soc"
-        
-        if actual_cost == 0:
-            stats = dict(gs.stats or {})
-            played_count = stats.get(side_key, 0)
-            if played_count >= 2:
-                raise ValueError(f"Limit erreicht: Nur 2 kostenlose Karten pro Runde erlaubt.")
-            stats[side_key] = played_count + 1
-            gs.stats = stats
-
-        # Remove from hand
-        new_hand = list(pgs.hand)
-        new_hand.pop(card_index)
-        pgs.hand = new_hand
-
-        # Add to played cards
+        # Remove from hand and add to played
+        pgs.hand = [c for i, c in enumerate(pgs.hand) if i != card_index]
         pgs.played_cards = [*pgs.played_cards, card_in_hand]
 
-        # Route to handler by category
         category = card_in_hand.get("category", "")
         result = {"card": card_in_hand, "effects": []}
 
         if category == "APT_TOOLS":
-            # Check for SOC face-down cards (Auto-Reveal with matching)
-            stats = dict(gs.stats or {})
-            fd_map = dict(stats.get("facedown_cards", {}))
-            
-            # Extract required counter from APT tool footer
-            counter_name = parse_counter_from_footer(card_in_hand.get("footer", ""))
-            
-            match_found = False
-            if counter_name:
-                for pid, facedown_cards in fd_map.items():
-                    # Check if any card in this player's face-down list can counter
-                    matching_card = find_counter_card(facedown_cards, counter_name)
-                    if matching_card:
-                        # Found a match! Reveal and neutralize.
-                        # Remove the specific matching instance
-                        new_facedown = [c for c in facedown_cards if c.get("instance_id") != matching_card.get("instance_id")]
-                        
-                        # Update the map
-                        if new_facedown:
-                            fd_map[pid] = new_facedown
-                        else:
-                            del fd_map[pid]
-                            
-                        stats["facedown_cards"] = fd_map
-                        gs.stats = stats
-                        
-                        # Log the event
-                        await self._add_log(
-                            gs, "system", 
-                            f"AUTOREVEAL: '{matching_card.get('title')}' wurde aufgedeckt! APT-Angriff '{card_in_hand.get('title')}' neutralisiert.", 
-                            ["SOC", "APT", "GM", "CYREM"]
-                        )
-                        match_found = True
-                        break  # Only one auto-reveal per attack
-            
-            if match_found:
-                # Attack neutralized, return result early
-                # Note: APT card is already popped from hand and added to played_cards above
+            if await self._handle_apt_tool_autoreveal(gs, card_in_hand):
                 await self.db.commit()
                 return result
-                
-            else:
-                # NO Face-down cards -> Normal APT Attack
-                result = await self._play_apt_tool(gs, pgs, player, card_in_hand)
-                
-                # Transition b -> c (SOC Response)
-                if (gs.stats or {}).get("sub_phase") == "b":
-                     stats = dict(gs.stats or {})
-                     # Check for "extra_play"
-                     extra_play_pid = stats.get("extra_play")
-                     if extra_play_pid == str(player.id):
-                         # APT has extra play! Stay in sub_phase b
-                         stats.pop("extra_play", None)
-                         gs.stats = stats
-                         await self._add_log(gs, "system", f"{player.name} hat einen Extrazug!", ["SOC", "APT", "GM", "CYREM"])
-                     else:
-                         stats["sub_phase"] = "c"
-                         stats["last_attack_pa"] = result.get("pa_id") # Store PA/Effect context
-                         gs.stats = stats
-                         # Reset phase_ready for all players on b→c transition
-                         all_pgs = await self._get_all_player_states(gs.id)
-                         for p in all_pgs:
-                             p.phase_ready = False
-                         await self._add_log(gs, "system", "Phase 3c: SOC am Zug (Reaktion)", ["SOC", "APT", "GM", "CYREM"])
-        elif category == "EVENT":
-            result = await self._play_event(gs, pgs, player, card_in_hand)
-        elif category == "DEFENSE":
-            result = await self._play_defense(gs, pgs, player, card_in_hand)
-        elif category == "MANAGEMENT":
-            result = await self._play_management(gs, pgs, player, card_in_hand)
-        elif category == "INSIDER":
-            result = await self._play_insider(gs, pgs, player, card_in_hand)
-        elif category == "TOOL":
-            result = await self._play_tool(gs, pgs, player, card_in_hand)
+            result = await self._play_apt_tool(gs, pgs, player, card_in_hand)
+            await self._handle_apt_subphase_advance(gs, player, result)
+        elif category == "EVENT": result = await self._play_event(gs, pgs, player, card_in_hand)
+        elif category == "DEFENSE": result = await self._play_defense(gs, pgs, player, card_in_hand)
+        elif category == "MANAGEMENT": result = await self._play_management(gs, pgs, player, card_in_hand)
+        elif category == "INSIDER": result = await self._play_insider(gs, pgs, player, card_in_hand)
+        elif category == "TOOL": result = await self._play_tool(gs, pgs, player, card_in_hand)
         else:
-            await self._add_log(gs, "system", f"{player.name} spielt {card_in_hand.get('title')}", ["SOC", "APT", "GM"])
+            self._add_log(gs, "system", f"{player.name} spielt {card_in_hand.get('title')}", ["SOC", "APT", "GM"])
 
-        # Update stats
-        stats = dict(gs.stats or {})
-        role_key = "cards_played_apt" if (player.role == "APT" or pgs.switched_to_apt) else "cards_played_soc"
-        stats[role_key] = stats.get(role_key, 0) + 1
-        gs.stats = stats
-
-        # Check win
-        player_states = await self._get_all_player_states(gs.id)
-        target_card = await self.db.get(Card, gs.apt_target_card_id) if gs.apt_target_card_id else None
-        active_role = "APT" if (player.role == "APT" or pgs.switched_to_apt) else "SOC"
-        decks = await self._get_deck_counts(gs.id)
-        win = check_win(gs, player_states, target_card, active_role, decks=decks)
-        if win:
-            gs.phase = "GAME_OVER"
-            gs.winner = win[0]
-            gs.win_reason = win[1]
-            result["game_over"] = {"winner": win[0], "reason": win[1]}
+        self._update_cards_played_stats(gs, player, pgs)
+        await self._check_win_after_play(gs, player, pgs, result)
 
         await self.db.commit()
         return result
+
+    def _validate_play_requirements(self, gs: GameState, player: Player, pgs: PlayerGameState):
+        stats = gs.stats or {}
+        is_apt = self._get_base_role(player.role) == "APT" or pgs.switched_to_apt
+
+        skip_target = stats.get("skip_turn")
+        if skip_target == "SOC" and not is_apt: raise ValueError("SOC muss diese Runde aussetzen!")
+        if skip_target == "APT" and is_apt: raise ValueError("APT muss diese Runde aussetzen!")
+
+        sub_phase = stats.get("sub_phase", "a")
+        if sub_phase == "a":
+            if not is_apt: raise ValueError("In Phase 3a musst du deine Karten verdeckt legen.")
+            raise ValueError("In Phase 3a legt SOC verdeckt. Bitte warten.")
+            
+        if sub_phase == "b" and not is_apt: raise ValueError("In Phase 3b ist nur APT am Zug.")
+        if sub_phase == "c" and is_apt: raise ValueError("In Phase 3c reagiert SOC.")
+
+    async def _handle_apt_tool_autoreveal(self, gs: GameState, card: dict) -> bool:
+        stats = dict(gs.stats or {})
+        fd_map = dict(stats.get("facedown_cards", {}))
+        counter_name = parse_counter_from_footer(card.get("footer", ""))
+        if not counter_name: return False
+
+        for pid, facedown_cards in fd_map.items():
+            matching_card = find_counter_card(facedown_cards, counter_name)
+            if matching_card:
+                fd_map[pid] = [c for c in facedown_cards if c.get("instance_id") != matching_card.get("instance_id")]
+                if not fd_map[pid]: del fd_map[pid]
+                stats["facedown_cards"] = fd_map
+                gs.stats = stats
+                self._add_log(gs, "system", f"AUTOREVEAL: '{matching_card.get('title')}' wurde aufgedeckt! APT-Angriff '{card.get('title')}' neutralisiert.", ["SOC", "APT", "GM", "CYREM"])
+                return True
+        return False
+
+    async def _handle_apt_subphase_advance(self, gs: GameState, player: Player, result: dict):
+        stats = dict(gs.stats or {})
+        if stats.get("sub_phase") == "b":
+            if stats.get("extra_play") == str(player.id):
+                stats.pop("extra_play", None)
+                gs.stats = stats
+                self._add_log(gs, "system", f"{player.name} hat einen Extrazug!", ["SOC", "APT", "GM", "CYREM"])
+            else:
+                stats.update({"sub_phase": "c", "last_attack_pa": result.get("pa_id")})
+                gs.stats = stats
+                for p in await self._get_all_player_states(gs.id): p.phase_ready = False
+                self._add_log(gs, "system", "Phase 3c: SOC am Zug (Reaktion)", ["SOC", "APT", "GM", "CYREM"])
+
+    def _update_cards_played_stats(self, gs: GameState, player: Player, pgs: PlayerGameState):
+        stats = dict(gs.stats or {})
+        role_key = "cards_played_apt" if (self._get_base_role(player.role) == "APT" or pgs.switched_to_apt) else "cards_played_soc"
+        stats[role_key] = stats.get(role_key, 0) + 1
+        gs.stats = stats
+
+    async def _check_win_after_play(self, gs: GameState, player: Player, pgs: PlayerGameState, result: dict):
+        player_states = await self._get_all_player_states(gs.id)
+        target_card = await self.db.get(Card, gs.apt_target_card_id) if gs.apt_target_card_id else None
+        active_role = "APT" if (self._get_base_role(player.role) == "APT" or pgs.switched_to_apt) else "SOC"
+        win = check_win(gs, player_states, target_card, active_role, decks=await self._get_deck_counts(gs.id))
+        if win:
+            gs.phase = "GAME_OVER"
+            gs.winner, gs.win_reason = win
+            result["game_over"] = {"winner": win[0], "reason": win[1]}
 
     async def activate_facedown_card(self, game_state_id: uuid.UUID, player_id: uuid.UUID, card_instance_id: str) -> dict:
         """SOC activates a previously placed face-down card."""
@@ -894,7 +787,7 @@ class GameEngine:
         elif cat == "TOOL":
             result = await self._play_tool(gs, pgs, player, card_to_activate)
         
-        await self._add_log(gs, "soc", f"SOC aktiviert verdeckte Karte: {card_to_activate.get('title')}", ["SOC", "APT", "GM", "CYREM"])
+        self._add_log(gs, "soc", f"SOC aktiviert verdeckte Karte: {card_to_activate.get('title')}", ["SOC", "APT", "GM", "CYREM"])
         
         # Broadcast the revealed card to all players
         room = await self.db.get(Room, gs.room_id)
@@ -914,7 +807,7 @@ class GameEngine:
             raise ValueError("Verdecktes Legen nur in Phase 3a möglich")
             
         player = await self.db.get(Player, player_id)
-        if player.role != "SOC":
+        if self._get_base_role(player.role) != "SOC":
             raise ValueError("Nur SOC kann Karten verdeckt legen")
             
         pgs = await self._get_player_state(gs.id, player_id)
@@ -929,7 +822,7 @@ class GameEngine:
                 card_index = i
                 break
         if not card_in_hand:
-            raise ValueError("Karte nicht in der Hand")
+            raise ValueError(self.ERR_CARD_NOT_IN_HAND)
 
         if card_in_hand.get("category") not in ("TOOL", "DEFENSE"):
             raise ValueError("Nur TOOL- oder DEFENSE-Karten dürfen verdeckt gelegt werden!")
@@ -959,14 +852,14 @@ class GameEngine:
         stats["facedown_cards"] = fd
         gs.stats = stats
         
-        await self._add_log(
+        self._add_log(
             gs, "soc", 
             f"{player.name} hat eine Karte verdeckt gelegt. (DEBUG: Pts={pgs.points})", 
             ["SOC", "GM", "CYREM"]
         )
-        await self._add_log(
+        self._add_log(
             gs, "system", 
-            f"SOC hat eine Karte verdeckt gelegt.", 
+            "SOC hat eine Karte verdeckt gelegt.", 
             ["APT"]
         )
         
@@ -977,7 +870,7 @@ class GameEngine:
         """SOC once-per-game emergency credit: reset to 40 pts, discard hand to 1 card."""
         gs = await self.db.get(GameState, game_state_id)
         if not gs:
-            raise ValueError("Game state not found")
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
 
         player = await self.db.get(Player, player_id)
         pgs = await self._get_player_state(gs.id, player_id)
@@ -1005,7 +898,7 @@ class GameEngine:
         stats["emergency_credit_used"] = used_players
         gs.stats = stats
 
-        await self._add_log(
+        self._add_log(
             gs, "soc",
             f"{player.name} nutzt die Notfall-Kreditlinie: Punkte auf 40 zurückgesetzt, {original_count - 1 if original_count > 1 else 0} Karten abgeworfen.",
             ["SOC", "APT", "GM", "CYREM"]
@@ -1018,210 +911,239 @@ class GameEngine:
         """Handle playing an APT tool card."""
         tool_class = card.get("tool_class")
         requires_stage = card.get("requires_target_stage", 0) or 0
-
         if gs.apt_target_stage < requires_stage:
-            raise ValueError(
-                f"Benötigt Stage {requires_stage}, aktuelle Stage: {gs.apt_target_stage}"
-            )
+            raise ValueError(f"Benötigt Stage {requires_stage}, aktuelle Stage: {gs.apt_target_stage}")
 
-        # Check for PreventCard defense against APT_TOOLS
-        stats = dict(gs.stats or {})
-        prevent = stats.get("prevent_card_type")
-        if prevent and prevent == "APT_TOOLS":
-            stats.pop("prevent_card_type", None)
-            gs.stats = stats
-            await self._add_log(
-                gs, "defense",
-                f"APT-Tool \"{card.get('title')}\" wurde durch aktive Verteidigung verhindert!",
-                ["SOC", "APT", "GM", "CYREM"],
-            )
-            return {"card": card, "effects": [{"type": "prevented"}]}
+        # Check for defenses
+        defense_result = await self._check_apt_tool_defenses(gs, card)
+        if defense_result:
+            return defense_result
 
-        # Check for NegateNext defense against APT_TOOLS
-        negate = stats.get("negate_next")
-        if negate and negate in ("APT_TOOLS", None):
-            stats.pop("negate_next", None)
-            gs.stats = stats
-            await self._add_log(
-                gs, "defense",
-                f"APT-Tool \"{card.get('title')}\" wurde durch Negation aufgehoben!",
-                ["SOC", "APT", "GM", "CYREM"],
-            )
-            return {"card": card, "effects": [{"type": "negated"}]}
-
-        current_stage = gs.apt_target_stage
-        target_stage = None
-        if tool_class == "RECON" and current_stage == 0:
-            target_stage = 1
-        elif tool_class == "LATERAL" and current_stage == 1:
-            target_stage = 2
-        elif tool_class == "IMPACT" and current_stage >= 2:
-            # Check max stage
-            if gs.apt_target_card_id:
-                target_card = await self.db.get(Card, gs.apt_target_card_id)
-                if target_card:
-                    stages = parse_stages_from_card(target_card.text or [])
-                    max_stage = max((s["index"] for s in stages), default=0)
-                    if current_stage < max_stage:
-                        target_stage = current_stage + 1
-
-        # Parse ALL effects (including cost-based fallback)
+        target_stage = self._calculate_potential_stage_advance(gs, tool_class)
         effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))
         
-        damage_total = 0
-        other_effects_to_apply = []
+        damage_total, other_effects = self._split_apt_tool_effects(effects_parsed)
+        damage_total = await self._apply_apt_damage_defenses(gs, damage_total)
+
+        # Apply damage to SOC
         result_effects_log = []
-
-        for effect in effects_parsed:
-            # Separate damage to SOC from other effects
-            if isinstance(effect, PointChange) and effect.target == "SOC" and effect.amount < 0:
-                damage_total += abs(effect.amount)
-            else:
-                other_effects_to_apply.append(effect)
-
-        # Apply Defenses to Damage
         if damage_total > 0:
-            # Check for DamageImmunity
-            if stats.get("damage_immune"):
-                damage_total = 0
-                stats.pop("damage_immune", None)
-                gs.stats = stats
-                await self._add_log(gs, "defense", "Schadensimmunität aktiv – kein Punktverlust!", ["SOC", "APT", "GM", "CYREM"])
-
-            # Check for DamageReduction
-            reduction = stats.get("damage_reduction", 0)
-            if reduction > 0 and damage_total > 0:
-                damage_total = max(0, damage_total - reduction)
-                stats["damage_reduction"] = 0
-                gs.stats = stats
-                await self._add_log(gs, "defense", f"Schadensreduktion: -{reduction} Punkte Schaden", ["SOC", "APT", "GM", "CYREM"])
-
-            # Check for percent-based reduction
-            reduction_pct = stats.get("damage_reduction_pct", 0)
-            if reduction_pct > 0 and damage_total > 0:
-                damage_total = int(damage_total * (100 - reduction_pct) / 100)
-                stats["damage_reduction_pct"] = 0
-                gs.stats = stats
-
-        # Apply final damage to SOC players
-        if damage_total > 0:
-            soc_states = await self._get_soc_player_states(gs.id)
-            if soc_states:
-                for soc_pgs in soc_states:
-                    soc_pgs.points = max(0, soc_pgs.points - damage_total)
+            for soc_pgs in await self._get_soc_player_states(gs.id):
+                soc_pgs.points = max(0, soc_pgs.points - damage_total)
             result_effects_log.append({"type": "point_change", "target": "SOC", "amount": -damage_total})
 
         # Apply other effects
-        for effect in other_effects_to_apply:
-            if isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects_log.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects_log.extend(draw_result)
-            elif isinstance(effect, RevealCard):
-                await self._apply_reveal(gs, player)
-                result_effects_log.append({"type": "reveal", "target": effect.target})
-            elif isinstance(effect, ExtraPlay):
-                stats = dict(gs.stats or {})
-                stats["extra_play"] = str(player.id)
-                gs.stats = stats
-                result_effects_log.append({"type": "extra_play", "target": effect.target})
-            elif isinstance(effect, DiscardCard):
-                result_effects_log.append({"type": "discard", "target": effect.target, "card_type": effect.card_type})
-                await self._apply_forced_discard(gs, effect)
-            elif isinstance(effect, PeekDeck):
-                logger.warning("PeekDeck effect on APT tool not yet implemented, skipping")
-            elif isinstance(effect, RemoveCard):
-                removed = await self._apply_remove_card(gs, effect.card_type, effect.count)
-                result_effects_log.append({"type": "remove_card", "card_type": effect.card_type, "removed": removed})
+        other_results = await self._apply_apt_other_effects(gs, pgs, player, other_effects)
+        result_effects_log.extend(other_results)
 
-
-        # Track synergy chain and check for completed chain bonus
-        synergy_bonus = 0
-        if tool_class:
-            chain = list(gs.synergy_chain or [])
-            chain.append(tool_class)
-            gs.synergy_chain = chain
-
-            # Check for completed RECON→LATERAL→IMPACT chain
-            if self._check_synergy_complete(chain):
-                synergy_bonus = self.settings.SYNERGY_BONUS
-                pgs.points += synergy_bonus
-                # Reset chain for next potential chain
-                gs.synergy_chain = []
-                await self._add_log(
-                    gs, "apt",
-                    f"Synergie-Kette komplett (RECON→LATERAL→IMPACT)! APT erhält +{synergy_bonus} Bonus",
-                    ["SOC", "APT", "GM", "CYREM"],
-                )
-
-            if target_stage:
-                # Store target_stage in counter window instead of immediate advancement
-                pass
-
-        # Create counter window (passing target_stage if any)
+        # Synergy and Counter Window
+        synergy_bonus = await self._handle_apt_tool_synergy(gs, pgs, tool_class)
         await self._create_counter_window(gs, card, player, target_stage=target_stage)
 
-        await self._add_log(
-            gs, "apt",
-            f"APT spielt \"{card.get('title')}\" – SOC verliert {damage_total} Punkte",
-            ["SOC", "APT", "GM", "CYREM"],
-        )
+        self._add_log(gs, "apt", f"APT spielt \"{card.get('title')}\" – SOC verliert {damage_total} Punkte", ["SOC", "APT", "GM", "CYREM"])
         
-        if synergy_bonus:
-            result_effects_log.append({"type": "synergy_bonus", "amount": synergy_bonus})
-            
-        if target_stage:
-             result_effects_log.append({"type": "potential_stage_advance", "stage": target_stage})
+        if synergy_bonus: result_effects_log.append({"type": "synergy_bonus", "amount": synergy_bonus})
+        if target_stage: result_effects_log.append({"type": "potential_stage_advance", "stage": target_stage})
 
         await self.db.commit()
         return {"card": card, "effects": result_effects_log}
+
+    async def _check_apt_tool_defenses(self, gs: GameState, card: dict) -> Optional[dict]:
+        stats = dict(gs.stats or {})
+        prevent = stats.pop("prevent_card_type", None)
+        if prevent == "APT_TOOLS":
+            gs.stats = stats
+            self._add_log(gs, "defense", f"APT-Tool \"{card.get('title')}\" wurde durch aktive Verteidigung verhindert!", ["SOC", "APT", "GM", "CYREM"])
+            return {"card": card, "effects": [{"type": "prevented"}]}
+        
+        negate = stats.pop("negate_next", None)
+        if negate in ("APT_TOOLS", None):
+             gs.stats = stats
+             self._add_log(gs, "defense", f"APT-Tool \"{card.get('title')}\" wurde durch Negation aufgehoben!", ["SOC", "APT", "GM", "CYREM"])
+             return {"card": card, "effects": [{"type": "negated"}]}
+        return None
+
+    def _calculate_potential_stage_advance(self, gs: GameState, tool_class: str) -> Optional[int]:
+        current = gs.apt_target_stage
+        if tool_class == "RECON" and current == 0: return 1
+        if tool_class == "LATERAL" and current == 1: return 2
+        if tool_class == "IMPACT" and current >= 2:
+            return current + 1 # Simplified, check_win handles actual max
+        return None
+
+    def _split_apt_tool_effects(self, effects: list) -> tuple[int, list]:
+        damage = 0
+        others = []
+        for e in effects:
+            if isinstance(e, PointChange) and e.target == "SOC" and e.amount < 0:
+                damage += abs(e.amount)
+            else:
+                others.append(e)
+        return damage, others
+
+    async def _apply_apt_damage_defenses(self, gs: GameState, damage: int) -> int:
+        if damage <= 0: return 0
+        stats = dict(gs.stats or {})
+        if stats.pop("damage_immune", None):
+            gs.stats = stats
+            self._add_log(gs, "defense", "Schadensimmunität aktiv – kein Punktverlust!", ["SOC", "APT", "GM", "CYREM"])
+            return 0
+        
+        reduction = stats.pop("damage_reduction", 0)
+        if reduction > 0:
+            damage = max(0, damage - reduction)
+            self._add_log(gs, "defense", f"Schadensreduktion: -{reduction} Punkte Schaden", ["SOC", "APT", "GM", "CYREM"])
+        
+        reduction_pct = stats.pop("damage_reduction_pct", 0)
+        if reduction_pct > 0:
+            damage = int(damage * (100 - reduction_pct) / 100)
+        
+        gs.stats = stats
+        return damage
+
+    async def _apply_apt_other_effects(self, gs: GameState, pgs: PlayerGameState, player: Player, effects: list) -> list[dict]:
+        results = []
+        for effect in effects:
+            if isinstance(effect, PointChange):
+                await self._apply_point_change(gs, pgs, effect)
+                results.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
+            elif isinstance(effect, DrawCard):
+                results.extend(await self._apply_draw_card(gs, pgs, effect.count, effect.from_category))
+            elif isinstance(effect, RevealCard):
+                await self._apply_reveal(gs, player)
+                results.append({"type": "reveal", "target": effect.target})
+            elif isinstance(effect, ExtraPlay):
+                gs.stats = {**dict(gs.stats or {}), "extra_play": str(player.id)}
+                results.append({"type": "extra_play", "target": effect.target})
+            elif isinstance(effect, DiscardCard):
+                await self._apply_forced_discard(gs, effect)
+                results.append({"type": "discard", "target": effect.target, "card_type": effect.card_type})
+        return results
+
+    async def _handle_apt_tool_synergy(self, gs: GameState, pgs: PlayerGameState, tool_class: str) -> int:
+        if not tool_class: return 0
+        chain = list(gs.synergy_chain or [])
+        chain.append(tool_class)
+        gs.synergy_chain = chain
+        if self._check_synergy_complete(chain):
+            bonus = self.settings.SYNERGY_BONUS
+            pgs.points += bonus
+            gs.synergy_chain = []
+            self._add_log(gs, "apt", f"Synergie-Kette komplett! APT erhält +{bonus} Bonus", ["SOC", "APT", "GM", "CYREM"])
+            return bonus
+        return 0
 
     async def _apply_draw_card(
         self, gs: GameState, pgs: PlayerGameState, count: int, category_override: Optional[str] = None
     ) -> list[dict]:
         """Draw cards as an effect."""
-        drawn_cards = []
         player = await self.db.get(Player, pgs.player_id)
         if not player:
             return []
 
-        # Determine target deck
-        # If override is present, use it. Otherwise guess based on role.
-        target_category = category_override
-        if not target_category:
-            if player.role == "SOC" and not pgs.switched_to_apt:
-                target_category = "TOOL"
-            else:
-                target_category = "APT_TOOLS"
-
-        try:
-            deck = await self._get_deck(gs.id, target_category)
-            for _ in range(count):
-                if not deck.card_ids:
-                     # Attempt recycle
-                    await self._recycle_played_cards(gs, deck, target_category)
-                    
-                if deck.card_ids:
-                    card_id = self._draw_from_deck(deck)
-                    card = await self.db.get(Card, card_id)
-                    if card:
-                        pgs.hand = [*pgs.hand, self._card_to_hand_item(card)]
-                        drawn_cards.append(self._card_to_hand_item(card))
-        except ValueError:
-            # Deck not found or empty
-            pass
+        target_category = category_override or ("TOOL" if self._get_base_role(player.role) == "SOC" and not pgs.switched_to_apt else "APT_TOOLS")
+        drawn_cards = await self._perform_draws(gs, pgs, count, target_category)
         
         if drawn_cards:
             role_name = "apt" if (player.role == "APT" or pgs.switched_to_apt) else "soc"
-            await self._add_log(
+            self._add_log(
                 gs, role_name,
                 f"{player.name} zieht {len(drawn_cards)} Karte(n) aus dem {target_category}-Stapel",
                 ["SOC", "APT", "GM", "CYREM"]
             )
             
         return [{"type": "draw_card", "count": len(drawn_cards), "category": target_category}]
+
+    async def _perform_draws(self, gs: GameState, pgs: PlayerGameState, count: int, category: str) -> list[dict]:
+        drawn = []
+        try:
+            deck = await self._get_deck(gs.id, category)
+            for _ in range(count):
+                if not deck.card_ids:
+                    await self._recycle_played_cards(gs, deck, category)
+                if deck.card_ids:
+                    card = await self.db.get(Card, self._draw_from_deck(deck))
+                    if card:
+                        pgs.hand = [*pgs.hand, self._card_to_hand_item(card)]
+                        drawn.append(self._card_to_hand_item(card))
+        except ValueError:
+            pass
+        return drawn
+
+    async def _apply_parsed_effects(self, gs: GameState, pgs: PlayerGameState, player: Player, effects_parsed: list) -> list[dict]:
+        result_effects = []
+        stats = dict(gs.stats or {})
+        for effect in effects_parsed:
+            handled = await self._apply_effect_group_basic(gs, pgs, player, effect, stats, result_effects)
+            if not handled:
+                await self._apply_effect_group_advanced(gs, effect, stats, result_effects)
+        gs.stats = stats
+        return result_effects
+
+    async def _apply_effect_group_basic(self, gs: GameState, pgs: PlayerGameState, player: Player, effect, stats: dict, result_effects: list) -> bool:
+        if isinstance(effect, PointChange):
+            await self._apply_point_change(gs, pgs, effect)
+            result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
+            return True
+        elif isinstance(effect, CostMultiplier):
+            gs.cost_multiplier = max(0.1, gs.cost_multiplier * effect.factor)
+            result_effects.append({"type": "cost_multiplier", "factor": effect.factor})
+            return True
+        elif isinstance(effect, SkipTurn):
+            stats["skip_turn"] = effect.target
+            result_effects.append({"type": "skip_turn", "target": effect.target})
+            return True
+        elif isinstance(effect, DrawCard):
+            draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
+            result_effects.extend(draw_result)
+            return True
+        elif isinstance(effect, RevealCard):
+            await self._apply_reveal(gs, player)
+            result_effects.append({"type": "reveal", "target": effect.target})
+            return True
+        elif isinstance(effect, ExtraPlay):
+            stats["extra_play"] = str(player.id)
+            result_effects.append({"type": "extra_play", "target": effect.target})
+            return True
+        elif isinstance(effect, DiscardCard):
+            result_effects.append({"type": "discard", "target": effect.target, "card_type": effect.card_type})
+            await self._apply_forced_discard(gs, effect)
+            return True
+        return False
+
+    async def _apply_effect_group_advanced(self, gs: GameState, effect, stats: dict, result_effects: list) -> bool:
+        if isinstance(effect, RemoveCard):
+            removed = await self._apply_remove_card(gs, effect.card_type, effect.count)
+            result_effects.append({"type": "remove_card", "card_type": effect.card_type, "removed": removed})
+            return True
+        elif isinstance(effect, DamageBonus):
+            stats["damage_bonus"] = effect.amount
+            result_effects.append({"type": "damage_bonus", "amount": effect.amount})
+            return True
+        elif isinstance(effect, NegateNext):
+            stats["negate_next"] = effect.card_type
+            result_effects.append({"type": "negate_next", "card_type": effect.card_type})
+            return True
+        elif isinstance(effect, DamageReduction):
+            if effect.ongoing: stats["damage_reduction_ongoing"] = effect.amount
+            elif effect.percent > 0: stats["damage_reduction_pct"] = effect.percent
+            else: stats["damage_reduction"] = stats.get("damage_reduction", 0) + effect.amount
+            result_effects.append({"type": "damage_reduction", "amount": effect.amount, "percent": effect.percent})
+            return True
+        elif isinstance(effect, DamageImmunity):
+            stats["damage_immune"] = True
+            result_effects.append({"type": "damage_immunity"})
+            return True
+        elif isinstance(effect, PreventCard):
+            stats["prevent_card_type"] = effect.card_type
+            result_effects.append({"type": "prevent_card", "card_type": effect.card_type})
+            return True
+        elif isinstance(effect, PeekDeck):
+            peek_result = await self._apply_peek_deck(gs, effect.deck)
+            result_effects.append({"type": "peek", "deck": effect.deck, "card": peek_result})
+            return True
+        return False
+
 
     async def _play_event(self, gs: GameState, pgs: PlayerGameState, player: Player, card: dict) -> dict:
         """Handle playing an event card — triggers dice roll."""
@@ -1231,7 +1153,7 @@ class GameEngine:
         if negate and negate in ("EVENT", None):
             stats.pop("negate_next", None)
             gs.stats = stats
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Event \"{card.get('title')}\" wurde durch Negation aufgehoben!",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -1256,7 +1178,7 @@ class GameEngine:
                 },
             )
             self.db.add(pa)
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"{player.name} spielt \"{card.get('title')}\" – Würfel wird benötigt",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -1266,29 +1188,9 @@ class GameEngine:
 
         # Handle effects for non-dice events
         effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))
-        result_effects = []
+        result_effects = await self._apply_parsed_effects(gs, pgs, player, effects_parsed)
 
-        # If we have structured effects or parsed effects, we prefer them
-        # BUT we must avoid double-counting SOC point changes if they are derived from cost.
-        # parse_card_effects falls back to PointChange(SOC, -cost) if no effects found.
-        # To be safe, we apply all parsed effects.
-        for effect in effects_parsed:
-            if isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, CostMultiplier):
-                gs.cost_multiplier = max(0.1, gs.cost_multiplier * effect.factor)
-                result_effects.append({"type": "cost_multiplier", "factor": effect.factor})
-            elif isinstance(effect, SkipTurn):
-                stats = dict(gs.stats or {})
-                stats["skip_turn"] = effect.target
-                gs.stats = stats
-                result_effects.append({"type": "skip_turn", "target": effect.target})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects.extend(draw_result)
-
-        await self._add_log(
+        self._add_log(
             gs, "apt" if player.role == "APT" else "soc",
             f"{player.name} spielt \"{card.get('title')}\"",
             ["SOC", "APT", "GM", "CYREM"],
@@ -1309,6 +1211,7 @@ class GameEngine:
         card_cost = abs(card.get("cost", 0))
         cost_effect_skipped = False
 
+        filtered_effects = []
         for effect in effects_parsed:
             if (
                 not cost_effect_skipped
@@ -1319,18 +1222,11 @@ class GameEngine:
             ):
                 cost_effect_skipped = True
                 continue
+            filtered_effects.append(effect)
+        
+        result_effects = await self._apply_parsed_effects(gs, pgs, player, filtered_effects)
 
-            if isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects.extend(draw_result)
-            elif isinstance(effect, RevealCard):
-                await self._apply_reveal(gs, player)
-                result_effects.append({"type": "reveal", "target": effect.target})
-
-        await self._add_log(
+        self._add_log(
             gs, "soc",
             f"{player.name} spielt \"{card.get('title')}\"",
             ["SOC", "GM", "CYREM"],
@@ -1346,7 +1242,7 @@ class GameEngine:
         if negate and negate in ("MANAGEMENT", None):
             stats.pop("negate_next", None)
             gs.stats = stats
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Management-Karte \"{card.get('title')}\" wurde durch Negation aufgehoben!",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -1354,42 +1250,12 @@ class GameEngine:
             return {"card": card, "effects": [{"type": "negated"}]}
 
         effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))
-        result_effects = []
-
-        for effect in effects_parsed:
-            if isinstance(effect, CostMultiplier):
-                gs.cost_multiplier = max(0.1, gs.cost_multiplier * effect.factor)
-                result_effects.append({"type": "cost_multiplier", "factor": effect.factor})
-            elif isinstance(effect, SkipTurn):
-                stats = dict(gs.stats or {})
-                stats["skip_turn"] = effect.target
-                gs.stats = stats
-                result_effects.append({"type": "skip_turn", "target": effect.target})
-            elif isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects.extend(draw_result)
-            elif isinstance(effect, RevealCard):
-                await self._apply_reveal(gs, player)
-                result_effects.append({"type": "reveal", "target": effect.target})
-            elif isinstance(effect, ExtraPlay):
-                stats = dict(gs.stats or {})
-                stats["extra_play"] = str(player.id)
-                gs.stats = stats
-                result_effects.append({"type": "extra_play", "target": effect.target})
-            elif isinstance(effect, DiscardCard):
-                result_effects.append({"type": "discard", "target": effect.target, "card_type": effect.card_type})
-                await self._apply_forced_discard(gs, effect)
-            elif isinstance(effect, RemoveCard):
-                removed = await self._apply_remove_card(gs, effect.card_type, effect.count)
-                result_effects.append({"type": "remove_card", "card_type": effect.card_type, "removed": removed})
+        result_effects = await self._apply_parsed_effects(gs, pgs, player, effects_parsed)
 
         # Counter window REMOVED for Management cards as per user request
         # await self._create_counter_window(gs, card, player)
 
-        await self._add_log(
+        self._add_log(
             gs,
             "apt" if player.role == "APT" or pgs.switched_to_apt else "soc",
             f"{player.name} spielt \"{card.get('title')}\"",
@@ -1410,7 +1276,7 @@ class GameEngine:
         if prevent and prevent == "INSIDER":
             stats.pop("prevent_card_type", None)
             gs.stats = stats
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Insider-Karte \"{card.get('title')}\" wurde durch aktive Verteidigung verhindert!",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -1422,7 +1288,7 @@ class GameEngine:
         if negate and negate in ("INSIDER", None):
             stats.pop("negate_next", None)
             gs.stats = stats
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Insider-Karte \"{card.get('title')}\" wurde durch Negation aufgehoben!",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -1430,41 +1296,9 @@ class GameEngine:
             return {"card": card, "effects": [{"type": "negated"}], "insider_triggered": False}
 
         effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))
-        result_effects = []
+        result_effects = await self._apply_parsed_effects(gs, pgs, player, effects_parsed)
 
-        for effect in effects_parsed:
-            if isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, CostMultiplier):
-                gs.cost_multiplier = max(0.1, gs.cost_multiplier * effect.factor)
-                result_effects.append({"type": "cost_multiplier", "factor": effect.factor})
-            elif isinstance(effect, SkipTurn):
-                stats = dict(gs.stats or {})
-                stats["skip_turn"] = effect.target
-                gs.stats = stats
-                result_effects.append({"type": "skip_turn", "target": effect.target})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects.extend(draw_result)
-            elif isinstance(effect, RevealCard):
-                await self._apply_reveal(gs, player)
-                result_effects.append({"type": "reveal", "target": effect.target})
-            elif isinstance(effect, ExtraPlay):
-                stats = dict(gs.stats or {})
-                stats["extra_play"] = str(player.id)
-                gs.stats = stats
-                result_effects.append({"type": "extra_play", "target": effect.target})
-            elif isinstance(effect, DiscardCard):
-                result_effects.append({"type": "discard", "target": effect.target, "card_type": effect.card_type})
-                await self._apply_forced_discard(gs, effect)
-            elif isinstance(effect, DamageBonus):
-                stats = dict(gs.stats or {})
-                stats["damage_bonus"] = effect.amount
-                gs.stats = stats
-                result_effects.append({"type": "damage_bonus", "amount": effect.amount})
-
-        is_soc = player.role == "SOC" and not pgs.switched_to_apt
+        is_soc = self._get_base_role(player.role) == "SOC" and not pgs.switched_to_apt
 
         if is_soc:
             # SOC player betrayal: switch to APT side and discard hand
@@ -1472,14 +1306,14 @@ class GameEngine:
             pgs.switched_to_apt = True
             pgs.hand = []
 
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"INSIDER! {player.name} wechselt auf die APT-Seite!",
                 ["SOC", "APT", "GM", "CYREM"],
             )
         else:
             # APT playing an insider card — apply effects only
-            await self._add_log(
+            self._add_log(
                 gs, "apt",
                 f"{player.name} spielt Insider-Karte \"{card.get('title')}\"",
                 ["APT", "GM"],
@@ -1506,49 +1340,9 @@ class GameEngine:
 
         # Parse and apply immediate effects
         effects_parsed = parse_card_effects(card.get("text", []), effects_json=card.get("effects"))
-        result_effects = []
-        stats = dict(gs.stats or {})
+        result_effects = await self._apply_parsed_effects(gs, pgs, player, effects_parsed)
 
-        for effect in effects_parsed:
-            if isinstance(effect, PointChange):
-                await self._apply_point_change(gs, pgs, effect)
-                result_effects.append({"type": "point_change", "target": effect.target, "amount": effect.amount})
-            elif isinstance(effect, NegateNext):
-                stats["negate_next"] = effect.card_type
-                result_effects.append({"type": "negate_next", "card_type": effect.card_type})
-            elif isinstance(effect, DrawCard):
-                draw_result = await self._apply_draw_card(gs, pgs, effect.count, effect.from_category)
-                result_effects.extend(draw_result)
-            elif isinstance(effect, DamageReduction):
-                if effect.ongoing:
-                    stats["damage_reduction_ongoing"] = effect.amount
-                elif effect.percent > 0:
-                    stats["damage_reduction_pct"] = effect.percent
-                else:
-                    stats["damage_reduction"] = stats.get("damage_reduction", 0) + effect.amount
-                result_effects.append({"type": "damage_reduction", "amount": effect.amount, "percent": effect.percent})
-            elif isinstance(effect, DamageImmunity):
-                stats["damage_immune"] = True
-                result_effects.append({"type": "damage_immunity"})
-            elif isinstance(effect, PreventCard):
-                stats["prevent_card_type"] = effect.card_type
-                result_effects.append({"type": "prevent_card", "card_type": effect.card_type})
-            elif isinstance(effect, RevealCard):
-                await self._apply_reveal(gs, player)
-                result_effects.append({"type": "reveal", "target": effect.target})
-            elif isinstance(effect, PeekDeck):
-                peek_result = await self._apply_peek_deck(gs, effect.deck)
-                result_effects.append({"type": "peek", "deck": effect.deck, "card": peek_result})
-            elif isinstance(effect, RemoveCard):
-                removed = await self._apply_remove_card(gs, effect.card_type, effect.count)
-                result_effects.append({"type": "remove_card", "card_type": effect.card_type, "removed": removed})
-            elif isinstance(effect, ExtraPlay):
-                stats["extra_play"] = str(player.id)
-                result_effects.append({"type": "extra_play", "target": effect.target})
-
-        gs.stats = stats
-
-        await self._add_log(
+        self._add_log(
             gs, "soc",
             f"{player.name} setzt \"{card.get('title')}\" ein",
             ["SOC", "GM"],
@@ -1562,12 +1356,12 @@ class GameEngine:
         """APT advances to next target stage. Optional stages can be skipped."""
         gs = await self.db.get(GameState, game_state_id)
         if not gs:
-            raise ValueError("Game state not found")
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
 
         player = await self.db.get(Player, player_id)
         pgs = await self._get_player_state(gs.id, player_id)
 
-        if player.role != "APT" and not pgs.switched_to_apt:
+        if player.role not in ("APT", "APT_LLM") and not pgs.switched_to_apt:
             raise ValueError("Nur APT kann Stages erhöhen")
 
         if not gs.apt_target_card_id:
@@ -1596,10 +1390,7 @@ class GameEngine:
             raise ValueError("Kann nicht zurückgehen")
 
         # Validate: can only skip stages that are optional
-        for idx in range(gs.apt_target_stage + 1, new_stage):
-            stage_info = next((s for s in stages if s["index"] == idx), None)
-            if stage_info and not stage_info.get("optional", False):
-                raise ValueError(f"Stage {idx} ist nicht optional und kann nicht übersprungen werden")
+        self._validate_stage_skip(gs.apt_target_stage, new_stage, stages)
 
         gs.apt_target_stage = new_stage
         
@@ -1609,7 +1400,7 @@ class GameEngine:
 
         stage_name = next((s["name"] for s in stages if s["index"] == new_stage), f"Stage {new_stage}")
         
-        await self._add_log(
+        self._add_log(
             gs, "system",
             f"APT erreicht {stage_name}! (+{pts_per_stage} Punkte)",
             ["SOC", "APT", "GM", "CYREM"],
@@ -1620,7 +1411,7 @@ class GameEngine:
 
         stage_info = next((s for s in stages if s["index"] == new_stage), {})
         if stage_info.get("description"):
-             await self._add_log(gs, "system", f"Stage-Effekt: {stage_info['description']}", ["SOC", "APT", "GM", "CYREM"])
+             self._add_log(gs, "system", f"Stage-Effekt: {stage_info['description']}", ["SOC", "APT", "GM", "CYREM"])
 
         # Check win
         player_states = await self._get_all_player_states(gs.id)
@@ -1668,7 +1459,7 @@ class GameEngine:
                 break
 
         if not card_in_hand:
-            raise ValueError("Karte nicht in der Hand")
+            raise ValueError(self.ERR_CARD_NOT_IN_HAND)
 
         # Verify this card matches the counter
         if not can_counter([card_in_hand], counter_name):
@@ -1695,7 +1486,7 @@ class GameEngine:
         stats["counters_used"] = stats.get("counters_used", 0) + 1
         gs.stats = stats
 
-        await self._add_log(
+        self._add_log(
             gs, "soc",
             f"{player.name} kontert mit \"{card_in_hand.get('title')}\"! Effekt negiert.",
             ["SOC", "APT", "GM", "CYREM"],
@@ -1727,7 +1518,30 @@ class GameEngine:
     async def resolve_dice(self, game_state_id: uuid.UUID, roll: Optional[int] = None, player_id: Optional[uuid.UUID] = None) -> dict:
         """Resolve a pending dice roll."""
         gs = await self.db.get(GameState, game_state_id)
+        if not gs:
+            raise ValueError(self.ERR_GAME_STATE_NOT_FOUND)
 
+        pa = await self._get_pending_dice_roll(gs, player_id)
+        if roll is None: roll = roll_d6()
+
+        card = pa.data.get("card", {})
+        dice_result = resolve_event_dice(card.get("dice_effect", {}), roll)
+        pa.resolved = True
+
+        if pa.data.get("is_event_phase"):
+            await self._apply_dice_event_base_effects(gs, pa, card)
+        else:
+            await self._apply_dice_base_cost(gs, pa.data.get("base_cost", 0))
+
+        await self._apply_dice_points_to_targets(gs, pa, dice_result)
+        self._add_log(gs, "system", f"Würfelergebnis: {roll} – {dice_result['effect_text']}", ["SOC", "APT", "GM", "CYREM"])
+
+        await self._check_post_dice_win_and_cleanup(gs, pa, dice_result)
+
+        await self.db.commit()
+        return dice_result
+
+    async def _get_pending_dice_roll(self, gs: GameState, player_id: uuid.UUID | None) -> PendingAction:
         result = await self.db.execute(
             select(PendingAction).where(
                 PendingAction.game_state_id == gs.id,
@@ -1736,129 +1550,77 @@ class GameEngine:
             ).order_by(PendingAction.id.desc()).limit(1)
         )
         pa = result.scalar_one_or_none()
-        if not pa:
-            raise ValueError("Kein ausstehender Würfelwurf")
-
-        # Verify turn-blocking: only 'played_by' can roll
+        if not pa: raise ValueError("Kein ausstehender Würfelwurf")
         if player_id and pa.data.get("played_by") and str(player_id) != pa.data["played_by"]:
              raise ValueError("Nur der aktive Spieler kann würfeln")
+        return pa
 
-        if roll is None:
-            roll = roll_d6()
+    async def _apply_dice_event_base_effects(self, gs: GameState, pa: PendingAction, card: dict):
+        effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))
+        for effect in effects_parsed:
+            if isinstance(effect, PointChange):
+                await self._apply_dice_point_change(gs, pa, effect)
+            elif isinstance(effect, DrawCard):
+                await self._apply_dice_draw_card(gs, pa, effect)
+            elif isinstance(effect, SkipTurn):
+                stats = dict(gs.stats or {})
+                stats["skip_turn"] = effect.target
+                gs.stats = stats
 
-        card = pa.data.get("card", {})
-        base_cost = pa.data.get("base_cost", 0)
-        dice_effect = card.get("dice_effect", {})
+    async def _apply_dice_point_change(self, gs: GameState, pa: PendingAction, effect: PointChange):
+        target_states = []
+        if effect.target == "SOC": target_states = await self._get_soc_player_states(gs.id)
+        elif effect.target == "APT": target_states = await self._get_apt_player_states(gs.id)
+        elif effect.target == "ACTIVE":
+            target_id = pa.data.get("played_by")
+            if target_id: target_states = [await self._get_player_state(gs.id, uuid.UUID(target_id))]
+        
+        for pgs in target_states:
+            pgs.points = max(0, pgs.points + effect.amount)
+            role = pgs.player.role if pgs.player else effect.target
+            self._add_log(gs, role.lower(), f"{role} {'erhält' if effect.amount >= 0 else 'verliert'} {abs(effect.amount)} Punkte (Basis-Ereignis)", ["SOC", "APT", "GM"])
 
-        dice_result = resolve_event_dice(dice_effect, roll)
-        pa.resolved = True
+    async def _apply_dice_draw_card(self, gs: GameState, pa: PendingAction, effect: DrawCard):
+        target_id = pa.data.get("played_by")
+        target_pgs = await self._get_player_state(gs.id, uuid.UUID(target_id)) if target_id else None
+        if not target_pgs:
+            eligible = [p for p in await self._get_all_player_states(gs.id) if p.player and self._get_base_role(p.player.role) in ("SOC", "APT")]
+            if eligible: target_pgs = random.choice(eligible)
+        if target_pgs:
+            await self._apply_draw_card(gs, target_pgs, effect.count, effect.from_category)
 
-        # Apply card effects (Base effects separate from dice roll)
-        if pa.data.get("is_event_phase"):
-            # If drawn during Event Phase, we parse effects from text (matching _apply_event_phase_card behavior)
-            # This ensures "SOC loses X points" and other text effects are applied.
-            effects_parsed = parse_card_effects(
-                card.get("text", []), card.get("cost"), card.get("effects")
-            )
-            for effect in effects_parsed:
-                if isinstance(effect, PointChange):
-                    if effect.target == "SOC":
-                        for soc_pgs in await self._get_soc_player_states(gs.id):
-                            soc_pgs.points = max(0, soc_pgs.points + effect.amount)
-                            # Log effect if it's significant (avoid double logging if dice also logs)
-                            # But distinguishing is hard, so we log.
-                            await self._add_log(gs, "soc", f"SOC {'erhält' if effect.amount >= 0 else 'verliert'} {abs(effect.amount)} Punkte (Basis-Ereignis)", ["SOC", "APT", "GM"])
-                    elif effect.target == "APT":
-                        for apt_pgs in await self._get_apt_player_states(gs.id):
-                            apt_pgs.points = max(0, apt_pgs.points + effect.amount)
-                            await self._add_log(gs, "apt", f"APT {'erhält' if effect.amount >= 0 else 'verliert'} {abs(effect.amount)} Punkte (Basis-Ereignis)", ["SOC", "APT", "GM"])
-                    elif effect.target == "ACTIVE":
-                         # Apply to the player who triggered the roll (usually stored in pa.data.played_by)
-                         target_id = pa.data.get("played_by")
-                         if target_id:
-                             target_pgs = await self._get_player_state(gs.id, uuid.UUID(target_id))
-                             if target_pgs:
-                                 target_pgs.points = max(0, target_pgs.points + effect.amount)
-                                 role = target_pgs.player.role if target_pgs.player else "ACTIVE"
-                                 await self._add_log(gs, role.lower(), f"{role} {'erhält' if effect.amount >= 0 else 'verliert'} {abs(effect.amount)} Punkte (Basis-Ereignis)", ["SOC", "APT", "GM"])
-                elif isinstance(effect, DrawCard):
-                    # Give drawn card to the roller (or random if not set?)
-                    # _apply_event_phase_card uses random eligible.
-                    # Here we have 'played_by' if set (roller), or we pick random.
-                    target_id = pa.data.get("played_by")
-                    target_pgs = None
-                    if target_id:
-                        target_pgs = await self._get_player_state(gs.id, uuid.UUID(target_id))
-                    
-                    if not target_pgs:
-                         all_states = await self._get_all_player_states(gs.id)
-                         eligible = [p for p in all_states if p.player and p.player.role in ("SOC", "APT")]
-                         if eligible:
-                             target_pgs = random.choice(eligible)
-                    
-                    if target_pgs:
-                        await self._apply_draw_card(gs, target_pgs, effect.count, effect.from_category)
-                # Add other effects as needed (e.g. SkipTurn) if they appear on dice events
-                elif isinstance(effect, SkipTurn):
-                    stats = dict(gs.stats or {})
-                    stats["skip_turn"] = effect.target
-                    gs.stats = stats
-        else:
-            # If played manually (e.g. by APT), _play_event passed a calculated 'base_cost'
-            # encompassing the intended effect (usually damage).
-            base_cost = pa.data.get("base_cost", 0)
-            played_by_id = pa.data.get("played_by")
-            soc_states = await self._get_soc_player_states(gs.id)
-            if base_cost > 0:
-                for soc_pgs in soc_states:
-                    soc_pgs.points -= base_cost
-            elif base_cost < 0:
-                # Negative cost = gain
-                for soc_pgs in soc_states:
-                    soc_pgs.points += abs(base_cost)
+    async def _apply_dice_base_cost(self, gs: GameState, base_cost: int):
+        if base_cost == 0: return
+        for soc_pgs in await self._get_soc_player_states(gs.id):
+            soc_pgs.points = max(0, soc_pgs.points - base_cost) if base_cost > 0 else soc_pgs.points + abs(base_cost)
 
-        # Apply dice bonus/penalty
-        if dice_result["target"] == "SOC" and dice_result["points"] != 0:
-            for soc_pgs in await self._get_soc_player_states(gs.id):
-                soc_pgs.points += dice_result["points"]
-        elif dice_result["target"] == "APT" and dice_result["points"] != 0:
-            apt_states = await self._get_apt_player_states(gs.id)
-            for apt_pgs in apt_states:
-                apt_pgs.points += dice_result["points"]
-        elif dice_result["target"] == "ACTIVE" and dice_result["points"] != 0:
-            # Bonus goes to the active player (who played the event or rolled)
+    async def _apply_dice_points_to_targets(self, gs: GameState, pa: PendingAction, dice_result: dict):
+        if dice_result["points"] == 0: return
+        target = dice_result["target"]
+        if target == "SOC":
+            for pgs in await self._get_soc_player_states(gs.id): pgs.points += dice_result["points"]
+        elif target == "APT":
+            for pgs in await self._get_apt_player_states(gs.id): pgs.points += dice_result["points"]
+        elif target == "ACTIVE":
             played_by_id = pa.data.get("played_by")
             if played_by_id:
                 pgs = await self._get_player_state(gs.id, uuid.UUID(played_by_id))
                 pgs.points += dice_result["points"]
 
-        await self._add_log(
-            gs, "system",
-            f"Würfelergebnis: {roll} – {dice_result['effect_text']}",
-            ["SOC", "APT", "GM", "CYREM"],
-        )
-
-        # Check win after points change
-        all_player_states = await self._get_all_player_states(gs.id)
+    async def _check_post_dice_win_and_cleanup(self, gs: GameState, pa: PendingAction, dice_result: dict):
+        all_states = await self._get_all_player_states(gs.id)
         target_card = await self.db.get(Card, gs.apt_target_card_id) if gs.apt_target_card_id else None
-        decks = await self._get_deck_counts(gs.id)
-        win = check_win(gs, all_player_states, target_card, decks=decks)
+        win = check_win(gs, all_states, target_card, decks=await self._get_deck_counts(gs.id))
         
-        # Hide the event card after resolution if it was an event phase roll
         if pa.data.get("is_event_phase"):
             stats = dict(gs.stats or {})
-            if "current_event_card" in stats:
-                del stats["current_event_card"]
-                gs.stats = stats
+            stats.pop("current_event_card", None)
+            gs.stats = stats
 
         if win:
             gs.phase = "GAME_OVER"
-            gs.winner = win[0]
-            gs.win_reason = win[1]
+            gs.winner, gs.win_reason = win
             dice_result["game_over"] = {"winner": win[0], "reason": win[1]}
-
-        await self.db.commit()
-        return dice_result
 
     async def discard_cards(
         self, game_state_id: uuid.UUID, player_id: uuid.UUID, card_instance_ids: list[str]
@@ -1877,7 +1639,7 @@ class GameEngine:
             )
 
         player = await self.db.get(Player, player_id)
-        await self._add_log(
+        self._add_log(
             gs, "system",
             f"{player.name} wirft {discarded} Karten ab",
             ["GM"],
@@ -1912,7 +1674,7 @@ class GameEngine:
                     removed += 1
             deck.card_ids = remaining
             if removed:
-                await self._add_log(
+                self._add_log(
                     gs, "system",
                     f"{removed} Karte(n) aus dem {card_type}-Stapel dauerhaft entfernt",
                     ["SOC", "APT", "GM", "CYREM"],
@@ -1923,33 +1685,29 @@ class GameEngine:
 
     async def _apply_forced_discard(self, gs: GameState, effect: 'DiscardCard'):
         """Force a target side to discard cards of a specific type."""
-        if effect.target == "SOC":
-            target_states = await self._get_soc_player_states(gs.id)
-        else:
-            target_states = await self._get_apt_player_states(gs.id)
+        target_states = await self._get_soc_player_states(gs.id) if effect.target == "SOC" else await self._get_apt_player_states(gs.id)
 
         for target_pgs in target_states:
-            discarded = 0
-            new_hand = []
-            for c in (target_pgs.hand or []):
-                if discarded < effect.count and (not effect.card_type or c.get("category") == effect.card_type):
-                    discarded += 1
-                    continue
+            await self._discard_from_single_player(gs, target_pgs, effect.count, effect.card_type)
+
+    async def _discard_from_single_player(self, gs: GameState, pgs: PlayerGameState, count: int, card_type: str | None):
+        discarded = 0
+        new_hand = []
+        for c in (pgs.hand or []):
+            if discarded < count and (not card_type or c.get("category") == card_type):
+                discarded += 1
+            else:
                 new_hand.append(c)
-            if discarded > 0:
-                target_pgs.hand = new_hand
-                player = await self.db.get(Player, target_pgs.player_id)
-                name = player.name if player else "?"
-                await self._add_log(
-                    gs, "system",
-                    f"{name} muss {discarded} {effect.card_type or ''}-Karte(n) abwerfen",
-                    ["SOC", "APT", "GM", "CYREM"],
-                )
+        if discarded > 0:
+            pgs.hand = new_hand
+            player = await self.db.get(Player, pgs.player_id)
+            name = player.name if player else "?"
+            self._add_log(gs, "system", f"{name} muss {discarded} {card_type or ''}-Karte(n) abwerfen", ["SOC", "APT", "GM", "CYREM"])
 
     async def _apply_reveal(self, gs: GameState, player: Player):
         """Reveal the opponent's last played card in the game log."""
         # If SOC plays reveal, show APT's last card; vice versa
-        is_soc = player.role == "SOC"
+        is_soc = self._get_base_role(player.role) == "SOC"
         if is_soc:
             opponent_states = await self._get_apt_player_states(gs.id)
         else:
@@ -1959,7 +1717,7 @@ class GameEngine:
             played = opp_pgs.played_cards or []
             if played:
                 last_card = played[-1]
-                await self._add_log(
+                self._add_log(
                     gs, "system",
                     f"Aufgedeckt: {last_card.get('title', '?')} ({last_card.get('category', '?')})",
                     ["SOC", "APT", "GM", "CYREM"],
@@ -1969,7 +1727,7 @@ class GameEngine:
             hand_size = len(opp_pgs.hand or [])
             opp_player = await self.db.get(Player, opp_pgs.player_id)
             opp_name = opp_player.name if opp_player else "Gegner"
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"{opp_name} hat {hand_size} Karte(n) auf der Hand.",
                 ["SOC", "GM"] if is_soc else ["APT", "GM"],
@@ -2000,7 +1758,7 @@ class GameEngine:
         elif target_stage is not None:
              # No counter possible, but stage advancement is needed immediately
              await self.advance_stage(gs.id, player.id, target_stage=target_stage)
-             await self._add_log(
+             self._add_log(
                 gs, "system",
                 f"Stage-Aufstieg abgeschlossen! (durch {card.get('tool_class', 'Tool')}-Karte)",
                 ["SOC", "APT", "GM", "CYREM"]
@@ -2036,7 +1794,7 @@ class GameEngine:
             try:
                 # Trigger stage advancement if it was successful
                 await self.advance_stage(gs.id, uuid.UUID(played_by), target_stage=target_stage)
-                await self._add_log(
+                self._add_log(
                     gs, "system",
                     f"Stage-Aufstieg abgeschlossen! (durch {pa.data.get('card', {}).get('tool_class')}-Karte)",
                     ["SOC", "APT", "GM", "CYREM"]
@@ -2058,7 +1816,7 @@ class GameEngine:
                 await self._resolve_deferred_pa_effects(gs, pa)
 
         # Log resolution
-        await self._add_log(gs, "system", "Angriff-Sequenz abgeschlossen.", ["SOC", "APT", "GM", "CYREM"])
+        self._add_log(gs, "system", "Angriff-Sequenz abgeschlossen.", ["SOC", "APT", "GM", "CYREM"])
 
         # Reset for next loop
         stats["sub_phase"] = "b"
@@ -2086,7 +1844,7 @@ class GameEngine:
         if recycled:
             random.shuffle(recycled)
             deck.card_ids = recycled
-            await self._add_log(
+            self._add_log(
                 gs, "system",
                 f"Stapel {category} wurde neu gemischt ({len(recycled)} Karten)",
                 ["SOC", "APT", "GM", "CYREM"],
@@ -2096,42 +1854,46 @@ class GameEngine:
     async def _apply_insider_penalties(self, gs: GameState, player_states: list[PlayerGameState]):
         """Deduct insider card cost from SOC players who never triggered their insider."""
         for pgs in player_states:
-            if pgs.insider_card_id and not pgs.insider_triggered:
-                insider_card = await self.db.get(Card, pgs.insider_card_id)
-                if insider_card:
-                    penalty = abs(insider_card.cost or 0)
-                    if penalty > 0:
-                        pgs.points -= penalty
-                        player = await self.db.get(Player, pgs.player_id)
-                        name = player.name if player else "Unknown"
-                        await self._add_log(
-                            gs, "system",
-                            f"{name}: Insider-Karte nicht gespielt – {penalty} Punkte Abzug",
-                            ["SOC", "APT", "GM", "CYREM"],
-                        )
+            if not pgs.insider_card_id or pgs.insider_triggered: continue
+            
+            insider_card = await self.db.get(Card, pgs.insider_card_id)
+            if not insider_card: continue
+            
+            penalty = abs(insider_card.cost or 0)
+            if penalty > 0:
+                pgs.points -= penalty
+                player = await self.db.get(Player, pgs.player_id)
+                name = player.name if player else "Unknown"
+                self._add_log(gs, "system", f"{name}: Insider-Karte nicht gespielt – {penalty} Punkte Abzug", ["SOC", "APT", "GM", "CYREM"])
         await self.db.flush()
 
     async def _apply_point_change(self, gs: GameState, triggering_pgs: PlayerGameState, effect: PointChange):
         if effect.target == "SOC":
-            soc_states = await self._get_soc_player_states(gs.id)
-            for soc_pgs in soc_states:
-                soc_pgs.points += effect.amount
+            await self._apply_points_to_role(gs, "SOC", effect.amount)
         elif effect.target == "APT":
-            apt_states = await self._get_apt_player_states(gs.id)
-            for apt_pgs in apt_states:
-                apt_pgs.points += effect.amount
+            await self._apply_points_to_role(gs, "APT", effect.amount)
         elif effect.target == "ACTIVE":
-            triggering_pgs.points += effect.amount
+            if triggering_pgs: triggering_pgs.points += effect.amount
         elif effect.target == "OPPONENT":
-            player = await self.db.get(Player, triggering_pgs.player_id)
-            if player.role == "SOC" and not triggering_pgs.switched_to_apt:
-                apt_states = await self._get_apt_player_states(gs.id)
-                for apt_pgs in apt_states:
-                    apt_pgs.points += effect.amount
-            else:
-                soc_states = await self._get_soc_player_states(gs.id)
-                for soc_pgs in soc_states:
-                    soc_pgs.points += effect.amount
+            await self._apply_points_to_opponent(gs, triggering_pgs, effect.amount)
+
+    async def _apply_points_to_role(self, gs: GameState, role: str, amount: int):
+        states = await self._get_soc_player_states(gs.id) if self._get_base_role(role) == "SOC" else await self._get_apt_player_states(gs.id)
+        for pg in states:
+            pg.points += amount
+
+    async def _apply_points_to_opponent(self, gs: GameState, triggering_pgs: PlayerGameState, amount: int):
+        if not triggering_pgs: return
+        player = await self.db.get(Player, triggering_pgs.player_id)
+        opp_role = "APT" if self._get_base_role(player.role) == "SOC" and not triggering_pgs.switched_to_apt else "SOC"
+        await self._apply_points_to_role(gs, opp_role, amount)
+
+    def _validate_stage_skip(self, current_stage: int, new_stage: int, stages: list[dict]):
+        """Ensure no mandatory stages are skipped when advancing target stage."""
+        for idx in range(current_stage + 1, new_stage):
+            stage_info = next((s for s in stages if s["index"] == idx), None)
+            if stage_info and not stage_info.get("optional", False):
+                raise ValueError(f"Stage {idx} ist nicht optional und kann nicht übersprungen werden")
 
     async def _get_deck_counts(self, game_state_id: uuid.UUID) -> dict[str, int]:
         """Get remaining card counts for all decks."""
@@ -2172,29 +1934,32 @@ class GameEngine:
             raise ValueError("Player game state not found")
         return pgs
 
-    async def _get_all_player_states(self, game_state_id: uuid.UUID) -> list[PlayerGameState]:
-        result = await self.db.execute(
+    async def _get_all_player_states(self, game_state_id: uuid.UUID, refresh: bool = False) -> list[PlayerGameState]:
+        stmt = (
             select(PlayerGameState)
             .where(PlayerGameState.game_state_id == game_state_id)
             .options(selectinload(PlayerGameState.player))
         )
+        if refresh:
+            stmt = stmt.execution_options(populate_existing=True)
+        result = await self.db.execute(stmt)
         return list(result.scalars().all())
 
     async def _get_soc_player_states(self, game_state_id: uuid.UUID) -> list[PlayerGameState]:
         all_states = await self._get_all_player_states(game_state_id)
-        return [ps for ps in all_states if ps.player and ps.player.role == "SOC" and not ps.switched_to_apt]
+        return [ps for ps in all_states if ps.player and self._get_base_role(ps.player.role) == "SOC" and not ps.switched_to_apt]
 
     async def _get_apt_player_states(self, game_state_id: uuid.UUID) -> list[PlayerGameState]:
         all_states = await self._get_all_player_states(game_state_id)
-        return [ps for ps in all_states if ps.player and (ps.player.role == "APT" or ps.switched_to_apt)]
+        return [ps for ps in all_states if ps.player and (self._get_base_role(ps.player.role) == "APT" or ps.switched_to_apt)]
 
     async def _get_apt_player(self, gs: GameState) -> Optional[Player]:
         result = await self.db.execute(
-            select(Player).where(Player.room_id == gs.room_id, Player.role == "APT")
+            select(Player).where(Player.room_id == gs.room_id, Player.role.in_(("APT", "APT_LLM")))
         )
         return result.scalar_one_or_none()
 
-    async def _add_log(self, gs: GameState, entry_type: str, message: str, visible_to: list[str]):
+    def _add_log(self, gs: GameState, entry_type: str, message: str, visible_to: list[str]):
         log = GameLog(
             game_state_id=gs.id,
             entry_type=entry_type,
@@ -2240,3 +2005,28 @@ class GameEngine:
             "slug": card.slug,
             "effects": card.effects,
         }
+
+    @staticmethod
+    def _find_card_in_hand(pgs: PlayerGameState, card_instance_id: str) -> tuple[dict, int]:
+        for i, c in enumerate(pgs.hand):
+            if c.get("instance_id") == card_instance_id:
+                return c, i
+        raise ValueError(GameEngine.ERR_CARD_NOT_IN_HAND)
+
+    def _calculate_and_pay_cost(self, gs: GameState, pgs: PlayerGameState, card: dict) -> int:
+        base_cost = card.get("cost", 0)
+        actual_cost = int(base_cost * gs.cost_multiplier)
+        if pgs.points < actual_cost:
+            raise ValueError(f"Nicht genug Punkte ({pgs.points} < {actual_cost})")
+        pgs.points -= actual_cost
+        return actual_cost
+
+    def _enforce_free_card_limit(self, gs: GameState, player: Player, pgs: PlayerGameState):
+        is_apt_side = player.role == "APT" or pgs.switched_to_apt
+        side_key = "free_cards_played_apt" if is_apt_side else "free_cards_played_soc"
+        stats = dict(gs.stats or {})
+        played_count = stats.get(side_key, 0)
+        if played_count >= 2:
+            raise ValueError("Limit erreicht: Nur 2 kostenlose Karten pro Runde erlaubt.")
+        stats[side_key] = played_count + 1
+        gs.stats = stats

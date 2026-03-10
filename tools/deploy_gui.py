@@ -17,7 +17,7 @@ from qfluentwidgets import (
     NavigationInterface, NavigationItemPosition, FluentWindow,
     SubtitleLabel, BodyLabel, PrimaryPushButton, PushButton,
     TextEdit, setTheme, Theme, FluentIcon as FIF, InfoBar, InfoBarPosition,
-    SwitchButton, CardWidget
+    SwitchButton, CardWidget, ComboBox
 )
 
 # Add tools dir to path
@@ -259,6 +259,182 @@ class DeploymentWidget(QFrame):
                 parent=self.window()
             )
 
+class LLMSignals(QObject):
+    log_message = Signal(str)
+    status_result = Signal(dict)
+    models_result = Signal(list)
+    action_finished = Signal(bool, str)
+
+class LLMWorker(QThread):
+    def __init__(self, action: str, model_name: str = ""):
+        super().__init__()
+        self.action = action
+        self.model_name = model_name
+        self.signals = LLMSignals()
+        self.deployer = Deployer(str(Path(__file__).parent.parent))
+
+    def run(self):
+        try:
+            if self.action == 'refresh':
+                status_res = self.deployer.get_llm_status()
+                self.signals.status_result.emit(status_res)
+                models_res = self.deployer.list_llm_models()
+                self.signals.models_result.emit(models_res)
+                self.signals.action_finished.emit(True, "Refresh status")
+            elif self.action == 'start':
+                success = self.deployer.start_llm()
+                self.signals.action_finished.emit(success, "Start LLM")
+            elif self.action == 'stop':
+                success = self.deployer.stop_llm()
+                self.signals.action_finished.emit(success, "Stop LLM")
+            elif self.action == 'load':
+                success = self.deployer.load_llm_model(self.model_name)
+                self.signals.action_finished.emit(success, f"Load Model {self.model_name}")
+        except Exception as e:
+            self.signals.log_message.emit(f"Error: {str(e)}")
+            self.signals.action_finished.emit(False, str(e))
+
+class LLMControlWidget(QFrame):
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self.setObjectName("llm_control")
+        self.layout = QVBoxLayout(self)
+        self.layout.setContentsMargins(30, 30, 30, 30)
+
+        # Header
+        self.title_layout = QHBoxLayout()
+        self.title_label = SubtitleLabel("LLM Control Center (gpuhost)", self)
+        
+        self.refresh_btn = PushButton("🔄 Refresh Status", self)
+        self.refresh_btn.setFixedWidth(160)
+        
+        self.title_layout.addWidget(self.title_label)
+        self.title_layout.addStretch(1)
+        self.title_layout.addWidget(self.refresh_btn)
+        self.layout.addLayout(self.title_layout)
+        
+        # Status Label
+        self.status_label = BodyLabel("Status: Unknown - Model: Unknown", self)
+        self.layout.addWidget(self.status_label)
+        self.layout.addSpacing(20)
+
+        # Controls Card
+        self.controls_card = CardWidget(self)
+        self.controls_layout = QHBoxLayout(self.controls_card)
+        
+        self.start_btn = PrimaryPushButton("🚀 Start Server", self.controls_card)
+        self.start_btn.setIcon(FIF.PLAY)
+        
+        self.stop_btn = PushButton("🛑 Stop Server", self.controls_card)
+        self.stop_btn.setIcon(FIF.CLOSE)
+
+        self.model_combo = ComboBox(self.controls_card)
+        self.model_combo.setPlaceholderText("Select Model...")
+        self.model_combo.setMinimumWidth(200)
+
+        self.load_btn = PushButton("💾 Load Model", self.controls_card)
+        self.load_btn.setIcon(FIF.DOCUMENT)
+
+        self.controls_layout.addWidget(self.start_btn)
+        self.controls_layout.addWidget(self.stop_btn)
+        self.controls_layout.addSpacing(30)
+        self.controls_layout.addWidget(self.model_combo)
+        self.controls_layout.addWidget(self.load_btn)
+        self.controls_layout.addStretch(1)
+        
+        self.layout.addWidget(self.controls_card)
+
+        # Log
+        self.layout.addSpacing(20)
+        self.log_header_layout = QHBoxLayout()
+        self.log_label = BodyLabel("LLM Environment Log", self)
+        self.clear_btn = PushButton("Clear Log", self)
+        self.clear_btn.setIcon(FIF.DELETE)
+        self.clear_btn.setFixedWidth(120)
+        
+        self.log_header_layout.addWidget(self.log_label)
+        self.log_header_layout.addStretch(1)
+        self.log_header_layout.addWidget(self.clear_btn)
+        self.layout.addLayout(self.log_header_layout)
+
+        self.log_view = TextEdit(self)
+        self.log_view.setReadOnly(True)
+        self.log_view.setPlaceholderText("LLM interactions will be logged here...")
+        self.log_view.setFontPointSize(10)
+        self.layout.addWidget(self.log_view)
+
+        # Connections
+        self.refresh_btn.clicked.connect(self.fetch_status)
+        self.start_btn.clicked.connect(lambda: self.run_action('start'))
+        self.stop_btn.clicked.connect(lambda: self.run_action('stop'))
+        self.load_btn.clicked.connect(self.load_model)
+        self.clear_btn.clicked.connect(self.log_view.clear)
+
+        # Initial fetch
+        self.fetch_status()
+
+    def log(self, text: str):
+        self.log_view.append(text)
+        self.log_view.verticalScrollBar().setValue(self.log_view.verticalScrollBar().maximum())
+
+    def run_action(self, action: str, model_name: str = ""):
+        self.start_btn.setEnabled(False)
+        self.stop_btn.setEnabled(False)
+        self.load_btn.setEnabled(False)
+        self.refresh_btn.setEnabled(False)
+
+        self.worker = LLMWorker(action, model_name)
+        self.worker.signals.log_message.connect(self.log)
+        self.worker.signals.status_result.connect(self.on_status_result)
+        self.worker.signals.models_result.connect(self.on_models_result)
+        self.worker.signals.action_finished.connect(self.on_action_finished)
+        self.worker.start()
+
+    def fetch_status(self):
+        self.run_action('refresh')
+
+    def load_model(self):
+        model = self.model_combo.currentText()
+        if model:
+            self.log(f"Loading '{model}'...")
+            self.run_action('load', model)
+        else:
+            self.log("No model selected.")
+
+    def on_status_result(self, res: dict):
+        active = res.get('active', False)
+        model = res.get('model', 'Unknown')
+        status_text = "🟢 Running" if active else "🔴 Stopped"
+        self.status_label.setText(f"Status: {status_text}   |   Current Model: {model}")
+        self._enable_buttons()
+
+    def on_models_result(self, models: list):
+        current_text = self.model_combo.currentText()
+        self.model_combo.clear()
+        self.model_combo.addItems(models)
+        if current_text in models:
+            self.model_combo.setCurrentText(current_text)
+        self._enable_buttons()
+
+    def on_action_finished(self, success: bool, msg: str):
+        self._enable_buttons()
+        if success:
+            self.log(f"✅ {msg} succeeded.")
+        else:
+            self.log(f"❌ {msg} failed.")
+        
+        # refresh status after action
+        if self.worker.action != 'refresh':
+            # Run status check after an action completes (but safely in event loop to avoid infinite loop)
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(500, self.fetch_status)
+
+    def _enable_buttons(self):
+        self.start_btn.setEnabled(True)
+        self.stop_btn.setEnabled(True)
+        self.load_btn.setEnabled(True)
+        self.refresh_btn.setEnabled(True)
+
 class Window(FluentWindow):
     def __init__(self):
         super().__init__()
@@ -274,6 +450,7 @@ class Window(FluentWindow):
         # Interfaces
         self.remote_interface = DeploymentWidget("Remote Deployment", "remote", remote_url, self)
         self.local_interface = DeploymentWidget("Local Instance", "local", local_url, self)
+        self.llm_interface = LLMControlWidget(self)
         
         self.init_navigation()
         self.resize(1100, 800)
@@ -281,6 +458,7 @@ class Window(FluentWindow):
     def init_navigation(self):
         self.addSubInterface(self.remote_interface, FIF.CLOUD, "Remote Deploy")
         self.addSubInterface(self.local_interface, FIF.DEVELOPER_TOOLS, "Local Instance")
+        self.addSubInterface(self.llm_interface, FIF.CONNECT, "LLM Control Center")
         
         self.navigationInterface.addSeparator()
         self.navigationInterface.addItem(

@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     MAX_GM_PLAYERS: int = 1
     MAX_CYREM_PLAYERS: int = 1
     MAX_SPECTATOR_PLAYERS: int = 10
+    MAX_LLM_PLAYERS: int = 1
+    MAX_SOC_LLM_PLAYERS: int = 1
+    MAX_APT_LLM_PLAYERS: int = 1
 
     SHOP_COSTS: dict = {
         "DEFENSE": 0,
@@ -32,6 +35,16 @@ class Settings(BaseSettings):
         "APT_TOOLS": 0,
         "INSIDER": 0,
     }
+
+    # LLM Settings
+    LLM_SSH_HOST: str = "root@gpuhost"
+    LLM_SYSTEMD_SERVICE: str = "llama-server"
+    MODEL_SEARCH_PATH: str = "/models/"
+    ENV: str = "prod"
+
+    @property
+    def DEV_MODE(self) -> bool:
+        return self.ENV == "dev"
 
     model_config = {"env_prefix": "", "env_file": ".env"}
 

@@ -75,7 +75,7 @@ async def join_room(
     _validate_role(role)
 
     room = await _get_room_by_code(db, room_code)
-    if room.status != "LOBBY":
+    if room.status != "LOBBY" and role not in ("SPECTATOR", "GM", "CYREM"):
         raise ValueError("Spiel hat bereits begonnen")
 
     # Load players
@@ -115,8 +115,10 @@ async def start_game(
     players = list(result.scalars().all())
 
     roles = {p.role for p in players}
-    # Allow single player for testing/debugging
-    if "SOC" not in roles or "APT" not in roles:
+    has_soc = any(r in ["SOC", "SOC_LLM"] for r in roles)
+    has_apt = any(r in ["APT", "APT_LLM"] for r in roles)
+
+    if not has_soc or not has_apt:
         raise ValueError("Mindestens ein SOC- und ein APT-Spieler wird benötigt")
 
     room.status = "IN_GAME"
@@ -179,6 +181,8 @@ async def _get_room_by_code(db: AsyncSession, room_code: str) -> Room:
 
 def _validate_role(role: str):
     valid = {"SOC", "APT", "GM", "CYREM", "SPECTATOR"}
+    if _settings.DEV_MODE:
+        valid.update({"LLM", "SOC_LLM", "APT_LLM"})
     if role not in valid:
         raise ValueError(f"Ungültige Rolle: {role}")
 
@@ -188,14 +192,19 @@ def _check_role_limits(existing_players: list[Player], new_role: str):
     for p in existing_players:
         role_counts[p.role] = role_counts.get(p.role, 0) + 1
 
-    # Max limits from settings
-    if new_role == "APT" and role_counts.get("APT", 0) >= _settings.MAX_APT_PLAYERS:
-        raise ValueError("Es gibt bereits einen APT-Spieler")
-    if new_role == "GM" and role_counts.get("GM", 0) >= _settings.MAX_GM_PLAYERS:
-        raise ValueError("Es gibt bereits einen GameMaster")
-    if new_role == "CYREM" and role_counts.get("CYREM", 0) >= _settings.MAX_CYREM_PLAYERS:
-        raise ValueError("Es gibt bereits einen CYREM-Koordinator")
-    if new_role == "SOC" and role_counts.get("SOC", 0) >= _settings.MAX_SOC_PLAYERS:
-        raise ValueError(f"Maximal {_settings.MAX_SOC_PLAYERS} SOC-Spieler")
-    if new_role == "SPECTATOR" and role_counts.get("SPECTATOR", 0) >= _settings.MAX_SPECTATOR_PLAYERS:
-        raise ValueError(f"Maximal {_settings.MAX_SPECTATOR_PLAYERS} Zuschauer")
+    # Define limits mapping
+    limits = {
+        "APT": (_settings.MAX_APT_PLAYERS, "Es gibt bereits einen APT-Spieler"),
+        "GM": (_settings.MAX_GM_PLAYERS, "Es gibt bereits einen GameMaster"),
+        "CYREM": (_settings.MAX_CYREM_PLAYERS, "Es gibt bereits einen CYREM-Koordinator"),
+        "SOC": (_settings.MAX_SOC_PLAYERS, f"Maximal {_settings.MAX_SOC_PLAYERS} SOC-Spieler"),
+        "SPECTATOR": (_settings.MAX_SPECTATOR_PLAYERS, f"Maximal {_settings.MAX_SPECTATOR_PLAYERS} Zuschauer"),
+        "LLM": (_settings.MAX_LLM_PLAYERS, "Es gibt bereits einen LLM-Spieler"),
+        "SOC_LLM": (_settings.MAX_SOC_LLM_PLAYERS, "Es gibt bereits einen SOC_LLM-Spieler"),
+        "APT_LLM": (_settings.MAX_APT_LLM_PLAYERS, "Es gibt bereits einen APT_LLM-Spieler"),
+    }
+
+    if new_role in limits:
+        limit, message = limits[new_role]
+        if role_counts.get(new_role, 0) >= limit:
+            raise ValueError(message)

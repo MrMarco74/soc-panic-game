@@ -217,3 +217,63 @@ class Deployer:
             if log_callback:
                 log_callback(f"Error starting log stream: {str(e)}")
             return None
+
+    def _run_ssh_sync(self, cmd: str, target: str = "root@gpuhost") -> tuple[bool, str]:
+        """Run a synchronous SSH command."""
+        try:
+            result = subprocess.run(
+                ["ssh", target, cmd],
+                capture_output=True,
+                text=True,
+                check=False
+            )
+            return result.returncode == 0, result.stdout.strip() + result.stderr.strip()
+        except Exception as e:
+            return False, str(e)
+
+    def get_llm_status(self) -> Dict[str, Any]:
+        """Get the status of the llama-server service."""
+        success, status_text = self._run_ssh_sync("systemctl status llama-server --no-pager")
+        is_active = success and "Active: active (running)" in status_text
+
+        # Get loaded model
+        success_cat, service_file = self._run_ssh_sync("cat /etc/systemd/system/llama-server.service")
+        current_model = "Unknown"
+        import re
+        if success_cat:
+            model_match = re.search(r'Environment="MODEL=(.*?)"', service_file)
+            if model_match:
+                current_model = model_match.group(1).split("/")[-1]
+
+        return {
+            "active": is_active,
+            "model": current_model,
+            "raw_status": status_text
+        }
+
+    def start_llm(self) -> bool:
+        """Start the llama-server service."""
+        success, _ = self._run_ssh_sync("systemctl start llama-server")
+        return success
+
+    def stop_llm(self) -> bool:
+        """Stop the llama-server service."""
+        success, _ = self._run_ssh_sync("systemctl stop llama-server")
+        return success
+
+    def list_llm_models(self) -> list[str]:
+        """List available .gguf models on the remote host."""
+        success, output = self._run_ssh_sync("ls /models/")
+        if success:
+            return [f for f in output.splitlines() if f.endswith(".gguf")]
+        return []
+
+    def load_llm_model(self, model_filename: str) -> bool:
+        """Load a specific model by updating the systemd service and restarting."""
+        full_model_path = f"/models/{model_filename}"
+        update_cmd = f"sed -i 's|Environment=\"MODEL=.*\"|Environment=\"MODEL={full_model_path}\"|' /etc/systemd/system/llama-server.service"
+        if not self._run_ssh_sync(update_cmd)[0]:
+            return False
+        if not self._run_ssh_sync("systemctl daemon-reload")[0]:
+            return False
+        return self._run_ssh_sync("systemctl restart llama-server")[0]

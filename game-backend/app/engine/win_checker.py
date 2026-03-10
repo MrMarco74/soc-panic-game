@@ -63,8 +63,8 @@ def check_win(
 
     Returns (winner, reason) or None if game continues.
     """
-    soc_players = [ps for ps in player_states if not ps.switched_to_apt and _get_player_role(ps) != "APT"]
-    apt_players = [ps for ps in player_states if ps.switched_to_apt or _get_player_role(ps) == "APT"]
+    soc_players = [ps for ps in player_states if not ps.switched_to_apt and _get_base_role(_get_player_role(ps)) != "APT"]
+    apt_players = [ps for ps in player_states if ps.switched_to_apt or _get_base_role(_get_player_role(ps)) == "APT"]
 
     # APT completes final required stage
     if target_card and game_state.apt_target_card_id:
@@ -123,3 +123,10 @@ def _get_player_role(ps: PlayerGameState) -> str:
     if ps.player:
         return ps.player.role
     return ""
+
+
+def _get_base_role(role: str) -> str:
+    """Normalize LLM roles to their base roles."""
+    if role == "APT_LLM": return "APT"
+    if role == "SOC_LLM": return "SOC"
+    return role

@@ -22,6 +22,7 @@ services:
       DATABASE_URL: postgresql+asyncpg://socpanic:${DB_PASSWORD:-socpanic_secret}@db/socpanic
       CARD_DATA_DIR: /app/seed_data
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      ENV: ${ENV:-dev}
     volumes:
       - ./Scripts/soc-panic-script/data:/app/seed_data:ro
       - ./Scripts/soc-panic-script/cyrem_trainings.json:/app/seed_data/../cyrem_trainings.json:ro

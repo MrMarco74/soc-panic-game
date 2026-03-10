@@ -9,6 +9,7 @@ from app.config import Settings
 from app.database import get_db
 from app.api.deps import get_settings
 from app.models.db_models import Card, CyremScenario, Player
+from app.services.llm_service import llm_service
 from app.models.schemas import (
     CardListResponse,
     CardResponse,
@@ -21,6 +22,8 @@ from app.models.schemas import (
     PlayerResponse,
 )
 from app.rooms import room_manager
+from app.ws.broadcaster import manager
+from app.database import async_session_factory
 
 router = APIRouter(prefix="/api")
 
@@ -76,6 +79,9 @@ async def start_game(
         await room_manager.start_game(db, code, uuid.UUID(player_id), settings)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    # Broadcast the new IN_GAME state to all connected WebSocket clients
+    async with async_session_factory() as bcast_db:
+        await manager.broadcast_state(bcast_db, code)
     return {"status": "started"}
 
 
@@ -116,6 +122,46 @@ async def get_cyrem_scenario(scenario_id: str, db: AsyncSession = Depends(get_db
     if not scenario:
         raise HTTPException(status_code=404, detail="Szenario nicht gefunden")
     return _scenario_to_response(scenario)
+
+
+
+@router.post("/llm/start")
+async def start_llm():
+    try:
+        await llm_service.start()
+        return {"status": "starting"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/llm/stop")
+async def stop_llm():
+    try:
+        await llm_service.stop()
+        return {"status": "stopping"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/llm/status")
+async def get_llm_status():
+    return await llm_service.get_status()
+
+
+@router.get("/llm/models")
+async def list_llm_models():
+    return await llm_service.list_models()
+
+
+@router.post("/llm/load")
+async def load_llm_model(model_name: str = Query(...)):
+    try:
+        await llm_service.load_model(model_name)
+        return {"status": "reloading", "model": model_name}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 def _card_to_response(card: Card) -> CardResponse:

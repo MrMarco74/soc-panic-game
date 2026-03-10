@@ -218,7 +218,7 @@ async def _handle_message(
             card = result.get("card", {})
             await manager.broadcast_event(room_code, "card_played", {
                 "player_name": player.name,
-                "player_role": player.role,
+                "player_role": "APT" if player.role == "APT_LLM" else ("SOC" if player.role == "SOC_LLM" else player.role),
                 "card": card,
                 "effects": result.get("effects", []),
             })
@@ -309,9 +309,9 @@ async def _handle_message(
         )
         fresh_room = room_result.scalar_one()
         players = fresh_room.players
-        has_soc = any(p.role == "SOC" for p in players)
-        has_apt = any(p.role == "APT" for p in players)
-        all_ready = all(p.ready for p in players if p.role in ("SOC", "APT"))
+        has_soc = any(p.role in ("SOC", "SOC_LLM") for p in players)
+        has_apt = any(p.role in ("APT", "APT_LLM") for p in players)
+        all_ready = all(p.ready for p in players if p.role in ("SOC", "SOC_LLM", "APT", "APT_LLM"))
 
         if has_soc and has_apt and all_ready and fresh_room.status == "LOBBY":
             # Auto-start the game

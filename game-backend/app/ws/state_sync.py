@@ -61,6 +61,12 @@ async def create_player_view(
     else:
         effective_role = role
 
+    # Normalize LLM bot roles to their base role for fog-of-war filtering
+    if effective_role == "APT_LLM":
+        effective_role = "APT"
+    elif effective_role == "SOC_LLM":
+        effective_role = "SOC"
+
     # Load game log filtered by effective role
     log_entries = await filter_game_log(db, gs.id, effective_role)
 
@@ -79,7 +85,11 @@ async def create_player_view(
         "winner": gs.winner,
         "win_reason": gs.win_reason,
         "paused": room.paused,
-        "my_player": _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id)) if my_pgs else None,
+        "my_player": (
+            _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id)) 
+            if my_pgs else 
+            (_build_my_player(next((p for p in all_pgs if p.player.role == effective_role), None), player, is_host=False) if is_spectator and effective_role in ("SOC", "APT") else None)
+        ),
         "players": [_build_player_summary(p, effective_role) for p in all_pgs],
         "apt_target": _build_target_view(gs, target_card, effective_role),
         "synergy_chain": gs.synergy_chain or [],

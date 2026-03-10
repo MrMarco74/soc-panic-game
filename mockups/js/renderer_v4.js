@@ -59,6 +59,7 @@ const STRINGS = {
     rounds: 'Runden gespielt',
     new_game: 'Neues Spiel',
     back_lobby: 'Zurück zur Lobby',
+    leave_game: 'Spiel verlassen',
   },
   log_keywords: {
     buy: ['kauft', 'gekauft'],
@@ -207,6 +208,11 @@ class GameRenderer {
       'shop-panel': true // default collapsed
     };
     this._currentView = null;
+    this.autoFollow = false;
+    // Timer State (persistent)
+    this.timerSeconds = 180;
+    this.timerRunning = false;
+    this.timerInterval = null;
   }
 
   togglePanel(id) {
@@ -303,6 +309,48 @@ class GameRenderer {
     else if (effectiveRole === 'APT') this.renderAPT(state);
     else if (role === 'GM') this.renderGM(state);
     else if (role === 'CYREM') this.renderCYREM(state);
+
+    this._updatePhaseTimer(state);
+  }
+
+  _updatePhaseTimer(state) {
+    const pill = document.getElementById('phase-timer-pill');
+    const display = document.getElementById('val-phase-timer');
+    if (!pill || !display) return;
+
+    const phase = state.phase;
+    const subPhase = (state.stats || {}).sub_phase;
+    const phaseKey = `${phase}_${subPhase || ''}`;
+
+    // Show timer only in active phases
+    const showTimer = ['SHOP', 'ACTION'].includes(phase);
+    pill.style.display = showTimer ? 'flex' : 'none';
+
+    if (!showTimer) {
+        if (this._phaseInterval) clearInterval(this._phaseInterval);
+        this._currentPhaseKey = null;
+        return;
+    }
+
+    // Reset timer if phase changed
+    if (this._currentPhaseKey !== phaseKey) {
+        this._currentPhaseKey = phaseKey;
+        this._phaseSeconds = 30; // Default 30s timeout
+        if (this._phaseInterval) clearInterval(this._phaseInterval);
+        
+        this._phaseInterval = setInterval(() => {
+            if (this._phaseSeconds > 0) {
+                this._phaseSeconds--;
+                display.textContent = this._phaseSeconds + 's';
+                pill.style.borderColor = this._phaseSeconds <= 10 ? 'rgba(255,68,68,0.5)' : 'rgba(255,255,255,0.2)';
+            } else {
+                display.textContent = '0s';
+                clearInterval(this._phaseInterval);
+            }
+        }, 1000);
+        display.textContent = this._phaseSeconds + 's';
+        pill.style.borderColor = 'rgba(255,255,255,0.2)';
+    }
   }
 
   // ── LOBBY ──────────────────────────────────────
@@ -405,6 +453,12 @@ class GameRenderer {
         ${iAmReady ? STRINGS.buttons.ready_wait : '\u25B6 ' + STRINGS.buttons.ready}
       </button>
 
+      <button class="phase-btn"
+              style="width:100%;padding:12px;font-size:1rem;margin-top:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"
+              onclick="gameSounds.play('click'); window.gameRenderer.handleLeaveGame()">
+        Lobby verlassen
+      </button>
+
       <p style="text-align:center;font-size:0.8rem;opacity:0.6;margin-top:10px;">
         ${STRINGS.buttons.waiting_start}
       </p>`;
@@ -420,6 +474,18 @@ class GameRenderer {
 
   renderSpectator(state) {
     const followSide = state.spectator_follow || 'GLOBAL';
+
+    // Auto-Follow Logic
+    if (this.autoFollow) {
+        const activeSide = this._getActiveSide(state);
+        // Only switch if it's a specific team turn and not already watching them
+        if (activeSide && activeSide !== 'GLOBAL' && activeSide !== followSide) {
+            console.log("Auto-Following side:", activeSide);
+            if (window.gameAPI) {
+                window.gameAPI.spectatorFollow(activeSide);
+            }
+        }
+    }
 
     // Delegate rendering to the appropriate role view
     if (followSide === 'SOC') {
@@ -446,6 +512,12 @@ class GameRenderer {
         <button class="spectator-btn${followSide === 'GLOBAL' ? ' active' : ''}" data-side="GLOBAL">Global</button>
         <button class="spectator-btn${followSide === 'SOC' ? ' active' : ''}" data-side="SOC">SOC</button>
         <button class="spectator-btn${followSide === 'APT' ? ' active' : ''}" data-side="APT">APT</button>
+        <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+          <label style="font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:4px; color:rgba(255,255,255,0.7);">
+            <input type="checkbox" id="auto-follow-toggle" ${this.autoFollow ? 'checked' : ''} style="cursor:pointer;">
+            Auto-Follow
+          </label>
+        </div>
       `;
       inner.insertBefore(switcher, inner.firstChild);
 
@@ -458,7 +530,38 @@ class GameRenderer {
           }
         });
       });
+
+      // Wire up toggle
+      const toggle = switcher.querySelector('#auto-follow-toggle');
+      if (toggle) {
+        toggle.addEventListener('change', (e) => {
+          this.autoFollow = e.target.checked;
+          console.log("Auto-Follow toggled:", this.autoFollow);
+        });
+      }
+    } else {
+      // Update active button state even if it already exists
+      existingSwitcher.querySelectorAll('.spectator-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.side === followSide);
+      });
+      // Update toggle state
+      const toggle = existingSwitcher.querySelector('#auto-follow-toggle');
+      if (toggle) toggle.checked = this.autoFollow;
     }
+  }
+
+  _getActiveSide(state) {
+    if (!state) return null;
+    const phase = state.phase;
+    const subPhase = (state.stats || {}).sub_phase;
+
+    if (phase === 'SETUP') return 'APT'; // APT selects target
+    if (phase === 'ACTION') {
+      if (subPhase === 'a' || subPhase === 'c') return 'SOC';
+      if (subPhase === 'b') return 'APT';
+    }
+    // For BUDGET, SHOP, CLEANUP it's often simultaneous or global view is better
+    return null;
   }
 
   // ── SOC PLAYER VIEW ────────────────────────────
@@ -473,7 +576,8 @@ class GameRenderer {
     // Check if we need a full re-render (phase change or first render)
     const isFirstRender = !this.prevState;
     const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
-    const isBigChange = isFirstRender || isPhaseChange;
+    const isPerspectiveChange = this.prevState && (this.prevState.spectator_follow !== state.spectator_follow);
+    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange;
 
     if (isBigChange) {
       // SETUP phase: SOC waits while APT chooses target
@@ -566,7 +670,8 @@ class GameRenderer {
     // Check if we need a full re-render (phase change or first render)
     const isFirstRender = !this.prevState;
     const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
-    const isBigChange = isFirstRender || isPhaseChange;
+    const isPerspectiveChange = this.prevState && (this.prevState.spectator_follow !== state.spectator_follow);
+    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange;
 
     if (isBigChange) {
       // EVENT phase: show only the event card prominently
@@ -707,7 +812,10 @@ class GameRenderer {
       <section class="status-header status-header--gm">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h1 class="status-header-title">SOC-PANIC GameMaster</h1>
-          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+          </div>
         </div>
         <div class="status-header-row">
           <div class="pill pill--gm">
@@ -793,7 +901,10 @@ class GameRenderer {
       <section class="status-header status-header--cyrem">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h1 class="status-header-title">CYREM Coordinator</h1>
-          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+          </div>
         </div>
         <div class="status-header-row">
           <div class="pill pill--cyrem"><span class="pill-label">Aktives Spiel</span><span class="pill-value">${state.room_code}</span></div>
@@ -967,9 +1078,16 @@ class GameRenderer {
                 <span class="compact-pill-label">Phase</span>
                 <span class="compact-pill-value" id="val-phase">${phaseText}</span>
              </div>
+             <div class="compact-pill" id="phase-timer-pill" style="display:none; border-color:rgba(255,255,255,0.2);">
+                <span class="compact-pill-label">Timer</span>
+                <span class="compact-pill-value" id="val-phase-timer">30s</span>
+             </div>
           </div>
 
-          <button class="mute-toggle" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
+            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+          </div>
         </div>
         <div class="status-header-row" style="margin-top: 10px;">
           <div class="pill pill--${team}"><span class="pill-label">${isSOC ? 'SOC' : 'APT'}-Punkte</span><span class="pill-value" id="val-my-points">${myPoints}</span></div>
@@ -1925,33 +2043,51 @@ class GameRenderer {
   }
 
   _initTimer() {
-    let seconds = 180;
-    let running = false;
-    let interval = null;
-
     const display = document.querySelector('.timer-display');
     const startBtn = document.querySelector('.timer-btn--start');
     const pauseBtn = document.querySelector('.timer-btn--pause');
     const resetBtn = document.querySelector('.timer-btn--reset');
 
-    function render() {
+    const render = () => {
       if (!display) return;
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
+      const m = Math.floor(this.timerSeconds / 60);
+      const s = this.timerSeconds % 60;
       display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      display.classList.toggle('warning', seconds <= 30);
-    }
-
-    if (startBtn) startBtn.onclick = () => {
-      if (running) return;
-      running = true;
-      interval = setInterval(() => {
-        if (seconds > 0) { seconds--; render(); }
-        else { clearInterval(interval); running = false; }
-      }, 1000);
+      display.classList.toggle('warning', this.timerSeconds <= 30);
     };
-    if (pauseBtn) pauseBtn.onclick = () => { clearInterval(interval); running = false; };
-    if (resetBtn) resetBtn.onclick = () => { clearInterval(interval); running = false; seconds = 180; render(); };
+
+    if (startBtn) {
+        startBtn.onclick = () => {
+          if (this.timerRunning) return;
+          this.timerRunning = true;
+          this.timerInterval = setInterval(() => {
+            if (this.timerSeconds > 0) { 
+                this.timerSeconds--; 
+                render(); 
+            } else { 
+                clearInterval(this.timerInterval); 
+                this.timerRunning = false; 
+            }
+          }, 1000);
+        };
+    }
+    
+    if (pauseBtn) {
+        pauseBtn.onclick = () => { 
+            clearInterval(this.timerInterval); 
+            this.timerRunning = false; 
+        };
+    }
+    
+    if (resetBtn) {
+        resetBtn.onclick = () => { 
+            clearInterval(this.timerInterval); 
+            this.timerRunning = false; 
+            this.timerSeconds = 180; 
+            render(); 
+        };
+    }
+    
     render();
   }
 
@@ -2313,6 +2449,15 @@ class GameRenderer {
       
       gameSounds.play('play');
       window.gameAPI.playCard(cardId);
+    }
+  }
+
+  handleLeaveGame() {
+    if (confirm(STRINGS.buttons.confirm_end || 'Spiel wirklich verlassen?')) {
+      if (window.gameAPI) {
+        window.gameAPI.clear();
+      }
+      window.location.href = '/';
     }
   }
 
