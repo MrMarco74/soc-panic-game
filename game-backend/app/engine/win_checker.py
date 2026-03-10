@@ -73,11 +73,21 @@ def check_win(
         if game_state.apt_target_stage >= final_stage and final_stage > 0:
             return ("APT", "target_completed")
 
-    # Check points — only SOC can lose by hitting 0
+    # Check points — both SOC and APT can lose by hitting 0
     all_soc_zero = all(ps.points <= 0 for ps in soc_players) if soc_players else False
+    all_apt_zero = all(ps.points <= 0 for ps in apt_players) if apt_players else False
+
+    if all_soc_zero and all_apt_zero:
+        if active_player_role == "APT":
+            return ("SOC", "apt_points_zero") 
+        else:
+            return ("APT", "soc_points_zero")
 
     if all_soc_zero and soc_players:
         return ("APT", "soc_points_zero")
+    
+    if all_apt_zero and apt_players:
+        return ("SOC", "apt_points_zero")
 
     # Check decks empty
     if decks is not None:

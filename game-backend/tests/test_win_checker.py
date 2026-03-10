@@ -9,6 +9,7 @@ from app.engine.win_checker import (
     parse_points_per_stage,
     parse_stages_from_card,
 )
+from app.models.db_models import GameState, PlayerGameState, Card
 
 
 def test_parse_stages():
@@ -47,18 +48,19 @@ def test_parse_points_per_stage():
 
 
 def _make_gs(round_number=1, phase="ACTION", apt_target_card_id="target1", apt_target_stage=0, max_rounds=8):
-    gs = MagicMock()
+    gs = MagicMock(spec=GameState)
     gs.round_number = round_number
     gs.phase = phase
     gs.apt_target_card_id = apt_target_card_id
     gs.apt_target_stage = apt_target_stage
     gs.max_rounds = max_rounds
     gs.winner = None
+    gs.stats = {"apt_stalled_rounds": 0}
     return gs
 
 
 def _make_pgs(role="SOC", points=50, switched=False):
-    pgs = MagicMock()
+    pgs = MagicMock(spec=PlayerGameState)
     pgs.points = points
     pgs.switched_to_apt = switched
     pgs.player = MagicMock()

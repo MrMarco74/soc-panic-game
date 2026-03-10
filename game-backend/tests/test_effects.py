@@ -389,8 +389,24 @@ async def game_with_cards(db: AsyncSession, settings: Settings):
     await engine.apt_choose_target(gs.id, apt.id, target_id)
 
     # Advance to ACTION
-    await engine.advance_phase(gs.id)  # SHOP
-    await engine.advance_phase(gs.id)  # ACTION
+    await engine.advance_phase(gs.id, force=True)  # BUDGET -> EVENT
+    
+    # Resolve any pending action from the event (like a dice roll)
+    from app.models.db_models import PendingAction
+    from sqlalchemy import select
+    test_pa = await db.execute(select(PendingAction).where(PendingAction.game_state_id == gs.id))
+    pa = test_pa.scalar_one_or_none()
+    if pa:
+        pa.resolved = True
+        await db.commit()
+
+    await engine.advance_phase(gs.id, force=True)  # EVENT -> ACTION
+
+    # Move to sub_phase b (APT turn) so we can play cards in tests
+    stats = dict(gs.stats or {})
+    stats["sub_phase"] = "b"
+    gs.stats = stats
+    await db.commit()
 
     return {
         "db": db, "gs": gs, "soc": soc, "apt": apt, "engine": engine,
@@ -905,7 +921,7 @@ async def test_event_non_dice_applies_cost(game_with_cards):
 
     soc_pgs = await _get_pgs(db, gs.id, soc.id)
     assert soc_pgs.points == soc_before - 6
-    assert any(e.get("type") == "soc_damage" for e in result["effects"])
+    assert any(e.get("type") == "point_change" for e in result["effects"])
 
 
 @pytest.mark.asyncio

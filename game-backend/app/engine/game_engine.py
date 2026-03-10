@@ -245,7 +245,7 @@ class GameEngine:
         ]
         # SPECIAL ACTION PHASE LOGIC (Tick-Tock)
         # Does NOT wait for "all_ready" because turn-based
-        if gs.phase == "ACTION":
+        if gs.phase == "ACTION" and not force:
             stats = dict(gs.stats or {})
             sub_phase = stats.get("sub_phase", "a")
             
@@ -804,16 +804,22 @@ class GameEngine:
                 # Transition b -> c (SOC Response)
                 if (gs.stats or {}).get("sub_phase") == "b":
                      stats = dict(gs.stats or {})
-                     # Check for "extra_play" or similar mechanics if they exist?
-                     # Assuming standard Tick-Tock:
-                     stats["sub_phase"] = "c"
-                     stats["last_attack_pa"] = result.get("pa_id") # Store PA/Effect context
-                     gs.stats = stats
-                     # Reset phase_ready for all players on b→c transition
-                     all_pgs = await self._get_all_player_states(gs.id)
-                     for p in all_pgs:
-                         p.phase_ready = False
-                     await self._add_log(gs, "system", "Phase 3c: SOC am Zug (Reaktion)", ["SOC", "APT", "GM", "CYREM"])
+                     # Check for "extra_play"
+                     extra_play_pid = stats.get("extra_play")
+                     if extra_play_pid == str(player.id):
+                         # APT has extra play! Stay in sub_phase b
+                         stats.pop("extra_play", None)
+                         gs.stats = stats
+                         await self._add_log(gs, "system", f"{player.name} hat einen Extrazug!", ["SOC", "APT", "GM", "CYREM"])
+                     else:
+                         stats["sub_phase"] = "c"
+                         stats["last_attack_pa"] = result.get("pa_id") # Store PA/Effect context
+                         gs.stats = stats
+                         # Reset phase_ready for all players on b→c transition
+                         all_pgs = await self._get_all_player_states(gs.id)
+                         for p in all_pgs:
+                             p.phase_ready = False
+                         await self._add_log(gs, "system", "Phase 3c: SOC am Zug (Reaktion)", ["SOC", "APT", "GM", "CYREM"])
         elif category == "EVENT":
             result = await self._play_event(gs, pgs, player, card_in_hand)
         elif category == "DEFENSE":
