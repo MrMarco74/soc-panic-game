@@ -820,8 +820,8 @@ class GameRenderer {
     if (!inner) return;
     inner.className = 'inner inner--wide';
 
-    const socPlayers = state.players.filter(p => p.role === 'SOC');
-    const aptPlayers = state.players.filter(p => p.role === 'APT');
+    const socPlayers = state.players.filter(p => p.role.startsWith('SOC'));
+    const aptPlayers = state.players.filter(p => p.role.startsWith('APT'));
     const socPoints = socPlayers.reduce((sum, p) => sum + p.points, 0);
     const aptPoints = aptPlayers.reduce((sum, p) => sum + p.points, 0);
     const socCards = socPlayers.reduce((sum, p) => sum + p.hand_count, 0);
@@ -849,7 +849,11 @@ class GameRenderer {
           </div>
           <div class="pill pill--gm phase">
             <span class="pill-label">Phase</span>
-            <span class="pill-value">${state.phase}</span>
+            <span class="pill-value" id="val-phase">${state.phase}</span>
+          </div>
+          <div class="pill pill--gm phase" id="phase-timer-pill" style="display:none; border-color:rgba(255,255,255,0.2);">
+            <span class="pill-label">Timer</span>
+            <span class="pill-value" id="val-phase-timer">30s</span>
           </div>
         </div>
       </section>

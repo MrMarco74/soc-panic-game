@@ -3,7 +3,7 @@
    Wires api.js + renderer.js for live gameplay
    =================================================== */
 
-const VERSION = "v2.0.3";
+const VERSION = "v2.0.3-UI-READY";
 const BUILD = "20250214.1";
 console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + ")");
 

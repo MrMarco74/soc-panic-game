@@ -1,7 +1,9 @@
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import HTMLResponse, FileResponse
+import os
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,6 +28,23 @@ from app.ws.broadcaster import manager
 from app.database import async_session_factory
 
 router = APIRouter(prefix="/api")
+
+# Explicit routes for serving the frontend from the local repo path
+MOCKUPS_PATH = "/home/user/Documents/gitlab/soc-panic_digital/mockups"
+
+@router.get("/", include_in_schema=False)
+async def serve_index():
+    file_path = os.path.join(MOCKUPS_PATH, "index.html")
+    if os.path.exists(file_path):
+        return FileResponse(file_path, headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+    raise HTTPException(status_code=404)
+
+@router.get("/room/{code}", include_in_schema=False)
+async def serve_room(code: str):
+    file_path = os.path.join(MOCKUPS_PATH, "index.html")
+    if os.path.exists(file_path):
+        return FileResponse(file_path, headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+    raise HTTPException(status_code=404)
 
 
 @router.post("/rooms", response_model=RoomCreatedResponse)

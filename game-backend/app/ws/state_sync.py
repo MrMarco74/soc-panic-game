@@ -62,10 +62,14 @@ async def create_player_view(
         effective_role = role
 
     # Normalize LLM bot roles to their base role for fog-of-war filtering
-    if effective_role == "APT_LLM":
-        effective_role = "APT"
-    elif effective_role == "SOC_LLM":
-        effective_role = "SOC"
+    def _base_role(r: str) -> str:
+        if r == "APT_LLM":
+            return "APT"
+        if r == "SOC_LLM":
+            return "SOC"
+        return r
+
+    effective_role = _base_role(effective_role)
 
     # Load game log filtered by effective role
     log_entries = await filter_game_log(db, gs.id, effective_role)
@@ -74,6 +78,14 @@ async def create_player_view(
     active_scenario = None
     if room.active_scenario_id:
         active_scenario = await db.get(CyremScenario, room.active_scenario_id)
+
+    my_player_dict = None
+    if my_pgs:
+        my_player_dict = _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id))
+    elif is_spectator and effective_role in ("SOC", "APT"):
+        target_pgs = next((p for p in all_pgs if _base_role(p.player.role) == effective_role), None)
+        if target_pgs:
+            my_player_dict = _build_my_player(target_pgs, player, is_host=False)
 
     view = {
         "room_code": room.room_code,
@@ -85,17 +97,13 @@ async def create_player_view(
         "winner": gs.winner,
         "win_reason": gs.win_reason,
         "paused": room.paused,
-        "my_player": (
-            _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id)) 
-            if my_pgs else 
-            (_build_my_player(next((p for p in all_pgs if p.player.role == effective_role), None), player, is_host=False) if is_spectator and effective_role in ("SOC", "APT") else None)
-        ),
+        "my_player": my_player_dict,
         "players": [_build_player_summary(p, effective_role) for p in all_pgs],
         "apt_target": _build_target_view(gs, target_card, effective_role),
         "synergy_chain": gs.synergy_chain or [],
         "decks": decks,
         "log": log_entries,
-        "pending_actions": await _get_pending_actions(db, gs.id, effective_role),
+        "pending_actions": await _get_pending_actions(db, gs.id),
         "stats": _build_stats_view(gs),
         "income_breakdown": (gs.stats or {}).get("income_breakdown", {}).get(effective_role, []) if gs.phase == "BUDGET" else [],
         "apt_target_choices": gs.apt_target_choices if effective_role in ("APT", "GM") else None,
@@ -302,7 +310,7 @@ async def filter_game_log(db: AsyncSession, game_state_id, role: str) -> list[di
     return entries
 
 
-async def _get_pending_actions(db: AsyncSession, game_state_id, role: str) -> list[dict]:
+async def _get_pending_actions(db: AsyncSession, game_state_id) -> list[dict]:
     from app.models.db_models import PendingAction
 
     result = await db.execute(

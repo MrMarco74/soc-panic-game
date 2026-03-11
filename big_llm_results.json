@@ -1,0 +1,82 @@
+[
+  {
+    "match": 1,
+    "room": "5FN63V",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 687.35
+  },
+  {
+    "match": 2,
+    "room": "EDKAEF",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 677.27
+  },
+  {
+    "match": 3,
+    "room": "WWUDGJ",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 640.43
+  },
+  {
+    "match": 4,
+    "room": "8K9G9Y",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 4,
+    "duration_sec": 1804.09
+  },
+  {
+    "match": 5,
+    "room": "S5F5RF",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 717.58
+  },
+  {
+    "match": 6,
+    "room": "JYEMU2",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 645.32
+  },
+  {
+    "match": 7,
+    "room": "C5ESK6",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 666.56
+  },
+  {
+    "match": 8,
+    "room": "FCCQM6",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 703.08
+  },
+  {
+    "match": 9,
+    "room": "Z36ZAT",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 676.3
+  },
+  {
+    "match": 10,
+    "room": "B6S3T6",
+    "winner": null,
+    "win_reason": null,
+    "rounds": 3,
+    "duration_sec": 673.5
+  }
+]

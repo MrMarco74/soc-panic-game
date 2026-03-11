@@ -30,8 +30,8 @@ import websockets
 
 BACKEND_HTTP = "http://localhost:8001/api"
 BACKEND_WS   = "ws://localhost:8001"
-# LLM_API      = "http://gpuhost:11434/v1/chat/completions"
-LLM_API      = "http://localhost:11434/v1/chat/completions"
+LLM_API      = "http://gpuhost:11434/v1/chat/completions"
+# LLM_API      = "http://localhost:11434/v1/chat/completions"
 LLM_MODEL    = "default"   # llama.cpp exposes only one model at a time
 LLM_TEMP     = 0.2
 LLM_TIMEOUT  = 60          # seconds before falling back to heuristic

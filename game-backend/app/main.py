@@ -83,11 +83,10 @@ app.add_middleware(
 app.include_router(http_router)
 app.include_router(ws_router)
 
-# Mount static files for dev (nginx serves in prod)
-mockups_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "mockups")
+# Mount /static for assets
+mockups_path = "/home/user/Documents/gitlab/soc-panic_digital/mockups"
 if os.path.exists(mockups_path):
     app.mount("/static", StaticFiles(directory=mockups_path), name="static")
-
 
 @app.get("/health")
 async def health():
