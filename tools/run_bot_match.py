@@ -37,7 +37,7 @@ async def main():
 
     try:
         # Wait for bots or timeout
-        await asyncio.wait([t1, t2], timeout=120)
+        await asyncio.wait([t1, t2], timeout=1800)
     except Exception as e:
         logger.error(f"Error: {e}")
     finally:

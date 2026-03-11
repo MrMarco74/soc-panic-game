@@ -30,10 +30,11 @@ import websockets
 
 BACKEND_HTTP = "http://localhost:8001/api"
 BACKEND_WS   = "ws://localhost:8001"
-LLM_API      = "http://gpuhost:11434/v1/chat/completions"
+# LLM_API      = "http://gpuhost:11434/v1/chat/completions"
+LLM_API      = "http://localhost:11434/v1/chat/completions"
 LLM_MODEL    = "default"   # llama.cpp exposes only one model at a time
 LLM_TEMP     = 0.2
-LLM_TIMEOUT  = 30          # seconds before falling back to heuristic
+LLM_TIMEOUT  = 60          # seconds before falling back to heuristic
 
 log = logging.getLogger("LLMBotRunner")
 
@@ -52,41 +53,48 @@ def is_apt(role: str) -> bool:
 # Prompt Templates (extracted from prompts.md)
 # ──────────────────────────────────────────────────
 
-SYSTEM_APT = """You are an expert Cyber-Attacker (APT Group) in the digital board game SOC-PANIC.
-Objective: Reduce the SOC (Security Operations Center) points to 0 before round 8 or complete all stages of your target card.
-Tone: Tactical, efficient, determined.
+SYSTEM_APT = """Du bist der APT (Advanced Persistent Threat).
+Dein Ziel: Infiltriere das SOC-Team und erreiche das finale Ziel (Stage 4).
+Regeln:
+1. Du spielst Karten aus deiner Hand ("action": "play_card").
+2. Du kannst deinen Angriff vorantreiben ("action": "advance_stage"), wenn du genug Karten/Effekte hast.
+3. In der BUDGET-Phase kannst du Karten kaufen ("action": "buy_card", "category": "APT_TOOLS" oder "INSIDER").
+4. Wenn du fertig bist, beende deine Phase ("action": "advance_phase").
+5. Antworte IMMER im JSON-Format.
 
-Rules:
-1. You must only play cards you can afford (check your points vs card cost).
-2. You must follow the current game phase restrictions.
-3. You MUST respond ONLY with a valid JSON object, no extra text.
-4. IMPORTANT: Use the actual "instance_id" from the JSON state provided. DO NOT use placeholders like "<uuid>".
+Phasen-spezifische Aktionen:
+- BUDGET Phase: Nur "buy_card" oder "advance_phase".
+- ACTION Phase (3b): Nur "play_card", "advance_stage", "advance_phase".
+- Andere Phasen: Nur "advance_phase".
 
 Output Format (Must be a single JSON object):
-{"thought": "reasons for your choice...", "action": "play_card", "instance_id": "COPIED_FROM_YOUR_HAND"}
+{"thought": "reasons...", "action": "play_card", "instance_id": "..."}
 {"thought": "reasons...", "action": "advance_stage", "target_stage": 1}
+{"thought": "reasons...", "action": "buy_card", "category": "APT_TOOLS"}
 {"thought": "reasons...", "action": "advance_phase"}
-
-CRITICAL: The "instance_id" must be a valid UUID from the "Your Hand" list provided in the user message. Do NOT use fake IDs or placeholders.
 """
 
-SYSTEM_SOC = """You are an expert Cyber-Defender (SOC Team) in the digital board game SOC-PANIC.
-Objective: Keep your team's points above 0 for 8 rounds and detect/neutralize APT attacks.
-Tone: Calm, analytical, strategic.
+SYSTEM_SOC = """Du bist das SOC (Security Operations Center).
+Dein Ziel: Verteidige die Infrastruktur und überlebe alle Runden oder wirf den APT raus.
+Regeln:
+1. Du spielst Karten aus deiner Hand ("action": "play_card").
+2. Du kannst verdeckte Karten legen ("action": "play_card_facedown").
+3. Du kannst verdeckte Karten aktivieren ("action": "activate_facedown").
+4. In der BUDGET-Phase kannst du Karten kaufen ("action": "buy_card", "category": "DEFENSE" oder "TOOL").
+5. Wenn du fertig bist, beende deine Phase ("action": "advance_phase").
+6. Antworte IMMER im JSON-Format.
 
-Rules:
-1. You must only play cards you can afford.
-2. During Action Phase 3a, play DEFENSE/TOOL/MANAGEMENT cards facedown.
-3. During Action Phase 3c, you may activate a facedown card to counter the APT attack.
-4. You MUST respond ONLY with a valid JSON object, no extra text.
-5. IMPORTANT: Use the actual "instance_id" from the JSON state provided. DO NOT use placeholders like "<uuid>".
+Phasen-spezifische Aktionen:
+- BUDGET Phase: Nur "buy_card" oder "advance_phase".
+- ACTION Phase (3a): Nur "play_card_facedown" oder "advance_phase".
+- ACTION Phase (3c): Nur "activate_facedown" oder "advance_phase".
+- Andere Phasen: Nur "advance_phase".
 
 Output Format (Must be a single JSON object):
-{"thought": "reasons...", "action": "play_card_facedown", "instance_id": "COPIED_FROM_YOUR_HAND"}
-{"thought": "reasons...", "action": "activate_facedown", "instance_id": "COPIED_FROM_YOUR_FACEDOWN_CARDS"}
+{"thought": "reasons...", "action": "play_card_facedown", "instance_id": "..."}
+{"thought": "reasons...", "action": "activate_facedown", "instance_id": "..."}
+{"thought": "reasons...", "action": "buy_card", "category": "DEFENSE"}
 {"thought": "reasons...", "action": "advance_phase"}
-
-CRITICAL: All IDs must be copied exactly from the state provided below.
 """
 
 TARGET_PROMPT = """Task: Choose your primary attack target.
@@ -142,7 +150,31 @@ Strategic Advice:
 - Discard duplicates or very cheap/weak cards.
 
 Return ONLY a JSON object:
-{{"thought": "...", "action": "discard", "instance_ids": ["<uuid1>", "<uuid2>"]}}
+{"thought": "...", "action": "discard", "instance_ids": ["<uuid1>", "<uuid2>"]}
+"""
+
+BUDGET_PROMPT_APT = """Current Game State:
+- Phase: BUDGET (Shop)
+- Your Points (APT): {apt_points}
+- Hand Size: {hand_size}/{hand_limit}
+- Decks Available: APT_TOOLS (4 pts), INSIDER (4 pts), EVENT (3 pts), MANAGEMENT (3 pts)
+
+Task:
+Decide whether to buy a card or advance to the next phase. 
+Note: Each card category has a base cost. Check if you can afford it.
+If you have no points or don't want to buy anything, return "advance_phase".
+"""
+
+BUDGET_PROMPT_SOC = """Current Game State:
+- Phase: BUDGET (Shop)
+- Your Points (SOC): {soc_points}
+- Hand Size: {hand_size}/{hand_limit}
+- Decks Available: DEFENSE (5 pts), TOOL (4 pts), EVENT (3 pts), MANAGEMENT (3 pts)
+
+Task:
+Decide whether to buy a card or advance to the next phase.
+Note: Each card category has a base cost. Check if you can afford it.
+If you have no points or don't want to buy anything, return "advance_phase".
 """
 
 
@@ -229,6 +261,8 @@ async def dispatch(ws, action: dict):
         msg = {"type": "advance_phase", "data": {}}
     elif action["action"] == "choose_target":
         msg = {"type": "choose_target", "data": {"target_card_id": action["target_card_id"]}}
+    elif action["action"] == "buy_card":
+        msg = {"type": "buy_card", "data": {"category": action.get("category")}}
     elif action["action"] == "advance_stage":
         msg = {"type": "advance_stage", "data": {"target_stage": action.get("target_stage", 1)}}
     elif action["action"] == "dice_roll":
@@ -242,7 +276,10 @@ async def dispatch(ws, action: dict):
         return
 
     log.info("▶ Sending action: %s", msg)
-    await ws.send(json.dumps(msg))
+    try:
+        await ws.send(json.dumps(msg))
+    except websockets.exceptions.ConnectionClosed:
+        log.warning("Connection lost while sending action.")
 
 
 # ──────────────────────────────────────────────────
@@ -291,6 +328,11 @@ async def decide_turn(ws, state: dict, my_role: str, last_error: str | None = No
     sub_phase = stats.get("sub_phase", "a")
     my = state.get("my_player") or {}
     players = state.get("players") or []
+    
+    # ── GUARD: Check if we already acted on this phase/subphase ───────
+    if my.get("phase_ready"):
+        log.debug("Already marked as ready for phase %s. Skipping.", phase)
+        return
 
     # ── SETUP: APT chooses target, SOC waits ─────────────────────
     if phase == "SETUP":
@@ -313,9 +355,43 @@ async def decide_turn(ws, state: dict, my_role: str, last_error: str | None = No
 
     # ── BUDGET: auto-advance phase ────────────────────────────────────
     if phase == "BUDGET":
-        log.info("💰 Budget phase — marking ready...")
-        await asyncio.sleep(1)  # Small delay for realism
-        await dispatch(ws, {"action": "advance_phase"})
+        log.info("💰 Budget phase — Querying LLM...")
+        hand_size = len(my.get("hand") or [])
+        hand_limit = 7
+        
+        if is_apt(my_role):
+            apt_points = my.get("points", 0)
+            prompt = BUDGET_PROMPT_APT.format(
+                apt_points=apt_points,
+                hand_size=hand_size,
+                hand_limit=hand_limit
+            )
+            response = await query_llm(SYSTEM_APT, prompt)
+        else:
+            soc_points = my.get("points", 0)
+            prompt = BUDGET_PROMPT_SOC.format(
+                soc_points=soc_points,
+                hand_size=hand_size,
+                hand_limit=hand_limit
+            )
+            response = await query_llm(SYSTEM_SOC, prompt)
+        
+        if response and "action" in response:
+            log.info("LLM action: %s (%s)", response["action"], response.get("thought", ""))
+            
+            # Additional validation: buy_card ONLY in BUDGET phase
+            if response["action"] == "buy_card" and phase != "BUDGET":
+                 log.warning("LLM suggested buy_card in phase %s. Ignoring.", phase)
+                 response["action"] = "advance_phase"
+            
+            if response["action"] == "buy_card" and hand_size >= hand_limit:
+                log.warning("LLM tried to buy card but hand is full. Advancing phase.")
+                response["action"] = "advance_phase"
+            
+            await dispatch(ws, response)
+        else:
+            log.info("LLM unavailable — advancing phase.")
+            await dispatch(ws, {"action": "advance_phase"})
         return
 
     # ── EVENT: handle pending dice roll ───────────────────────────────
@@ -506,7 +582,7 @@ async def run_bot(room_code: str, my_role: str, bot_name: str,
     last_acted_phase: str | None = None
     last_acted_action: str | None = None
 
-    async with websockets.connect(ws_url) as ws:
+    async with websockets.connect(ws_url, ping_interval=20, ping_timeout=60) as ws:
         log.info("🔌 WebSocket connected.")
 
         async for raw_msg in ws:
@@ -576,7 +652,10 @@ async def run_bot(room_code: str, my_role: str, bot_name: str,
             # ── Ignore if game not active yet ─────────────────────────
             if status not in ("IN_GAME",):
                 continue
-            if phase in ("GAME_OVER", "LOBBY", "LOADING", ""):
+            if phase == "GAME_OVER":
+                log.info("🏁 State is GAME_OVER. Stopping bot.")
+                break
+            if phase in ("LOBBY", "LOADING", ""):
                 continue
 
             # ── Handle forced discard ─────────────────────────────────

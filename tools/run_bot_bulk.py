@@ -1,4 +1,4 @@
-import asyncio, json, httpx, logging, sys
+import asyncio, json, httpx, logging, sys, time
 from llm_bot_runner import run_bot
 
 logging.basicConfig(
@@ -15,6 +15,7 @@ API = "http://localhost:8001/api"
 
 async def run_single_match(match_num):
     logger.info(f"🚀 Starting Match #{match_num}")
+    start_time = time.time()
     async with httpx.AsyncClient(timeout=30) as c:
         try:
             logger.info("① Creating room...")
@@ -39,28 +40,62 @@ async def run_single_match(match_num):
             r3 = await c.post(f"{API}/rooms/{room}/start?player_id={soc_id}")
             logger.info(f"   Start: {r3.text}")
 
-            # Wait for both bots to finish (they exit on GAME_OVER)
-            # We use a large timeout because LLMs are slow.
-            done, pending = await asyncio.wait([t1, t2], timeout=1800)
+            # Wait for either bot to finish (they exit on GAME_OVER)
+            done, pending = await asyncio.wait([t1, t2], timeout=1800, return_when=asyncio.FIRST_COMPLETED) # 30 mins for heavier LLMs
             
             for p in pending:
                 p.cancel()
+
+            await asyncio.sleep(2) # Give backend a second to settle
             
-            logger.info(f"🏁 Match #{match_num} finished.")
-            return True
+            # Fetch final state
+            r_final = await c.get(f"{API}/rooms/{room}")
+            final_state = r_final.json().get("game_state", {})
+            
+            duration = time.time() - start_time
+            winner = final_state.get("winner")
+            
+            if winner is None:
+                logger.warning(f"⚠️ Match #{match_num} ended without a clear winner. Phase: {final_state.get('phase')}")
+
+            result = {
+                "match": match_num,
+                "room": room,
+                "winner": winner,
+                "win_reason": final_state.get("win_reason"),
+                "rounds": final_state.get("round_number"),
+                "duration_sec": round(duration, 2)
+            }
+            
+            logger.info(f"🏁 Match #{match_num} finished: {result}")
+            return result
         except Exception as e:
             logger.error(f"❌ Error in Match #{match_num}: {e}")
-            return False
+            return None
 
 async def main():
-    num_matches = 10
-    successes = 0
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--matches", type=int, default=10)
+    args = parser.parse_args()
+    num_matches = args.matches
+    results = []
     for i in range(1, num_matches + 1):
-        if await run_single_match(i):
-            successes += 1
-        await asyncio.sleep(5) # Cooldown between matches
+        res = await run_single_match(i)
+        if res:
+            results.append(res)
+        await asyncio.sleep(2)
     
-    logger.info(f"📊 Bulk test complete. {successes}/{num_matches} matches finished successfully.")
+    # Print Summary Table
+    print("\n" + "="*60)
+    print(f"{'Match':<6} | {'Winner':<8} | {'Rounds':<6} | {'Duration (s)':<12} | {'Reason'}")
+    print("-" * 60)
+    for r in results:
+        print(f"{r['match']:<6} | {str(r['winner']):<8} | {str(r['rounds']):<6} | {str(r['duration_sec']):<12} | {str(r['win_reason'])}")
+    print("="*60 + "\n")
+    
+    with open("bulk_results.json", "w") as f:
+        json.dump(results, f, indent=2)
 
 if __name__ == "__main__":
     asyncio.run(main())

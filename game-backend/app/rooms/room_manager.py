@@ -163,7 +163,10 @@ async def disconnect(db: AsyncSession, room_code: str, player_id: uuid.UUID) -> 
 async def get_room_with_players(db: AsyncSession, room_code: str) -> Room:
     """Get room with players loaded."""
     result = await db.execute(
-        select(Room).where(Room.room_code == room_code).options(selectinload(Room.players))
+        select(Room).where(Room.room_code == room_code).options(
+            selectinload(Room.players),
+            selectinload(Room.game_state)
+        )
     )
     room = result.scalar_one_or_none()
     if not room:

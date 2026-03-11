@@ -28,6 +28,7 @@ class RoomResponse(BaseModel):
     status: str
     players: list[PlayerResponse]
     host_player_id: Optional[str] = None
+    game_state: Optional[dict] = None
 
 
 class RoomCreatedResponse(BaseModel):

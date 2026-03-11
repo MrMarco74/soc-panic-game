@@ -271,9 +271,56 @@ class Deployer:
     def load_llm_model(self, model_filename: str) -> bool:
         """Load a specific model by updating the systemd service and restarting."""
         full_model_path = f"/models/{model_filename}"
-        update_cmd = f"sed -i 's|Environment=\"MODEL=.*\"|Environment=\"MODEL={full_model_path}\"|' /etc/systemd/system/llama-server.service"
+        update_cmd = f"sed -i 's|--model .*|--model {full_model_path} --host 0.0.0.0 --port 11434 --n_gpu_layers 30|' /etc/systemd/system/llama-server.service"
         if not self._run_ssh_sync(update_cmd)[0]:
             return False
         if not self._run_ssh_sync("systemctl daemon-reload")[0]:
             return False
         return self._run_ssh_sync("systemctl restart llama-server")[0]
+
+    def get_remote_telemetry(self, target: str = "root@gpuhost") -> Dict[str, Any]:
+        """Collect CPU, GPU, RAM, VRAM stats from remote host."""
+        cmd = (
+            "nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits "
+            "&& grep 'cpu ' /proc/stat "
+            "&& free -b | grep Mem"
+        )
+        success, output = self._run_ssh_sync(cmd, target)
+        if not success:
+            return {}
+
+        try:
+            lines = output.strip().splitlines()
+            if len(lines) < 3:
+                return {}
+
+            # Parse GPU (nvidia-smi)
+            gpu_parts = [p.strip() for p in lines[0].split(",")]
+            vram_used = int(gpu_parts[0])
+            vram_total = int(gpu_parts[1])
+            gpu_util = int(gpu_parts[2])
+
+            # Parse CPU (/proc/stat)
+            cpu_fields = lines[1].split()
+            # user nice system idle iowait irq softirq steal
+            jiffies = [int(x) for x in cpu_fields[1:8]]
+            total_j = sum(jiffies)
+            idle_j = jiffies[3]
+
+            # Parse RAM (free -b)
+            mem_parts = lines[2].split()
+            ram_total = int(mem_parts[1])
+            ram_used = int(mem_parts[2])
+
+            return {
+                "gpu": gpu_util,
+                "vram_used": vram_used,
+                "vram_total": vram_total,
+                "cpu_total_j": total_j,
+                "cpu_idle_j": idle_j,
+                "ram_used": ram_used,
+                "ram_total": ram_total,
+                "timestamp": time.time()
+            }
+        except Exception:
+            return {}

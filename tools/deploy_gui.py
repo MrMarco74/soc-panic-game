@@ -9,9 +9,107 @@ import subprocess
 from pathlib import Path
 from typing import Optional, Callable
 
-from PySide6.QtGui import QIcon, QDesktopServices
-from PySide6.QtCore import Qt, QSize, Signal, QObject, QThread, QUrl
-from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QFrame
+import collections
+import time
+from PySide6.QtGui import QIcon, QDesktopServices, QPainter, QColor, QPen, QBrush, QFont
+from PySide6.QtCore import Qt, QSize, Signal, QObject, QThread, QUrl, QTimer, QPointF
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QFrame, QGridLayout
+
+# ──────────────────────────────────────────────────
+# Monitoring Widgets
+# ──────────────────────────────────────────────────
+
+class ResourceChart(QWidget):
+    def __init__(self, title: str, unit: str, color: QColor, max_val: Optional[float] = None, parent=None):
+        super().__init__(parent=parent)
+        self.title = title
+        self.unit = unit
+        self.color = color
+        self.max_val = max_val
+        self.history = collections.deque(maxlen=120)  # 10 mins @ 5s
+        self.setMinimumSize(300, 180)
+
+    def add_point(self, value: float, total: Optional[float] = None):
+        if total: self.max_val = total
+        self.history.append((time.time(), value))
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        
+        w, h = self.width(), self.height()
+        
+        # Background
+        painter.fillRect(0, 0, w, h, QColor(30, 30, 34))
+        
+        # Margins
+        ml, mr, mt, mb = 45, 10, 25, 20
+        gw, gh = w - ml - mr, h - mt - mb
+        if gw < 10 or gh < 10: return
+
+        # Grid & Labels
+        painter.setPen(QPen(QColor(255, 255, 255, 20), 1))
+        painter.setFont(QFont("sans-serif", 8))
+        
+        y_max = self.max_val if self.max_val else (max(v for t, v in self.history) if self.history else 100)
+        if y_max == 0: y_max = 1
+
+        for i in range(5):
+            y_pos = mt + gh - (i / 4) * gh
+            painter.drawLine(ml, y_pos, ml + gw, y_pos)
+            val = y_max * i / 4
+            painter.setPen(QColor(150, 150, 150, 200))
+            label = f"{int(val)}" if self.unit != "GB" else f"{val:.1f}"
+            painter.drawText(5, int(y_pos + 4), label)
+            painter.setPen(QPen(QColor(255, 255, 255, 20), 1))
+
+        if not self.history:
+            painter.setPen(QColor(100, 100, 100))
+            painter.drawText(ml + 20, mt + 20, "Warte auf Daten...")
+            return
+
+        # Plot
+        now = time.time()
+        t_min = now - 600 # 10 mins
+        t_max = now
+        
+        points = []
+        for ts, val in self.history:
+            if ts < t_min: continue
+            x = ml + ((ts - t_min) / (600)) * gw
+            y = mt + gh - (val / y_max) * gh
+            points.append(QPointF(x, y))
+
+        if len(points) < 2: return
+
+        # Fill
+        path = [QPointF(points[0].x(), mt + gh)] + points + [QPointF(points[-1].x(), mt + gh)]
+        fill_color = QColor(self.color)
+        fill_color.setAlpha(40)
+        painter.setBrush(QBrush(fill_color))
+        painter.setPen(Qt.NoPen)
+        painter.drawPolygon(path)
+
+        # Line
+        pen = QPen(self.color, 2)
+        painter.setPen(pen)
+        for i in range(len(points) - 1):
+            painter.drawLine(points[i], points[i+1])
+
+        # Title & Current Value
+        painter.setPen(QColor(200, 200, 200))
+        painter.setFont(QFont("sans-serif", 10, QFont.Bold))
+        painter.drawText(ml, mt - 8, self.title)
+        
+        cur_val = self.history[-1][1]
+        cur_txt = f"{cur_val:.1f} {self.unit}" if self.unit == "GB" else f"{int(cur_val)} {self.unit}"
+        painter.setPen(self.color)
+        painter.drawText(w - 80, mt - 8, cur_txt)
+
+# ──────────────────────────────────────────────────
+# Workers
+# ──────────────────────────────────────────────────
 
 from qfluentwidgets import (
     NavigationInterface, NavigationItemPosition, FluentWindow,
@@ -294,6 +392,36 @@ class LLMWorker(QThread):
             self.signals.log_message.emit(f"Error: {str(e)}")
             self.signals.action_finished.emit(False, str(e))
 
+class TelemetrySignals(QObject):
+    data_received = Signal(dict)
+
+class TelemetryWorker(QThread):
+    def __init__(self, deployer: Deployer):
+        super().__init__()
+        self.deployer = deployer
+        self.signals = TelemetrySignals()
+        self._running = True
+
+    def run(self):
+        # We need to track previous CPU jiffies to calc percentage
+        prev_cpu = None
+        while self._running:
+            data = self.deployer.get_remote_telemetry()
+            if data:
+                # Calculate CPU % if we have previous data
+                if prev_cpu:
+                    dt = data["cpu_total_j"] - prev_cpu[0]
+                    di = data["cpu_idle_j"] - prev_cpu[1]
+                    data["cpu_pct"] = ((dt - di) / dt * 100) if dt else 0
+                else:
+                    data["cpu_pct"] = 0
+                prev_cpu = (data["cpu_total_j"], data["cpu_idle_j"])
+                self.signals.data_received.emit(data)
+            time.sleep(5)
+
+    def stop(self):
+        self._running = False
+
 class LLMControlWidget(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -316,6 +444,25 @@ class LLMControlWidget(QFrame):
         # Status Label
         self.status_label = BodyLabel("Status: Unknown - Model: Unknown", self)
         self.layout.addWidget(self.status_label)
+        self.layout.addSpacing(20)
+
+        # ──────────────────────────────────────────────────
+        # Monitor Dashboard (2x2 Grid)
+        # ──────────────────────────────────────────────────
+        self.monitor_grid = QGridLayout()
+        self.monitor_grid.setSpacing(15)
+        
+        self.chart_gpu = ResourceChart("GPU Utilization", "%", QColor(0, 255, 127), 100)
+        self.chart_vram = ResourceChart("VRAM usage", "MB", QColor(0, 191, 255))
+        self.chart_cpu = ResourceChart("CPU Load", "%", QColor(255, 165, 0), 100)
+        self.chart_ram = ResourceChart("RAM usage", "GB", QColor(138, 43, 226))
+        
+        self.monitor_grid.addWidget(self.chart_gpu, 0, 0)
+        self.monitor_grid.addWidget(self.chart_vram, 0, 1)
+        self.monitor_grid.addWidget(self.chart_cpu, 1, 0)
+        self.monitor_grid.addWidget(self.chart_ram, 1, 1)
+        
+        self.layout.addLayout(self.monitor_grid)
         self.layout.addSpacing(20)
 
         # Controls Card
@@ -363,6 +510,12 @@ class LLMControlWidget(QFrame):
         self.log_view.setFontPointSize(10)
         self.layout.addWidget(self.log_view)
 
+        # Telemetry Worker
+        self.deployer = Deployer(str(Path(__file__).parent.parent))
+        self.telemetry_worker = TelemetryWorker(self.deployer)
+        self.telemetry_worker.signals.data_received.connect(self.update_telemetry)
+        self.telemetry_worker.start()
+
         # Connections
         self.refresh_btn.clicked.connect(self.fetch_status)
         self.start_btn.clicked.connect(lambda: self.run_action('start'))
@@ -372,6 +525,12 @@ class LLMControlWidget(QFrame):
 
         # Initial fetch
         self.fetch_status()
+
+    def update_telemetry(self, data: dict):
+        self.chart_gpu.add_point(data["gpu"])
+        self.chart_vram.add_point(data["vram_used"], data["vram_total"])
+        self.chart_cpu.add_point(data["cpu_pct"])
+        self.chart_ram.add_point(data["ram_used"] / (1024**3), data["ram_total"] / (1024**3))
 
     def log(self, text: str):
         self.log_view.append(text)

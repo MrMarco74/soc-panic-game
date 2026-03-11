@@ -310,10 +310,30 @@ class GameRenderer {
     else if (role === 'GM') this.renderGM(state);
     else if (role === 'CYREM') this.renderCYREM(state);
 
-    this._updatePhaseTimer(state);
+    this._updatePhaseTimer(state, role);
+    this._updateActiveTurnHighlight(state, role);
   }
 
-  _updatePhaseTimer(state) {
+  _updateActiveTurnHighlight(state, role) {
+    const isSOC = role === 'SOC';
+    const subPhase = (state.stats || {}).sub_phase;
+    let isMyTurn = false;
+
+    if (state.phase === 'ACTION') {
+      if (subPhase === 'a' && isSOC) isMyTurn = true;
+      if (subPhase === 'b' && !isSOC) isMyTurn = true;
+      if (subPhase === 'c' && isSOC) isMyTurn = true;
+    } else if (state.phase === 'SHOP' || state.phase === 'BUDGET') {
+      isMyTurn = true;
+    }
+
+    const header = document.querySelector('.status-header');
+    if (header) {
+      header.classList.toggle('status-header--active', isMyTurn);
+    }
+  }
+
+  _updatePhaseTimer(state, role) {
     const pill = document.getElementById('phase-timer-pill');
     const display = document.getElementById('val-phase-timer');
     if (!pill || !display) return;
@@ -327,29 +347,36 @@ class GameRenderer {
     pill.style.display = showTimer ? 'flex' : 'none';
 
     if (!showTimer) {
-        if (this._phaseInterval) clearInterval(this._phaseInterval);
-        this._currentPhaseKey = null;
-        return;
+      if (this._phaseInterval) clearInterval(this._phaseInterval);
+      this._currentPhaseKey = null;
+      return;
     }
 
     // Reset timer if phase changed
     if (this._currentPhaseKey !== phaseKey) {
-        this._currentPhaseKey = phaseKey;
-        this._phaseSeconds = 30; // Default 30s timeout
-        if (this._phaseInterval) clearInterval(this._phaseInterval);
-        
-        this._phaseInterval = setInterval(() => {
-            if (this._phaseSeconds > 0) {
-                this._phaseSeconds--;
-                display.textContent = this._phaseSeconds + 's';
-                pill.style.borderColor = this._phaseSeconds <= 10 ? 'rgba(255,68,68,0.5)' : 'rgba(255,255,255,0.2)';
-            } else {
-                display.textContent = '0s';
-                clearInterval(this._phaseInterval);
-            }
-        }, 1000);
-        display.textContent = this._phaseSeconds + 's';
-        pill.style.borderColor = 'rgba(255,255,255,0.2)';
+      this._currentPhaseKey = phaseKey;
+      this._phaseSeconds = 30; // Default 30s timeout
+      if (this._phaseInterval) clearInterval(this._phaseInterval);
+      
+      this._phaseInterval = setInterval(() => {
+        if (this._phaseSeconds > 0) {
+          this._phaseSeconds--;
+          display.textContent = this._phaseSeconds + 's';
+          pill.style.borderColor = this._phaseSeconds <= 10 ? 'rgba(255,68,68,0.8)' : 'rgba(255,255,255,0.2)';
+          if (this._phaseSeconds <= 5) {
+            pill.classList.add('timer-warning-pulse');
+          } else {
+            pill.classList.remove('timer-warning-pulse');
+          }
+        } else {
+          display.textContent = '0s';
+          pill.classList.remove('timer-warning-pulse');
+          clearInterval(this._phaseInterval);
+        }
+      }, 1000);
+      display.textContent = this._phaseSeconds + 's';
+      pill.style.borderColor = 'rgba(255,255,255,0.2)';
+      pill.classList.remove('timer-warning-pulse');
     }
   }
 
@@ -508,16 +535,10 @@ class GameRenderer {
       const switcher = document.createElement('div');
       switcher.className = 'spectator-switcher';
       switcher.innerHTML = `
-        <span class="spectator-switcher-label">&#128065; Zuschauer-Perspektive:</span>
+        <span class="spectator-switcher-label">&#128065; Perspektive:</span>
         <button class="spectator-btn${followSide === 'GLOBAL' ? ' active' : ''}" data-side="GLOBAL">Global</button>
         <button class="spectator-btn${followSide === 'SOC' ? ' active' : ''}" data-side="SOC">SOC</button>
         <button class="spectator-btn${followSide === 'APT' ? ' active' : ''}" data-side="APT">APT</button>
-        <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
-          <label style="font-size:0.8rem; cursor:pointer; display:flex; align-items:center; gap:4px; color:rgba(255,255,255,0.7);">
-            <input type="checkbox" id="auto-follow-toggle" ${this.autoFollow ? 'checked' : ''} style="cursor:pointer;">
-            Auto-Follow
-          </label>
-        </div>
       `;
       inner.insertBefore(switcher, inner.firstChild);
 
@@ -530,23 +551,23 @@ class GameRenderer {
           }
         });
       });
-
-      // Wire up toggle
-      const toggle = switcher.querySelector('#auto-follow-toggle');
-      if (toggle) {
-        toggle.addEventListener('change', (e) => {
-          this.autoFollow = e.target.checked;
-          console.log("Auto-Follow toggled:", this.autoFollow);
-        });
-      }
     } else {
       // Update active button state even if it already exists
       existingSwitcher.querySelectorAll('.spectator-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.side === followSide);
       });
-      // Update toggle state
-      const toggle = existingSwitcher.querySelector('#auto-follow-toggle');
-      if (toggle) toggle.checked = this.autoFollow;
+    }
+
+    // Ensure auto-follow toggle is wired up if it exists in the header
+    const toggle = document.getElementById('auto-follow-toggle');
+    if (toggle) {
+      // Remove old listeners to avoid duplicates
+      const newToggle = toggle.cloneNode(true);
+      toggle.parentNode.replaceChild(newToggle, toggle);
+      newToggle.addEventListener('change', (e) => {
+        this.autoFollow = e.target.checked;
+        console.log("Auto-Follow toggled:", this.autoFollow);
+      });
     }
   }
 
@@ -1084,7 +1105,13 @@ class GameRenderer {
              </div>
           </div>
 
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 8px; align-items: center;">
+            ${(state.is_spectator || state.my_player.role === 'GM' || state.my_player.role === 'SPECTATOR') ? `
+              <label class="auto-follow-label" title="Automatischer Wechsel der Perspektive">
+                <input type="checkbox" id="auto-follow-toggle" ${this.autoFollow ? 'checked' : ''}>
+                <span>Auto-Follow</span>
+              </label>
+            ` : ''}
             <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
             <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
           </div>

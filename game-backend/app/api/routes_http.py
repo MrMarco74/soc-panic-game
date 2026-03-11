@@ -50,22 +50,36 @@ async def join_room(code: str, body: RoomJoin, db: AsyncSession = Depends(get_db
 async def get_room(code: str, db: AsyncSession = Depends(get_db)):
     try:
         room = await room_manager.get_room_with_players(db, code)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    return RoomResponse(
-        room_code=room.room_code,
-        status=room.status,
-        host_player_id=str(room.host_player_id) if room.host_player_id else None,
-        players=[
-            PlayerResponse(
-                id=str(p.id),
-                name=p.name,
-                role=p.role,
-                connected=p.connected,
-            )
-            for p in room.players
-        ],
-    )
+        
+        # Build state dict manually
+        gs_dict = None
+        if room.game_state:
+            gs_dict = {
+                "winner": str(room.game_state.winner) if room.game_state.winner else None,
+                "win_reason": str(room.game_state.win_reason) if room.game_state.win_reason else None,
+                "round_number": int(room.game_state.round_number) if room.game_state.round_number else 1,
+            }
+        
+        return RoomResponse(
+            room_code=room.room_code,
+            status=room.status,
+            host_player_id=str(room.host_player_id) if room.host_player_id else None,
+            players=[
+                PlayerResponse(
+                    id=str(p.id),
+                    name=p.name,
+                    role=p.role,
+                    connected=p.connected,
+                )
+                for p in room.players
+            ],
+            game_state=gs_dict
+        )
+    except Exception as e:
+        import traceback
+        print(f"ERROR in get_room: {e}")
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/rooms/{code}/start")
