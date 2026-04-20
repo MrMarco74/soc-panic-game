@@ -1,0 +1,12 @@
+{
+  "name": ".",
+  "description": "A ruleset for AI code assistants",
+  "author": "",
+  "license": "CC0-1.0",
+  "version": "1.0.0",
+  "rules": {
+    "gh:continuedev/awesome-rules/rules": "latest",
+    "gh:continuedev/awesome-rules/rules/security": "0.0.1",
+    "starter/nextjs-rules": "0.0.2"
+  }
+}

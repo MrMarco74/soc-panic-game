@@ -43,11 +43,20 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
         break;
 
       case 'dice_result':
+        // Close dice overlay for everyone (handles race condition where
+        // the non-rolling player still has the overlay open)
+        var diceOverlay = document.getElementById('card-overlay');
+        if (diceOverlay) diceOverlay.classList.remove('active');
         renderer.renderDiceResult(msg.data.roll, msg.data.effect_text);
         break;
 
       case 'dice_needed':
-        showDicePrompt();
+        // Only show the roll overlay to the designated player
+        var dicePlayerId = msg.data && msg.data.dice_player_id;
+        var myId = currentState && currentState.my_player && currentState.my_player.id;
+        if (!dicePlayerId || String(dicePlayerId) === String(myId)) {
+          showDicePrompt();
+        }
         break;
 
       case 'game_over':

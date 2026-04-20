@@ -1184,7 +1184,7 @@ class GameEngine:
                 ["SOC", "APT", "GM", "CYREM"],
             )
             await self.db.commit()
-            return {"card": card, "effects": [{"type": "dice_needed"}], "pending_dice": True}
+            return {"card": card, "effects": [{"type": "dice_needed"}], "pending_dice": True, "dice_player_id": str(player.id)}
 
         # Handle effects for non-dice events
         effects_parsed = parse_card_effects(card.get("text", []), card.get("cost"), card.get("effects"))

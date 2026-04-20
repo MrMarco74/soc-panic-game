@@ -80,12 +80,15 @@ async def create_player_view(
         active_scenario = await db.get(CyremScenario, room.active_scenario_id)
 
     my_player_dict = None
-    if my_pgs:
-        my_player_dict = _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id))
-    elif is_spectator and effective_role in ("SOC", "APT"):
+    if is_spectator and effective_role in ("SOC", "APT"):
+        # Spectator following SOC/APT: show that team's player state so the view
+        # actually reflects real points/hand data instead of the spectator's own
+        # empty game state (which always exists but has 0 points / empty hand).
         target_pgs = next((p for p in all_pgs if _base_role(p.player.role) == effective_role), None)
         if target_pgs:
             my_player_dict = _build_my_player(target_pgs, player, is_host=False)
+    elif my_pgs:
+        my_player_dict = _build_my_player(my_pgs, player, is_host=(player.id == room.host_player_id))
 
     view = {
         "room_code": room.room_code,

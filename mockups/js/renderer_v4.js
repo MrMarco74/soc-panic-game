@@ -1770,6 +1770,9 @@ class GameRenderer {
   }
 
   _renderAdvanceButton(state) {
+    // Spectators cannot advance phases — hide the button entirely
+    if (state.is_spectator) return '';
+
     const phase = state.phase;
     const my = state.my_player;
     const iAmReady = my.phase_ready;

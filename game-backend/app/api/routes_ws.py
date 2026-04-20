@@ -123,7 +123,10 @@ async def websocket_endpoint(
                         if result:
                             if result.get("pending_dice"):
                                 await manager.broadcast_event(
-                                    room_code, "dice_needed", {"card": result.get("card")}
+                                    room_code, "dice_needed", {
+                                        "card": result.get("card"),
+                                        "dice_player_id": result.get("dice_player_id"),
+                                    }
                                 )
                             if result.get("game_over"):
                                 if gs_id_for_rec:
