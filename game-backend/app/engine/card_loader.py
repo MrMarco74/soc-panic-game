@@ -19,6 +19,7 @@ CATEGORY_FILE_MAP = {
     "placeholder.json": "PLACEHOLDER",
     "expansion_set_1.json": "EXPANSION",
     "expansion_set_ai_50.json": "EXPANSION",
+    "expansion_cards_unique.json": "EXPANSION",
 }
 
 

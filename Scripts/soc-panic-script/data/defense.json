@@ -7,7 +7,7 @@
     "cost": -13,
     "text": [
       "Ein eingespieltes IR-Team analysiert die Lage schnell und effizient.",
-      "Der Schaden wird fr\u00fchzeitig begrenzt.",
+      "Der Schaden wird frühzeitig begrenzt.",
       "Das SOC-Team gewinnt 13 Punkte."
     ],
     "footer": "Koordinierte Verteidigung",
@@ -18,7 +18,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 13
+      }
+    ]
   },
   {
     "id": "defense_siem_playbook_update",
@@ -27,8 +34,8 @@
     "icon": "defense.png",
     "cost": -4,
     "text": [
-      "Ein veraltetes Playbook wird \u00fcberarbeitet.",
-      "Alerts werden schneller und pr\u00e4ziser erkannt.",
+      "Ein veraltetes Playbook wird überarbeitet.",
+      "Alerts werden schneller und präziser erkannt.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
     "footer": "Optimierte Erkennungsregeln",
@@ -39,7 +46,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_forensic_snapshot",
@@ -60,7 +74,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
   },
   {
     "id": "defense_firewall_hardening",
@@ -81,7 +102,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_tiered_access",
@@ -90,7 +118,7 @@
     "icon": "defense.png",
     "cost": -4,
     "text": [
-      "Administrative Zug\u00e4nge werden getrennt und geh\u00e4rtet.",
+      "Administrative Zugänge werden getrennt und gehärtet.",
       "Lateral Movement wird stark erschwert.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
@@ -102,7 +130,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_mfa_rollout",
@@ -115,7 +150,7 @@
       "Gestohlene Zugangsdaten sind wertlos.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
-    "footer": "Identit\u00e4tsh\u00e4rtung",
+    "footer": "Identitätshärtung",
     "card_type": "DEFENSE",
     "effect_type": null,
     "effect_value": null,
@@ -123,7 +158,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_network_segmentation",
@@ -136,7 +178,7 @@
       "Nur ein kleiner Teil der Infrastruktur ist betroffen.",
       "Das SOC-Team gewinnt 13 Punkte."
     ],
-    "footer": "Begrenzung der Angriffsfl\u00e4che",
+    "footer": "Begrenzung der Angriffsfläche",
     "card_type": "DEFENSE",
     "effect_type": null,
     "effect_value": null,
@@ -144,7 +186,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 13
+      }
+    ]
   },
   {
     "id": "defense_endpoint_rollback",
@@ -153,7 +202,7 @@
     "icon": "defense.png",
     "cost": -8,
     "text": [
-      "Mehrere kompromittierte Endpoints werden automatisch zur\u00fcckgesetzt.",
+      "Mehrere kompromittierte Endpoints werden automatisch zurückgesetzt.",
       "Die Ausbreitung von Malware wird gestoppt.",
       "Das SOC-Team gewinnt 8 Punkte."
     ],
@@ -165,7 +214,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
   },
   {
     "id": "defense_risk_assessment_workshop",
@@ -175,7 +231,7 @@
     "cost": -4,
     "text": [
       "Das SOC-Team identifiziert bisher unerkannte Risiken.",
-      "Priorit\u00e4ten werden neu gesetzt.",
+      "Prioritäten werden neu gesetzt.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
     "footer": "Bewertung von Bedrohungen",
@@ -186,7 +242,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_threat_intel_feed",
@@ -196,7 +259,7 @@
     "cost": -4,
     "text": [
       "Neue externe Bedrohungsinformationen treffen ein.",
-      "IOC-Matching verbessert die Fr\u00fcherkennung.",
+      "IOC-Matching verbessert die Früherkennung.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
     "footer": "Informationsvorsprung",
@@ -207,7 +270,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_honeypot_trigger",
@@ -216,11 +286,11 @@
     "icon": "defense.png",
     "cost": -8,
     "text": [
-      "Ein Honeypot l\u00f6st aus und gibt wertvolle Einblicke in das Angriffsmuster.",
+      "Ein Honeypot löst aus und gibt wertvolle Einblicke in das Angriffsmuster.",
       "Der Angreifer offenbart unbeabsichtigt sein Vorgehen.",
       "Das SOC-Team gewinnt 8 Punkte."
     ],
-    "footer": "Aktiver T\u00e4uschungsmechanismus",
+    "footer": "Aktiver Täuschungsmechanismus",
     "card_type": "DEFENSE",
     "effect_type": null,
     "effect_value": null,
@@ -228,7 +298,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
   },
   {
     "id": "defense_phishing_awareness_training",
@@ -237,7 +314,7 @@
     "icon": "defense.png",
     "cost": -4,
     "text": [
-      "Mitarbeiter senden verd\u00e4chtige E-Mails deutlich schneller an das SOC.",
+      "Mitarbeiter senden verdächtige E-Mails deutlich schneller an das SOC.",
       "Die Erfolgsquote von Angriffen sinkt drastisch.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
@@ -249,7 +326,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_baseline_alerting",
@@ -259,7 +343,7 @@
     "cost": -4,
     "text": [
       "Neue Alert-Profile basieren auf normalem Verhalten.",
-      "Auff\u00e4lligkeiten werden schneller erkannt.",
+      "Auffälligkeiten werden schneller erkannt.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
     "footer": "Verhaltensanalyse",
@@ -270,7 +354,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_secure_backup_restore",
@@ -291,7 +382,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 13
+      }
+    ]
   },
   {
     "id": "defense_correlation_engine_tuning",
@@ -312,7 +410,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   },
   {
     "id": "defense_traffic_anomaly_detection",
@@ -321,11 +426,11 @@
     "icon": "defense.png",
     "cost": -8,
     "text": [
-      "Ein Anomaliealgorithmus erkennt ungew\u00f6hnliche Netzbewegungen.",
-      "Ein Angriff wird fr\u00fchzeitig gestoppt.",
+      "Ein Anomaliealgorithmus erkennt ungewöhnliche Netzbewegungen.",
+      "Ein Angriff wird frühzeitig gestoppt.",
       "Das SOC-Team gewinnt 8 Punkte."
     ],
-    "footer": "Netzwerk\u00fcberwachung",
+    "footer": "Netzwerküberwachung",
     "card_type": "DEFENSE",
     "effect_type": null,
     "effect_value": null,
@@ -333,7 +438,14 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
   },
   {
     "id": "defense_incident_simulation_game",
@@ -342,11 +454,11 @@
     "icon": "defense.png",
     "cost": -4,
     "text": [
-      "Das SOC \u00fcbt einen simulierten Angriff.",
+      "Das SOC übt einen simulierten Angriff.",
       "Die Reaktionszeit verbessert sich deutlich.",
       "Das SOC-Team gewinnt 4 Punkte."
     ],
-    "footer": "Trainingsma\u00dfnahme",
+    "footer": "Trainingsmaßnahme",
     "card_type": "DEFENSE",
     "effect_type": null,
     "effect_value": null,
@@ -354,6 +466,13 @@
     "counter_type": null,
     "play_phase": null,
     "rarity": null,
-    "is_free_card": false
+    "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
   }
 ]

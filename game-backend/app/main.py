@@ -16,12 +16,9 @@ from app.recorder import recorder
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: create tables and seed data
+    # Startup: create tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        # Lazy migration for missing 'effects' column
-        from sqlalchemy import text
-        await conn.execute(text("ALTER TABLE cards ADD COLUMN IF NOT EXISTS effects JSONB DEFAULT '[]'::jsonb"))
 
     async with async_session_factory() as db:
         from sqlalchemy import select, func
@@ -30,22 +27,24 @@ async def lifespan(app: FastAPI):
         result = await db.execute(select(func.count()).select_from(Card))
         card_count = result.scalar()
 
-        if card_count == 0:
-            data_dir = settings.CARD_DATA_DIR
-            if os.path.exists(data_dir):
-                count = await seed_cards(db, data_dir)
-                print(f"Seeded {count} cards")
+        # Always run seed_cards to allow for updates/expansions (idempotent)
+        data_dir = settings.CARD_DATA_DIR
+        if os.path.exists(data_dir):
+            count = await seed_cards(db, data_dir)
+            if count > 0:
+                print(f"Seeded/Updated {count} cards")
 
-            # Try multiple cyrem paths
-            cyrem_paths = [
-                os.path.join(data_dir, "cyrem_trainings.json"),
-                os.path.join(os.path.dirname(data_dir), "cyrem_trainings.json"),
-            ]
-            for path in cyrem_paths:
-                if os.path.exists(path):
-                    count = await seed_cyrem(db, path)
-                    print(f"Seeded {count} CYREM scenarios")
-                    break
+        # Try multiple cyrem paths
+        cyrem_paths = [
+            os.path.join(data_dir, "cyrem_trainings.json"),
+            os.path.join(os.path.dirname(data_dir), "cyrem_trainings.json"),
+        ]
+        for path in cyrem_paths:
+            if os.path.exists(path):
+                count = await seed_cyrem(db, path)
+                if count > 0:
+                    print(f"Seeded/Updated {count} CYREM scenarios")
+                break
 
     # Store recorder on app state for access
     app.state.recorder = recorder
@@ -83,10 +82,16 @@ app.add_middleware(
 app.include_router(http_router)
 app.include_router(ws_router)
 
-# Mount /static for assets
-mockups_path = "/home/user/Documents/gitlab/soc-panic_digital/mockups"
+# Mount /static for assets (local dev support)
+# Use a relative path from the project root or a configured path
+mockups_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "mockups")
 if os.path.exists(mockups_path):
     app.mount("/static", StaticFiles(directory=mockups_path), name="static")
+else:
+    # Fallback for Docker environment where mockups might be in a different place
+    docker_mockups_path = "/app/mockups"
+    if os.path.exists(docker_mockups_path):
+        app.mount("/static", StaticFiles(directory=docker_mockups_path), name="static")
 
 @app.get("/health")
 async def health():

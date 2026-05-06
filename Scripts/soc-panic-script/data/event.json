@@ -19,6 +19,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -32,7 +39,7 @@
     "icon": "event.png",
     "cost": 6,
     "text": [
-      "Management fordert pl\u00f6tzlich t\u00e4gliche KPI-Berichte \u00fcber Sicherheitsvorf\u00e4lle.",
+      "Management fordert plötzlich tägliche KPI-Berichte über Sicherheitsvorfälle.",
       "SOC-Analysten verbringen mehr Zeit mit Excel als mit der Abwehr.",
       "Das SOC-Team verliert 6 Punkte."
     ],
@@ -45,6 +52,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -54,11 +68,11 @@
   {
     "id": "event_gebrauchtgeraete_falle",
     "category": "EVENT",
-    "title": "Gebraucht Ger\u00e4te Falle",
+    "title": "Gebraucht Geräte Falle",
     "icon": "event.png",
     "cost": 8,
     "text": [
-      "Ein Mitarbeiter kauft ein g\u00fcnstiges, gebrauchtes Firmenhandy von eBay.",
+      "Ein Mitarbeiter kauft ein günstiges, gebrauchtes Firmenhandy von eBay.",
       "Darauf befindet sich bereits eine Backdoor.",
       "Das SOC-Team verliert 8 Punkte."
     ],
@@ -71,6 +85,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -85,7 +106,7 @@
     "cost": 3,
     "text": [
       "Das Intranet wird ohne Vorwarnung umgestellt.",
-      "Wichtige Dokumentationen sind pl\u00f6tzlich verschwunden.",
+      "Wichtige Dokumentationen sind plötzlich verschwunden.",
       "Das SOC-Team verliert 3 Punkte."
     ],
     "footer": "Informationsverlust",
@@ -97,6 +118,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -110,8 +138,8 @@
     "icon": "event.png",
     "cost": 2,
     "text": [
-      "Ein externer Scanner wird f\u00fcr einen Angriff gehalten.",
-      "Das Team verbringt unn\u00f6tig Zeit in der Analyse.",
+      "Ein externer Scanner wird für einen Angriff gehalten.",
+      "Das Team verbringt unnötig Zeit in der Analyse.",
       "Das SOC-Team verliert 1 Punkt."
     ],
     "footer": "Fehlinterpretation",
@@ -123,6 +151,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -136,7 +171,7 @@
     "icon": "event.png",
     "cost": 4,
     "text": [
-      "Das Ticketsystem sortiert Vorf\u00e4lle falsch zu.",
+      "Das Ticketsystem sortiert Vorfälle falsch zu.",
       "Analysten bearbeiten unwichtige Tickets zuerst.",
       "Das SOC-Team verliert 4 Punkte."
     ],
@@ -149,6 +184,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -162,8 +204,8 @@
     "icon": "event.png",
     "cost": 3,
     "text": [
-      "Ein fehlerhaftes Update setzt zuf\u00e4llig Passw\u00f6rter zur\u00fcck.",
-      "Die Supporthotline wird \u00fcberrannt.",
+      "Ein fehlerhaftes Update setzt zufällig Passwörter zurück.",
+      "Die Supporthotline wird überrannt.",
       "Das SOC-Team verliert 3 Punkte."
     ],
     "footer": "Update-Fehler",
@@ -175,6 +217,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -188,7 +237,7 @@
     "icon": "event.png",
     "cost": 8,
     "text": [
-      "Das zentrale Monitoring-System f\u00e4llt f\u00fcr mehrere Stunden aus.",
+      "Das zentrale Monitoring-System fällt für mehrere Stunden aus.",
       "Angriffe bleiben in dieser Zeit unbemerkt.",
       "Das SOC-Team verliert 8 Punkte."
     ],
@@ -201,6 +250,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -210,12 +266,12 @@
   {
     "id": "event_ausserplanmaessiges_audit",
     "category": "EVENT",
-    "title": "Au\u00dferplanm\u00e4\u00dfiges Audit",
+    "title": "Außerplanmäßiges Audit",
     "icon": "event.png",
     "cost": 4,
     "text": [
-      "Die Revision k\u00fcndigt ein unangek\u00fcndigtes Audit an.",
-      "Das SOC-Team verliert Arbeitszeit f\u00fcr Dokumentationsaufbereitung.",
+      "Die Revision kündigt ein unangekündigtes Audit an.",
+      "Das SOC-Team verliert Arbeitszeit für Dokumentationsaufbereitung.",
       "Das SOC-Team verliert 4 Punkte."
     ],
     "footer": "Audit-Druck",
@@ -227,6 +283,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -241,7 +304,7 @@
     "cost": 6,
     "text": [
       "Ein Mitarbeiter findet einen USB-Stick und steckt ihn an seinen Rechner.",
-      "Der Stick enth\u00e4lt Malware.",
+      "Der Stick enthält Malware.",
       "Das SOC-Team verliert 6 Punkte."
     ],
     "footer": "Social Engineering",
@@ -253,6 +316,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -266,8 +336,8 @@
     "icon": "event.png",
     "cost": 8,
     "text": [
-      "Ein Firewall-Update \u00f6ffnet unbeabsichtigt einen Port nach au\u00dfen.",
-      "Angreifer nutzen die L\u00fccke sofort.",
+      "Ein Firewall-Update öffnet unbeabsichtigt einen Port nach außen.",
+      "Angreifer nutzen die Lücke sofort.",
       "Das SOC-Team verliert 8 Punkte."
     ],
     "footer": "Konfigurationsfehler",
@@ -279,6 +349,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -288,12 +365,12 @@
   {
     "id": "event_patchday_verzoegerung",
     "category": "EVENT",
-    "title": "Patchday Verz\u00f6gerung",
+    "title": "Patchday Verzögerung",
     "icon": "event.png",
     "cost": 3,
     "text": [
-      "Mehrere kritische Patches k\u00f6nnen nicht rechtzeitig eingespielt werden.",
-      "Angriffsfl\u00e4che vergr\u00f6\u00dfert sich.",
+      "Mehrere kritische Patches können nicht rechtzeitig eingespielt werden.",
+      "Angriffsfläche vergrößert sich.",
       "Das SOC-Team verliert 3 Punkte."
     ],
     "footer": "Patchproblem",
@@ -305,6 +382,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -319,7 +403,7 @@
     "cost": 4,
     "text": [
       "Die Sicherheitsstrategie wird spontan neu ausgerichtet.",
-      "Das Team ist mehrere Wochen unklar \u00fcber Priorit\u00e4ten.",
+      "Das Team ist mehrere Wochen unklar über Prioritäten.",
       "Das SOC-Team verliert 4 Punkte."
     ],
     "footer": "Strategiewechsel",
@@ -331,6 +415,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -345,7 +436,7 @@
     "cost": 6,
     "text": [
       "Mehrere Teams nutzen unautorisierte Cloud-Dienste.",
-      "Angreifer finden offene Angriffsfl\u00e4chen.",
+      "Angreifer finden offene Angriffsflächen.",
       "Das SOC-Team verliert 6 Punkte."
     ],
     "footer": "Schatten-IT",
@@ -357,6 +448,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -370,7 +468,7 @@
     "icon": "event.png",
     "cost": 4,
     "text": [
-      "Eine falsche DNS-Zone leitet internen Traffic nach au\u00dfen.",
+      "Eine falsche DNS-Zone leitet internen Traffic nach außen.",
       "Angreifer sniffen Metadaten.",
       "Das SOC-Team verliert 4 Punkte."
     ],
@@ -383,6 +481,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -396,7 +501,7 @@
     "icon": "event.png",
     "cost": 8,
     "text": [
-      "Hundert Mitarbeiter erhalten gleichzeitig gef\u00e4lschte Mails.",
+      "Hundert Mitarbeiter erhalten gleichzeitig gefälschte Mails.",
       "Mehrere klicken.",
       "Das SOC-Team verliert 8 Punkte."
     ],
@@ -409,6 +514,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -422,11 +534,11 @@
     "icon": "event.png",
     "cost": 6,
     "text": [
-      "Ein Mitarbeiter verliert sein unverschl\u00fcsseltes Notebook im Zug.",
+      "Ein Mitarbeiter verliert sein unverschlüsseltes Notebook im Zug.",
       "Sensible Daten geraten in Gefahr.",
       "Das SOC-Team verliert 6 Punkte."
     ],
-    "footer": "Ger\u00e4temissbrauch",
+    "footer": "Gerätemissbrauch",
     "card_type": "EVENT",
     "effect_type": null,
     "effect_value": null,
@@ -435,6 +547,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -448,11 +567,11 @@
     "icon": "event.png",
     "cost": 8,
     "text": [
-      "Ein Endpoint meldet verd\u00e4chtige Dateien \u2014 aber niemand reagiert.",
+      "Ein Endpoint meldet verdächtige Dateien — aber niemand reagiert.",
       "Die Malware verbreitet sich weiter.",
       "Das SOC-Team verliert 8 Punkte."
     ],
-    "footer": "\u00dcbersehenes IOC",
+    "footer": "Übersehenes IOC",
     "card_type": "EVENT",
     "effect_type": null,
     "effect_value": null,
@@ -461,6 +580,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -474,7 +600,7 @@
     "icon": "event.png",
     "cost": 4,
     "text": [
-      "Das VPN bricht f\u00fcr mehrere Stunden zusammen.",
+      "Das VPN bricht für mehrere Stunden zusammen.",
       "Remote-Mitarbeiter arbeiten ungesichert weiter.",
       "Das SOC-Team verliert 4 Punkte."
     ],
@@ -487,6 +613,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -496,11 +629,11 @@
   {
     "id": "event_positive_lucky_patchday",
     "category": "EVENT",
-    "title": "Gl\u00fccklicher Patchday",
+    "title": "Glücklicher Patchday",
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Mehrere kritische Sicherheitsl\u00fccken werden fr\u00fcher als geplant geschlossen.",
+      "Mehrere kritische Sicherheitslücken werden früher als geplant geschlossen.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -512,6 +645,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -525,7 +665,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Eine Mitarbeiterin meldet sofort eine verd\u00e4chtige Phishing-Mail.",
+      "Eine Mitarbeiterin meldet sofort eine verdächtige Phishing-Mail.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -537,6 +677,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -546,11 +693,11 @@
   {
     "id": "event_positive_early_ioc_detection",
     "category": "EVENT",
-    "title": "Fr\u00fcher IOC-Fund",
+    "title": "Früher IOC-Fund",
     "icon": "event.png",
     "cost": -4,
     "text": [
-      "Ein neues IOC wird im Log fr\u00fchzeitig entdeckt.",
+      "Ein neues IOC wird im Log frühzeitig entdeckt.",
       "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -562,6 +709,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -587,6 +741,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -612,6 +773,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -637,6 +805,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -662,6 +837,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -675,7 +857,7 @@
     "icon": "event.png",
     "cost": -4,
     "text": [
-      "Ein Threat-Hunting-Ansatz entdeckt eine versteckte Aktivit\u00e4t.",
+      "Ein Threat-Hunting-Ansatz entdeckt eine versteckte Aktivität.",
       "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -687,6 +869,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -712,6 +901,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -721,11 +917,11 @@
   {
     "id": "event_positive_blue_team_drill",
     "category": "EVENT",
-    "title": "Blue-Team \u00dcbung",
+    "title": "Blue-Team Übung",
     "icon": "event.png",
     "cost": -4,
     "text": [
-      "Eine interne \u00dcbung st\u00e4rkt die Zusammenarbeit im SOC.",
+      "Eine interne Übung stärkt die Zusammenarbeit im SOC.",
       "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -737,6 +933,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -750,7 +953,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Der CISO priorisiert Sicherheitsma\u00dfnahmen klar und eindeutig.",
+      "Der CISO priorisiert Sicherheitsmaßnahmen klar und eindeutig.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -762,6 +965,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -775,7 +985,7 @@
     "icon": "event.png",
     "cost": -4,
     "text": [
-      "Das Board genehmigt zus\u00e4tzliches Budget f\u00fcr wichtige Security-Projekte.",
+      "Das Board genehmigt zusätzliches Budget für wichtige Security-Projekte.",
       "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -787,6 +997,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -812,6 +1029,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -837,6 +1061,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -862,6 +1093,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -875,7 +1113,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Eine neue EDR-Regel schl\u00e4gt genau im richtigen Moment an.",
+      "Eine neue EDR-Regel schlägt genau im richtigen Moment an.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -887,6 +1125,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -896,7 +1141,7 @@
   {
     "id": "event_positive_successful_containment",
     "category": "EVENT",
-    "title": "Erfolg bei der Eind\u00e4mmung",
+    "title": "Erfolg bei der Eindämmung",
     "icon": "event.png",
     "cost": -4,
     "text": [
@@ -912,6 +1157,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -937,6 +1189,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -950,7 +1209,7 @@
     "icon": "event.png",
     "cost": -2,
     "text": [
-      "Eine Krisen\u00fcbung deckt L\u00fccken auf, bevor ein echter Vorfall auftritt.",
+      "Eine Krisenübung deckt Lücken auf, bevor ein echter Vorfall auftritt.",
       "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -962,6 +1221,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -975,7 +1241,7 @@
     "icon": "event.png",
     "cost": -2,
     "text": [
-      "Starke Passwort-Richtlinien erschweren Account-Kompro\u00admit\u00adtie\u00adrungen.",
+      "Starke Passwort-Richtlinien erschweren Account-Kompro­mit­tie­rungen.",
       "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -987,6 +1253,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1012,6 +1285,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1037,6 +1317,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1062,6 +1349,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1087,6 +1381,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1112,6 +1413,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1125,7 +1433,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Ein Threat-Intel-Austausch liefert fr\u00fchzeitig verwertbare IOCs.",
+      "Ein Threat-Intel-Austausch liefert frühzeitig verwertbare IOCs.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1137,6 +1445,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1162,6 +1477,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1187,6 +1509,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1200,7 +1529,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Das Team h\u00e4lt sich konsequent an das Incident-Runbook.",
+      "Das Team hält sich konsequent an das Incident-Runbook.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1212,6 +1541,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1237,6 +1573,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1250,7 +1593,7 @@
     "icon": "event.png",
     "cost": -2,
     "text": [
-      "Der E-Mail-Gateway-Filter blockiert eine gro\u00dfe Phishing-Welle.",
+      "Der E-Mail-Gateway-Filter blockiert eine große Phishing-Welle.",
       "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1262,6 +1605,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1275,7 +1625,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Verd\u00e4chtige Endpoints werden automatisch isoliert.",
+      "Verdächtige Endpoints werden automatisch isoliert.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1287,6 +1637,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1300,7 +1657,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Backups liegen in einem getrennten Segment und bleiben unber\u00fchrt.",
+      "Backups liegen in einem getrennten Segment und bleiben unberührt.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1312,6 +1669,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1325,7 +1689,7 @@
     "icon": "event.png",
     "cost": -2,
     "text": [
-      "Kommunikation in der Krise l\u00e4uft sauber und ohne Missverst\u00e4ndnisse.",
+      "Kommunikation in der Krise läuft sauber und ohne Missverständnisse.",
       "Das SOC-Team gewinnt 2 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1337,6 +1701,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1350,7 +1721,7 @@
     "icon": "event.png",
     "cost": -4,
     "text": [
-      "Systeme werden z\u00fcgig und kontrolliert wiederhergestellt.",
+      "Systeme werden zügig und kontrolliert wiederhergestellt.",
       "Das SOC-Team gewinnt 4 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1362,6 +1733,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1387,6 +1765,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1400,7 +1785,7 @@
     "icon": "event.png",
     "cost": -3,
     "text": [
-      "Ein sauberes Inventar erleichtert die Zuordnung von Vorf\u00e4llen.",
+      "Ein sauberes Inventar erleichtert die Zuordnung von Vorfällen.",
       "Das SOC-Team gewinnt 3 Punkte, wenn der Effekt normal eintritt."
     ],
     "footer": "Positives Ereignis",
@@ -1412,6 +1797,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1437,6 +1829,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1446,7 +1845,7 @@
   {
     "id": "event_positive_lucky_port_block",
     "category": "EVENT",
-    "title": "Gl\u00fccklicher Port-Block",
+    "title": "Glücklicher Port-Block",
     "icon": "event.png",
     "cost": -2,
     "text": [
@@ -1462,6 +1861,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 2
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",
@@ -1471,7 +1877,7 @@
   {
     "id": "event_positive_successful_deception",
     "category": "EVENT",
-    "title": "Gelungene T\u00e4uschung",
+    "title": "Gelungene Täuschung",
     "icon": "event.png",
     "cost": -4,
     "text": [
@@ -1487,6 +1893,13 @@
     "play_phase": null,
     "rarity": null,
     "is_free_card": false,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ],
     "dice_effect": {
       "on_1": "SOC -2 Punkte",
       "on_normal": "Nichts",

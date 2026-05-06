@@ -2,61 +2,101 @@ import re
 from typing import Optional
 
 
-COUNTER_SLUG_MAP = {
-    # Existing mappings
-    "edr": "edr-endpoint-detection-response",
-    "awareness": "awareness-training-plattform",
-    "inventory scanner": "asset-inventory-scanner",
-    "asset inventory scanner": "asset-inventory-scanner",
-    "privilege review": "privilege-review-audit",
-    "purple team": "purple-team-assessment",
-    "hinter dir, ein dreiköpfiger affe": "hinter-dir-ein-dreikoepfiger-affe",
-    "hinter dir, ein dreikopfiger affe": "hinter-dir-ein-dreikoepfiger-affe",
-    "hinter dir ein dreikopfiger affe": "hinter-dir-ein-dreikoepfiger-affe",
-    "kein backup, kein mitleid": "kein-backup-kein-mitleid",
-    "kein backup kein mitleid": "kein-backup-kein-mitleid",
-    "cyrem": "cyrem-krisenubung",
-    "mfa sei dank": "mfa-sei-dank",
-    "devsecop": "devsecop-pipeline",
-    "ich kümmere mich drum": "ich-kuemmere-mich-drum",
-    "ich kummere mich drum": "ich-kuemmere-mich-drum",
-    "keine": None,
-    # Tool cards that exist but were missing from map
-    "password auditor": "password-auditor",
-    "patch automation": "patch-automation",
-    "siem integration": "siem-integration",
-    "dns monitoring": "dns-monitoring-suite",
-    "backup integrity checker": "backup-integrity-checker",
-    "firewall optimizer": "firewall-rule-optimizer",
-    "network segmentation": "network-segmentation-manager",
-    # New tool cards added for these counters
-    "ad audit": "ad-audit-tool",
-    "access review": "access-review-platform",
-    "application whitelisting": "application-whitelisting",
-    "bitlocker policy": "bitlocker-policy-enforcer",
-    "change management": "change-management-system",
-    "credential manager": "credential-manager",
-    "dlp": "data-loss-prevention-dlp",
-    "endpoint protection": "endpoint-protection-suite",
-    "hardening guide": "hardening-guide",
-    "mfa enforcement": "mfa-enforcement-tool",
-    "pentest": "pentest-as-a-service",
-    "secret scanner": "secret-scanner",
-    "zero trust gateway": "zero-trust-gateway",
-    # Special mechanic counters (fallback to title matching)
-    "emergency-fund (falls vorhanden)": None,
+# Mapping of internal group names to human-readable names
+# These are the strings that will now appear in card footers as 'Konter: ...'
+COUNTER_GROUP_NAMES = {
+    "ENDPOINT_SEC": "Endpoint Security",
+    "LOG_ANALYSIS": "Log & Event Analysis",
+    "NETWORK_VIS": "Network Visibility",
+    "IAM": "Identity & Access Management",
+    "DATA_INTEGRITY": "Data & Backup Integrity",
+    "VULN_MGMT": "Vulnerability & Asset Management",
+    "AWARENESS": "Human Factor & Awareness",
+    "HARDENING": "Infrastructure Hardening",
+    "INCIDENT_RESP": "Incident Response & Forensics",
+    "DECEPTION": "Active Defense & Deception",
+}
+
+# Mapping of counter requirements (from card footers) to their assigned group
+# Now using the normalized group names
+COUNTER_REQUIREMENT_TO_GROUP = {
+    "endpoint security": "ENDPOINT_SEC",
+    "log & event analysis": "LOG_ANALYSIS",
+    "network visibility": "NETWORK_VIS",
+    "identity & access management": "IAM",
+    "data & backup integrity": "DATA_INTEGRITY",
+    "vulnerability & asset management": "VULN_MGMT",
+    "human factor & awareness": "AWARENESS",
+    "infrastructure hardening": "HARDENING",
+    "incident response & forensics": "INCIDENT_RESP",
+    "active defense & deception": "DECEPTION",
+    
+    # Fallbacks for any missed during migration
+    "edr": "ENDPOINT_SEC",
+    "siem integration": "LOG_ANALYSIS",
+    "network flow analyzer": "NETWORK_VIS",
+}
+
+# Mapping of card slugs to their counter group
+# Any card in this list can act as a counter for ANY requirement in that group
+CARD_TO_COUNTER_GROUP = {
+    "edr-endpoint-detection-response": "ENDPOINT_SEC",
+    "endpoint-protection-suite": "ENDPOINT_SEC",
+    
+    "siem-integration": "LOG_ANALYSIS",
+    "log-correlation-engine": "LOG_ANALYSIS",
+    "log-normalizer": "LOG_ANALYSIS",
+    
+    "network-flow-analyzer": "NETWORK_VIS",
+    "dns-monitoring-suite": "NETWORK_VIS",
+    "packet-capture-pcap": "NETWORK_VIS",
+    
+    "mfa-enforcement-tool": "IAM",
+    "ad-audit-tool": "IAM",
+    "privilege-review-audit": "IAM",
+    "access-review-platform": "IAM",
+    "credential-manager": "IAM",
+    "password-auditor": "IAM",
+    "mfa-sei-dank": "IAM",
+    
+    "backup-integrity-checker": "DATA_INTEGRITY",
+    "kein-backup-kein-mitleid": "DATA_INTEGRITY",
+    "data-loss-prevention-dlp": "DATA_INTEGRITY",
+    "secret-scanner": "DATA_INTEGRITY",
+    "bitlocker-policy-enforcer": "DATA_INTEGRITY",
+    
+    "asset-inventory-scanner": "VULN_MGMT",
+    "patch-automation": "VULN_MGMT",
+    "vulnerability-scanner": "VULN_MGMT",
+    
+    "awareness-training-plattform": "AWARENESS",
+    "defense_phishing_awareness_training": "AWARENESS",
+    "soc_defense_awareness_campaign": "AWARENESS",
+    "hinter-dir-ein-dreikoepfiger-affe": "AWARENESS",
+    
+    "hardening-guide": "HARDENING",
+    "firewall-rule-optimizer": "HARDENING",
+    "network-segmentation-manager": "HARDENING",
+    "zero-trust-gateway": "HARDENING",
+    "change-management-system": "HARDENING",
+    "devsecop-pipeline": "HARDENING",
+    "defense_network_segmentation": "HARDENING",
+    
+    "incident-response-playbooks": "INCIDENT_RESP",
+    "soar-plattform": "INCIDENT_RESP",
+    "memory-forensics-toolkit": "INCIDENT_RESP",
+    "cyrem-krisenubung": "INCIDENT_RESP",
+    "purple-team-assessment": "INCIDENT_RESP",
+    "ich-kuemmere-mich-drum": "INCIDENT_RESP",
+    
+    "honeypot-netzwerk": "DECEPTION",
+    "threat-intel-feed": "DECEPTION",
+    "deception-engine": "DECEPTION",
 }
 
 
 def parse_counter_from_footer(footer: str) -> Optional[str]:
-    """Extract counter name from card footer.
-
-    Examples:
-        'Konter: EDR' -> 'EDR'
-        'Konter: Purple Team' -> 'Purple Team'
-        'Konter: Keine' -> None
-        'Kosten: 10 Punkte' -> None
-    """
+    """Extract counter name from card footer."""
     if not footer:
         return None
 
@@ -71,33 +111,29 @@ def parse_counter_from_footer(footer: str) -> Optional[str]:
     return counter_name
 
 
-def get_counter_slug(counter_name: str) -> Optional[str]:
-    """Map a counter name to a tool card slug."""
-    return COUNTER_SLUG_MAP.get(counter_name.lower().strip())
+def get_counter_group(counter_name: str) -> Optional[str]:
+    """Map a counter name to a counter group."""
+    return COUNTER_REQUIREMENT_TO_GROUP.get(counter_name.lower().strip())
 
 
 def can_counter(player_hand: list[dict], counter_name: str) -> bool:
-    """Check if player has a card that matches the counter requirement.
-
-    Args:
-        player_hand: list of card dicts in player's hand
-        counter_name: the counter name from the card footer
-    """
+    """Check if player has a card that belongs to the same counter group."""
     if not counter_name:
         return False
 
-    slug = get_counter_slug(counter_name)
-    counter_lower = counter_name.lower().strip()
+    required_group = get_counter_group(counter_name)
+    if not required_group:
+        # Fallback to direct title match
+        counter_lower = counter_name.lower().strip()
+        for card in player_hand:
+            card_title = card.get("title", "").lower()
+            if counter_lower in card_title:
+                return True
+        return False
 
     for card in player_hand:
         card_slug = (card.get("slug") or card.get("id", "")).lower()
-        card_title = card.get("title", "").lower()
-
-        if slug and card_slug == slug:
-            return True
-        if counter_lower in card_title:
-            return True
-        if counter_lower in card_slug.replace("-", " "):
+        if CARD_TO_COUNTER_GROUP.get(card_slug) == required_group:
             return True
 
     return False
@@ -108,18 +144,18 @@ def find_counter_card(player_hand: list[dict], counter_name: str) -> Optional[di
     if not counter_name:
         return None
 
-    slug = get_counter_slug(counter_name)
-    counter_lower = counter_name.lower().strip()
+    required_group = get_counter_group(counter_name)
+    if not required_group:
+        counter_lower = counter_name.lower().strip()
+        for card in player_hand:
+            card_title = card.get("title", "").lower()
+            if counter_lower in card_title:
+                return card
+        return None
 
     for card in player_hand:
         card_slug = (card.get("slug") or card.get("id", "")).lower()
-        card_title = card.get("title", "").lower()
-
-        if slug and card_slug == slug:
-            return card
-        if counter_lower in card_title:
-            return card
-        if counter_lower in card_slug.replace("-", " "):
+        if CARD_TO_COUNTER_GROUP.get(card_slug) == required_group:
             return card
 
     return None

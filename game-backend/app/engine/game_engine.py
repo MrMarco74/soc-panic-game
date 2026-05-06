@@ -368,11 +368,27 @@ class GameEngine:
             if not gs or gs.phase == "GAME_OVER":
                 break
 
-            # Find bots who are not 'ready' for the next phase OR have pending actions (like dice rolls)
-            active_bots = [
-                ps for ps in gs.player_states 
-                if ps.player and ps.player.is_bot and (not ps.phase_ready or any(not pa.resolved for pa in gs.pending_actions if pa.data.get("played_by") == str(ps.player_id)))
-            ]
+            # Find bots who are not 'ready' for the next phase OR have pending actions (dice rolls, counter windows)
+            active_bots = []
+            for ps in gs.player_states:
+                if not ps.player or not ps.player.is_bot: continue
+                
+                can_act = False
+                # 1. Phase not ready
+                if not ps.phase_ready: can_act = True
+                
+                # 2. Pending dice roll for this bot
+                if any(not pa.resolved and pa.action_type == "dice_roll" and pa.data.get("played_by") == str(ps.player_id) for pa in gs.pending_actions):
+                    can_act = True
+                
+                # 3. Pending counter window (victim role reacts to attacker)
+                counter_pa = next((pa for pa in gs.pending_actions if pa.action_type == "counter_window" and not pa.resolved), None)
+                if counter_pa:
+                    attacker_id = counter_pa.data.get("played_by")
+                    if attacker_id != str(ps.player_id): # It's someone else's attack, so this bot might react
+                        can_act = True
+                
+                if can_act: active_bots.append(ps)
             
             if not active_bots:
                 break
@@ -405,9 +421,14 @@ class GameEngine:
                 if gs.phase in ("SETUP", "BUDGET", "EVENT", "CLEANUP"):
                     bots_who_can_act.append(bot_ps)
                 elif gs.phase == "ACTION":
-                    if sub_phase == "a" and is_soc: bots_who_can_act.append(bot_ps)
-                    elif sub_phase == "b" and is_apt: bots_who_can_act.append(bot_ps)
-                    elif sub_phase == "c" and is_soc: bots_who_can_act.append(bot_ps)
+                    # Check if there is a counter window open
+                    if counter_pa:
+                        attacker_id = counter_pa.data.get("played_by")
+                        if attacker_id != str(bot_ps.player_id): bots_who_can_act.append(bot_ps)
+                    else:
+                        if sub_phase == "a" and is_soc: bots_who_can_act.append(bot_ps)
+                        elif sub_phase == "b" and is_apt: bots_who_can_act.append(bot_ps)
+                        elif sub_phase == "c" and is_soc: bots_who_can_act.append(bot_ps)
             
             if not bots_who_can_act:
                 break
@@ -420,12 +441,20 @@ class GameEngine:
             bot_pending_dice = any(pa.data.get("played_by") == str(bot_ps.player_id) for pa in pending_dice_actions)
 
             # Prepare minimal state view for bot
+            # Check for counter window
+            counter_pa = next((pa for pa in gs.pending_actions if pa.action_type == "counter_window" and not pa.resolved), None)
+            
             gs_view = {
                 "phase": gs.phase,
                 "apt_target_stage": gs.apt_target_stage,
                 "apt_target_choices": gs.apt_target_choices,
                 "stats": gs.stats,
-                "pending_dice_roll": bot_pending_dice
+                "pending_dice_roll": bot_pending_dice,
+                "pending_counter": {
+                    "counter_name": counter_pa.data.get("counter_name"),
+                    "card_title": counter_pa.data.get("card", {}).get("title"),
+                    "is_my_turn": counter_pa.data.get("played_by") != str(bot_ps.player_id) # SOC reacts to APT
+                } if counter_pa else None
             }
             ps_view = {
                 "player_id": bot_ps.player_id,
@@ -457,6 +486,10 @@ class GameEngine:
                     import random
                     roll = random.randint(1, 6)
                     await self.resolve_dice(gs.id, roll, player_id=bot_ps.player_id)
+                elif action["type"] == "counter":
+                    await self.attempt_counter(gs.id, bot_ps.player_id, action["data"]["card_instance_id"])
+                elif action["type"] == "decline_counter":
+                    await self.decline_counter(gs.id)
                 else:
                     await self.advance_phase(gs.id, bot_ps.player_id)
                 
@@ -588,6 +621,14 @@ class GameEngine:
         })
         gs.stats = stats
         self._add_log(gs, "system", f"Runde {gs.round_number} – Budget-Phase", ["SOC", "APT", "GM", "CYREM"])
+        
+        # Refill hands for all players (New Mechanic)
+        for pgs in player_states:
+            if not pgs.player or pgs.player.is_bot: continue
+            drawn = await self.refill_hand(gs.id, pgs.player_id)
+            for card_item in drawn:
+                await manager.send_personal_event(pgs.player_id, "card_drawn", {"card": card_item})
+
         await self.db.flush()
 
     async def _calculate_player_income(self, pgs: PlayerGameState) -> tuple[int, list[dict], str]:
@@ -821,11 +862,31 @@ class GameEngine:
         else:
             self._add_log(gs, "system", f"{player.name} spielt {card_in_hand.get('title')}", ["SOC", "APT", "GM"])
 
+        result["is_hostile"] = self._is_action_hostile(card_in_hand, "APT" if (self._get_base_role(player.role) == "APT" or pgs.switched_to_apt) else "SOC")
+
         self._update_cards_played_stats(gs, player, pgs)
         await self._check_win_after_play(gs, player, pgs, result)
 
         await self.db.commit()
         return result
+
+    def _is_action_hostile(self, card: dict, actor_role: str) -> bool:
+        """Determine if a card action is 'hostile' to the opponent."""
+        category = card.get("category", "")
+        # APT tools are almost always hostile to SOC
+        if actor_role == "APT" and category == "APT_TOOLS":
+            return True
+        # SOC tools that damage APT, reveal APT cards, or have specific hostile effects
+        if actor_role == "SOC":
+            effects = card.get("effects", [])
+            for e in effects:
+                # Direct damage, reveal, or specific negative status effects
+                if e.get("target") == "APT" or e.get("type") in ("reveal", "negate_next", "skip_turn", "discard", "remove_card"):
+                    return True
+            # Also consider cards with 'Konter:' in footer as potentially hostile if played reactively
+            if "Konter:" in card.get("footer", ""):
+                return True
+        return False
 
     def _validate_play_requirements(self, gs: GameState, player: Player, pgs: PlayerGameState):
         stats = gs.stats or {}
@@ -931,6 +992,8 @@ class GameEngine:
         
         self._add_log(gs, "soc", f"SOC aktiviert verdeckte Karte: {card_to_activate.get('title')}", ["SOC", "APT", "GM", "CYREM"])
         
+        result["is_hostile"] = self._is_action_hostile(card_to_activate, "SOC")
+
         # Broadcast the revealed card to all players
         room = await self.db.get(Room, gs.room_id)
         if room:
@@ -939,6 +1002,7 @@ class GameEngine:
                 "card": card_to_activate
              })
         
+        await self._check_win_after_play(gs, player, pgs, result)
         await self.db.commit()
         return result
 
@@ -2063,6 +2127,48 @@ class GameEngine:
         card_id = remaining.pop(0)
         deck.card_ids = remaining
         return card_id
+
+    async def refill_hand(self, game_state_id: uuid.UUID, player_id: uuid.UUID) -> list[dict]:
+        """Automatically fill the player's hand with random cards until they have 7."""
+        gs = await self.db.get(GameState, game_state_id)
+        player = await self.db.get(Player, player_id)
+        pgs = await self._get_player_state(gs.id, player_id)
+        
+        if gs.phase not in ["BUDGET", "SHOP"]:
+             return [] # Only in these phases
+
+        is_apt = player.role == "APT" or pgs.switched_to_apt
+        
+        # Categories to draw from
+        apt_cats = ["APT_TOOLS", "INSIDER"]
+        soc_cats = ["DEFENSE", "TOOL"]
+        cats = apt_cats if is_apt else soc_cats
+        
+        drawn_cards = []
+        while len(pgs.hand) < self.settings.HAND_LIMIT:
+            cat = random.choice(cats)
+            deck = await self._get_deck(gs.id, cat)
+            if not deck.card_ids:
+                await self._recycle_played_cards(gs, deck, cat)
+                if not deck.card_ids:
+                    # Try other cat
+                    cat = cats[1] if cat == cats[0] else cats[0]
+                    deck = await self._get_deck(gs.id, cat)
+                    if not deck.card_ids:
+                        await self._recycle_played_cards(gs, deck, cat)
+                        if not deck.card_ids: break
+            
+            card_id = self._draw_from_deck(deck)
+            card = await self.db.get(Card, card_id)
+            if card:
+                card_item = self._card_to_hand_item(card)
+                pgs.hand = [*pgs.hand, card_item]
+                drawn_cards.append(card_item)
+        
+        if drawn_cards:
+             self._add_log(gs, "system", f"{player.name} hat {len(drawn_cards)} Karten gezogen.", ["SOC", "APT", "GM"])
+        
+        return drawn_cards
 
     async def _get_player_state(self, game_state_id: uuid.UUID, player_id: uuid.UUID) -> PlayerGameState:
         result = await self.db.execute(

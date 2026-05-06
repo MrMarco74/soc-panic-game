@@ -27,6 +27,12 @@ async def migrate():
         if not res.fetchone():
             logger.info("Adding column 'ai_difficulty' to 'rooms' table...")
             await conn.execute(text("ALTER TABLE rooms ADD COLUMN ai_difficulty VARCHAR;"))
+
+        # Check if effects column exists in cards table
+        res = await conn.execute(text("SELECT column_name FROM information_schema.columns WHERE table_name='cards' AND column_name='effects';"))
+        if not res.fetchone():
+            logger.info("Adding column 'effects' to 'cards' table...")
+            await conn.execute(text("ALTER TABLE cards ADD COLUMN effects JSONB DEFAULT '[]'::jsonb;"))
             
         logger.info("Migration completed successfully.")
 

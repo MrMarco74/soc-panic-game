@@ -213,6 +213,8 @@ class GameRenderer {
     this.timerSeconds = 180;
     this.timerRunning = false;
     this.timerInterval = null;
+    this.drawQueue = [];
+    this.isDrawing = false;
   }
 
   togglePanel(id) {
@@ -1565,13 +1567,19 @@ class GameRenderer {
 
     const textHtml = (card.text || []).join('<br>');
 
+    // Determine if this is hostile to the current player
+    const myRole = state && state.my_player ? state.my_player.role : null;
+    const isHostileToMe = data.is_hostile && data.player_role !== myRole;
+
     // Create notification element
     const notif = document.createElement('div');
     notif.className = `card-played-notif card-played-notif--${team}`;
+    if (isHostileToMe) notif.classList.add('card-played-notif--hostile');
+
     notif.innerHTML = `
       <div class="cpn-header">
-        <span class="cpn-icon">${isAPT ? '&#128128;' : '&#128737;'}</span>
-        <span class="cpn-title">${this._esc(data.player_name)} ${STRINGS.notifications.play_card}</span>
+        <span class="cpn-icon">${isHostileToMe ? '⚠️' : (isAPT ? '&#128128;' : '&#128737;')}</span>
+        <span class="cpn-title">${isHostileToMe ? 'GEFAHR: ' : ''}${this._esc(data.player_name)} ${STRINGS.notifications.play_card}</span>
       </div>
       <div class="cpn-card">
         <div class="cpn-card-category">${this._esc(card.category || '')}</div>
@@ -1579,7 +1587,10 @@ class GameRenderer {
         ${textHtml ? `<div class="cpn-card-text">${textHtml}</div>` : ''}
       </div>
       ${effectHtml}
-      <button class="cpn-dismiss cpn-dismiss--${team}">${STRINGS.notifications.dismiss}</button>
+      <div class="cpn-actions">
+        <button class="cpn-dismiss cpn-dismiss--${team}">${STRINGS.notifications.dismiss}</button>
+        ${isHostileToMe ? `<button class="cpn-counter-btn" onclick="window._selectCounterCard()">🛡️ Konter jetzt!</button>` : ''}
+      </div>
     `;
     document.body.appendChild(notif);
 
@@ -1591,6 +1602,79 @@ class GameRenderer {
       notif.classList.remove('active');
       setTimeout(() => notif.remove(), 400);
     });
+  }
+
+  renderCardDrawnNotification(card) {
+    if (!card) return;
+    this.drawQueue.push(card);
+    if (!this.isDrawing) {
+      this._processDrawQueue();
+    }
+  }
+
+  _processDrawQueue() {
+    if (this.drawQueue.length === 0) {
+      this.isDrawing = false;
+      return;
+    }
+    this.isDrawing = true;
+    const card = this.drawQueue.shift();
+    this._showDrawOverlay(card);
+  }
+
+  _showDrawOverlay(card) {
+    if (window.gameSounds) window.gameSounds.play('notification');
+    
+    const overlay = document.createElement('div');
+    overlay.className = 'draw-overlay';
+    overlay.innerHTML = `
+      <div class="draw-overlay-content">
+        <div class="draw-title">NEUE KARTE GEZOGEN!</div>
+        <div class="draw-card-container">
+           ${this._renderFullCard(card)}
+        </div>
+        <button class="draw-confirm-btn">ZUM HANDBLATT HINZUFÜGEN</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    overlay.querySelector('.draw-confirm-btn').onclick = () => {
+      overlay.classList.remove('active');
+      setTimeout(() => {
+        overlay.remove();
+        this._processDrawQueue();
+      }, 400);
+    };
+  }
+
+  _renderFullCard(card) {
+     const textHtml = (card.text || []).map(t => `<p>${this._esc(t)}</p>`).join('');
+     const color = this._getCategoryColor(card.category);
+     return `
+       <div class="card card--full" style="border-color: ${color}; box-shadow: 0 0 30px ${color}44">
+         <div class="card-content">
+           <div class="card-category" style="color: ${color}">${this._esc(card.category)}</div>
+           <div class="card-title">${this._esc(card.title)}</div>
+           <div class="card-body">${textHtml}</div>
+           <div class="card-footer">${this._esc(card.footer || '')}</div>
+         </div>
+       </div>
+     `;
+  }
+
+  _getCategoryColor(cat) {
+    const colors = {
+      'DEFENSE': '#6bcf63',
+      'TOOL': '#1a1aff',
+      'EVENT': '#f45b5b',
+      'INSIDER': '#f2c94c',
+      'MANAGEMENT': '#9ef014',
+      'APT_TOOLS': '#ff4b81',
+      'APT_TARGET': '#ffdf6b'
+    };
+    return colors[cat] || '#ffffff';
   }
 
   // ── PRIVATE HELPERS ────────────────────────────

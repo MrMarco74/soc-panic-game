@@ -103,6 +103,10 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
         }
         break;
 
+      case 'card_drawn':
+        renderer.renderCardDrawnNotification(msg.data.card);
+        break;
+
       case 'error':
         showError(msg.data.message || 'Unbekannter Fehler');
         break;

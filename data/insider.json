@@ -6,10 +6,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein l\u00e4ngst abgeschriebener Account ist noch aktiv \u2013 mit Admin-Rechten.",
-      "Effekt: SOC verliert 5 Punkte und muss die n\u00e4chste Toolkarte abwerfen."
+      "Ein längst abgeschriebener Account ist noch aktiv – mit Admin-Rechten.",
+      "Effekt: SOC verliert 5 Punkte und muss die nächste Toolkarte abwerfen."
     ],
-    "footer": "Konter: EDR",
+    "footer": "Konter: Endpoint Security",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -19,8 +19,17 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -5},
-      {"type": "discard", "target": "SOC", "card_type": "TOOL", "count": 1}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      },
+      {
+        "type": "discard",
+        "target": "SOC",
+        "card_type": "TOOL",
+        "count": 1
+      }
     ]
   },
   {
@@ -30,10 +39,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein Kollege bildet sich mittels Heimatfilmen weiter, was zu Beschwerden seiner Kolleginnen f\u00fchrt, welche sich \u00fcber die Frage aufregen \"wieso liegt hier Stroh?\".",
-      "Durch die Vielzahl der Ausgel\u00f6sten Incidents wird das SOC behindert, was die Kosten der n\u00e4chsten Karte verdoppeln wird."
+      "Ein Kollege bildet sich mittels Heimatfilmen weiter, was zu Beschwerden seiner Kolleginnen führt, welche sich über die Frage aufregen \"wieso liegt hier Stroh?\".",
+      "Durch die Vielzahl der Ausgelösten Incidents wird das SOC behindert, was die Kosten der nächsten Karte verdoppeln wird."
     ],
-    "footer": "Konter: EDR",
+    "footer": "Konter: Endpoint Security",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -43,20 +52,23 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "cost_multiplier", "factor": 2.0}
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
     ]
   },
   {
     "id": "insider_kollege_oeffnet_mail",
     "category": "INSIDER",
-    "title": "Kollege \u00f6ffnet verd\u00e4chtige Mail",
+    "title": "Kollege öffnet verdächtige Mail",
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Nat\u00fcrlich klickt wieder jemand auf den Anhang namens 'Rechnung123.zip'.",
-      "Effekt: SOC verliert 3 Punkte; APT erh\u00e4lt +2 Punkte."
+      "Natürlich klickt wieder jemand auf den Anhang namens 'Rechnung123.zip'.",
+      "Effekt: SOC verliert 3 Punkte; APT erhält +2 Punkte."
     ],
-    "footer": "Konter: Awareness",
+    "footer": "Konter: Human Factor & Awareness",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -66,21 +78,29 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -3},
-      {"type": "point_change", "target": "APT", "amount": 2}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      },
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 2
+      }
     ]
   },
   {
     "id": "insider_shadow_it",
     "category": "INSIDER",
-    "title": "Shadow IT Ger\u00e4t",
+    "title": "Shadow IT Gerät",
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein privater Router wird im B\u00fcro angeschlossen \u2013 'f\u00fcr besseres WLAN'.",
-      "Effekt: Deckt die n\u00e4chste APT-Karte automatisch auf."
+      "Ein privater Router wird im Büro angeschlossen – 'für besseres WLAN'.",
+      "Effekt: Deckt die nächste APT-Karte automatisch auf."
     ],
-    "footer": "Konter: Inventory Scanner",
+    "footer": "Konter: Vulnerability & Asset Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -90,7 +110,10 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "reveal", "target": "APT"}
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
     ]
   },
   {
@@ -100,10 +123,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein Mitarbeiter teilt Passw\u00f6rter \u00fcber einen ungesicherten Chat.",
+      "Ein Mitarbeiter teilt Passwörter über einen ungesicherten Chat.",
       "Effekt: SOC verliert 6 Punkte."
     ],
-    "footer": "Konter: Password Auditor",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -113,7 +136,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -6}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
     ]
   },
   {
@@ -123,10 +150,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Eine kleine Regel \u2013 ein gro\u00dfes Loch.",
+      "Eine kleine Regel – ein großes Loch.",
       "Effekt: APT kann sofort eine zweite Karte spielen."
     ],
-    "footer": "Konter: Firewall Optimizer",
+    "footer": "Konter: Infrastructure Hardening",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -136,7 +163,10 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "extra_play", "target": "APT"}
+      {
+        "type": "extra_play",
+        "target": "APT"
+      }
     ]
   },
   {
@@ -146,7 +176,7 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Der Port war 'nur ganz kurz' offen \u2013 niemand wei\u00df wof\u00fcr.",
+      "Der Port war 'nur ganz kurz' offen – niemand weiß wofür.",
       "Effekt: SOC verliert 4 Punkte."
     ],
     "footer": "Konter: Pentest",
@@ -159,7 +189,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -4}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
     ]
   },
   {
@@ -169,10 +203,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein USB-Stick und eine K\u00fcndigung \u2013 keine gute Kombination.",
+      "Ein USB-Stick und eine Kündigung – keine gute Kombination.",
       "Effekt: Ziehe eine weitere Insider/Bug-Karte."
     ],
-    "footer": "Konter: DLP",
+    "footer": "Konter: Data & Backup Integrity",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -182,7 +216,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "draw_card", "count": 1, "from": "INSIDER"}
+      {
+        "type": "draw_card",
+        "count": 1,
+        "from": "INSIDER"
+      }
     ]
   },
   {
@@ -192,10 +230,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Pl\u00f6tzlich funktioniert nichts mehr \u2013 au\u00dfer der APT mit frischem Zugang.",
+      "Plötzlich funktioniert nichts mehr – außer der APT mit frischem Zugang.",
       "Effekt: SOC verliert 7 Punkte."
     ],
-    "footer": "Konter: Patch Automation",
+    "footer": "Konter: Vulnerability & Asset Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -205,7 +243,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -7}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -7
+      }
     ]
   },
   {
@@ -216,9 +258,9 @@
     "cost": 0,
     "text": [
       "Jeder im Unternehmen kann die Finanzdatenbank sehen. Ups.",
-      "Effekt: APT erh\u00e4lt +4 Punkte."
+      "Effekt: APT erhält +4 Punkte."
     ],
-    "footer": "Konter: Access Review",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -228,7 +270,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "APT", "amount": 4}
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 4
+      }
     ]
   },
   {
@@ -238,10 +284,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "\"Weil es stabil l\u00e4uft.\"",
+      "\"Weil es stabil läuft.\"",
       "Effekt: SOC verliert 5 Punkte."
     ],
-    "footer": "Konter: Patch Automation",
+    "footer": "Konter: Vulnerability & Asset Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -251,7 +297,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -5}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
     ]
   },
   {
@@ -261,10 +311,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein \u00dcberbleibsel aus alten Zeiten \u2013 perfekt f\u00fcr Angreifer.",
+      "Ein Überbleibsel aus alten Zeiten – perfekt für Angreifer.",
       "Effekt: SOC verliert 4 Punkte."
     ],
-    "footer": "Konter: Hardening Guide",
+    "footer": "Konter: Infrastructure Hardening",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -274,7 +324,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -4}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -4
+      }
     ]
   },
   {
@@ -284,10 +338,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Offene Sessions sind ein Traum f\u00fcr jeden Angreifer.",
-      "Effekt: APT erh\u00e4lt +3 Punkte."
+      "Offene Sessions sind ein Traum für jeden Angreifer.",
+      "Effekt: APT erhält +3 Punkte."
     ],
-    "footer": "Konter: MFA Enforcement",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -297,7 +351,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "APT", "amount": 3}
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 3
+      }
     ]
   },
   {
@@ -307,10 +365,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein kompletter Code-Stand \u00f6ffentlich zug\u00e4nglich \u2013 inklusive Secrets.",
+      "Ein kompletter Code-Stand öffentlich zugänglich – inklusive Secrets.",
       "Effekt: SOC verliert 5 Punkte."
     ],
-    "footer": "Konter: Secret Scanner",
+    "footer": "Konter: Data & Backup Integrity",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -320,7 +378,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -5}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
     ]
   },
   {
@@ -330,8 +392,8 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Die 'super n\u00fctzliche Toolbar' war leider Malware.",
-      "Effekt: Ziehe eine zus\u00e4tzliche Bug-Karte."
+      "Die 'super nützliche Toolbar' war leider Malware.",
+      "Effekt: Ziehe eine zusätzliche Bug-Karte."
     ],
     "footer": "Konter: Application Whitelisting",
     "card_type": "INSIDER",
@@ -343,7 +405,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "draw_card", "count": 1, "from": "INSIDER"}
+      {
+        "type": "draw_card",
+        "count": 1,
+        "from": "INSIDER"
+      }
     ]
   },
   {
@@ -353,10 +419,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Eine mysteri\u00f6se AD-Gruppe besitzt volle Rechte \u2013 niemand wei\u00df warum.",
+      "Eine mysteriöse AD-Gruppe besitzt volle Rechte – niemand weiß warum.",
       "Effekt: SOC verliert 3 Punkte."
     ],
-    "footer": "Konter: AD Audit",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -366,7 +432,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -3}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
     ]
   },
   {
@@ -376,10 +446,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Backups wurden zwar durchgef\u00fchrt, aber nie \u00fcberpr\u00fcft.",
-      "Effekt: N\u00e4chste APT Target wirkt doppelt."
+      "Backups wurden zwar durchgeführt, aber nie überprüft.",
+      "Effekt: Nächste APT Target wirkt doppelt."
     ],
-    "footer": "Konter: Backup Integrity Checker",
+    "footer": "Konter: Data & Backup Integrity",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -389,7 +459,10 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "cost_multiplier", "factor": 2.0}
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
     ]
   },
   {
@@ -402,7 +475,7 @@
       "Ein offener Port bringt die APT strahlend ins Netzwerk.",
       "Effekt: SOC verliert 6 Punkte."
     ],
-    "footer": "Konter: Zero Trust Gateway",
+    "footer": "Konter: Infrastructure Hardening",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -412,20 +485,24 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -6}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -6
+      }
     ]
   },
   {
     "id": "insider_druckserver_kontrolle",
     "category": "INSIDER",
-    "title": "Druckserver au\u00dfer Kontrolle",
+    "title": "Druckserver außer Kontrolle",
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein alter Druckserver \u00f6ffnet unerwartet neue T\u00fcren.",
-      "Effekt: APT erh\u00e4lt +3 Punkte."
+      "Ein alter Druckserver öffnet unerwartet neue Türen.",
+      "Effekt: APT erhält +3 Punkte."
     ],
-    "footer": "Konter: Network Segmentation",
+    "footer": "Konter: Infrastructure Hardening",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -435,7 +512,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "APT", "amount": 3}
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 3
+      }
     ]
   },
   {
@@ -445,10 +526,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "\"Wir sind doch intern!\" \u2013 ber\u00fchmte letzte Worte.",
+      "\"Wir sind doch intern!\" – berühmte letzte Worte.",
       "Effekt: SOC verliert 7 Punkte."
     ],
-    "footer": "Konter: Credential Manager",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -458,7 +539,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -7}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -7
+      }
     ]
   },
   {
@@ -468,10 +553,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "\"Tempor\u00e4r\" deaktivierte Alarme \u2013 seit 6 Monaten.",
-      "Effekt: N\u00e4chster Event/Glitch doppelt."
+      "\"Temporär\" deaktivierte Alarme – seit 6 Monaten.",
+      "Effekt: Nächster Event/Glitch doppelt."
     ],
-    "footer": "Konter: SIEM Integration",
+    "footer": "Konter: Log & Event Analysis",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -481,7 +566,10 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "cost_multiplier", "factor": 2.0}
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
     ]
   },
   {
@@ -492,9 +580,9 @@
     "cost": 0,
     "text": [
       "Ein Dienstaccount hat mehr Rechte als dein SOC-Lead.",
-      "Effekt: APT erh\u00e4lt +6 Punkte."
+      "Effekt: APT erhält +6 Punkte."
     ],
-    "footer": "Konter: Privilege Review",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -504,20 +592,24 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "APT", "amount": 6}
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 6
+      }
     ]
   },
   {
     "id": "insider_ungetestete_aenderung",
     "category": "INSIDER",
-    "title": "Ungetestete \u00c4nderung im Produktivsystem",
+    "title": "Ungetestete Änderung im Produktivsystem",
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Eine \u00c4nderung ging live \u2013 ohne Test.",
+      "Eine Änderung ging live – ohne Test.",
       "Effekt: SOC verliert 5 Punkte."
     ],
-    "footer": "Konter: Change Management",
+    "footer": "Konter: Infrastructure Hardening",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -527,20 +619,24 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -5}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
     ]
   },
   {
     "id": "insider_bitlocker_off",
     "category": "INSIDER",
-    "title": "Festplatten Verschl\u00fcsselung deaktiviert",
+    "title": "Festplatten Verschlüsselung deaktiviert",
     "icon": "insider.png",
     "cost": 0,
     "text": [
       "\"Wegen Performance\" deaktiviert.",
-      "Effekt: N\u00e4chster Datenverlust-Event +5 Punkte Schaden."
+      "Effekt: Nächster Datenverlust-Event +5 Punkte Schaden."
     ],
-    "footer": "Konter: BitLocker Policy",
+    "footer": "Konter: Data & Backup Integrity",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -550,7 +646,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "damage_bonus", "amount": 5, "trigger": "data_loss"}
+      {
+        "type": "damage_bonus",
+        "amount": 5,
+        "trigger": "data_loss"
+      }
     ]
   },
   {
@@ -560,10 +660,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein Server ohne AV \u2013 der APT bedankt sich.",
+      "Ein Server ohne AV – der APT bedankt sich.",
       "Effekt: SOC verliert 3 Punkte."
     ],
-    "footer": "Konter: Endpoint Protection",
+    "footer": "Konter: Endpoint Security",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -573,20 +673,24 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -3}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
     ]
   },
   {
     "id": "insider_mfa_nur_fuer_manche",
     "category": "INSIDER",
-    "title": "MFA nur f\u00fcr manche",
+    "title": "MFA nur für manche",
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Einige Benutzer haben kein MFA \u2013 rat mal, wen der Angreifer w\u00e4hlt.",
-      "Effekt: APT erh\u00e4lt +4 Punkte."
+      "Einige Benutzer haben kein MFA – rat mal, wen der Angreifer wählt.",
+      "Effekt: APT erhält +4 Punkte."
     ],
-    "footer": "Konter: MFA Enforcement",
+    "footer": "Konter: Identity & Access Management",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -596,7 +700,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "APT", "amount": 4}
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 4
+      }
     ]
   },
   {
@@ -606,10 +714,10 @@
     "icon": "insider.png",
     "cost": 0,
     "text": [
-      "Ein Copy-Paste-Fehler leitet Traffic um \u2013 wohin auch immer.",
+      "Ein Copy-Paste-Fehler leitet Traffic um – wohin auch immer.",
       "Effekt: SOC verliert 3 Punkte."
     ],
-    "footer": "Konter: DNS Monitoring",
+    "footer": "Konter: Network Visibility",
     "card_type": "INSIDER",
     "effect_type": null,
     "effect_value": null,
@@ -619,7 +727,11 @@
     "rarity": null,
     "is_free_card": true,
     "effects": [
-      {"type": "point_change", "target": "SOC", "amount": -3}
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
     ]
   }
 ]

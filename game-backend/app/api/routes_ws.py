@@ -213,6 +213,8 @@ async def _handle_message(
         elif msg_type == "buy_card":
             category = msg_data.get("category")
             card = await engine.buy_card(gs.id, pid, category)
+            # Send personal event for animation
+            await manager.send_personal_event(pid, "card_drawn", {"card": card})
             result = {"card": card}
             if card.get("game_over"):
                 result["game_over"] = card["game_over"]
@@ -230,6 +232,7 @@ async def _handle_message(
                     "player_role": "APT" if player.role == "APT_LLM" else ("SOC" if player.role == "SOC_LLM" else player.role),
                     "card": card,
                     "effects": result.get("effects", []),
+                    "is_hostile": result.get("is_hostile", False),
                 })
             return result
 

@@ -1,0 +1,1972 @@
+[
+  {
+    "id": "exp_ep_v1",
+    "slug": "process-hollowing",
+    "title": "Process Hollowing",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Injeziert Code in einen legitimen Prozess.",
+      "Effekt: +12 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_v2",
+    "slug": "ransomware-crypto",
+    "title": "Ransomware Encryption",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Verschlüsselt lokale Dateien.",
+      "Effekt: SOC verliert 10 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_c1",
+    "slug": "edr-ai-behavioral",
+    "title": "AI Behavioral EDR",
+    "category": "TOOL",
+    "icon": "shield.png",
+    "text": [
+      "Erkennt bösartige Prozessmuster.",
+      "Konter gegen: Endpoint Security Angriffe."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v1",
+    "slug": "log-wiper",
+    "title": "Log Wiper Malware",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Löscht Spuren im Event Log.",
+      "Effekt: Verhindert nächste SOC-Karten-Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "DEFENSE"
+      }
+    ]
+  },
+  {
+    "id": "exp_log_c1",
+    "slug": "immutable-syslog",
+    "title": "Immutable Syslog Server",
+    "category": "TOOL",
+    "icon": "log.png",
+    "text": [
+      "Logs können nicht nachträglich verändert werden.",
+      "SOC erhält +5 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_net_v1",
+    "slug": "dns-tunneling",
+    "title": "DNS Tunneling C2",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Kommuniziert über DNS-Anfragen.",
+      "Effekt: +8 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_net_c1",
+    "slug": "zeek-network-monitor",
+    "title": "Zeek Network Monitor",
+    "category": "TOOL",
+    "icon": "network.png",
+    "text": [
+      "Analysiert Protokoll-Metadaten.",
+      "Konter gegen: Network Visibility Angriffe."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v1",
+    "slug": "pass-the-hash",
+    "title": "Pass-the-Hash Attack",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Nutzt NTLM-Hashes zur Authentifizierung.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_c1",
+    "slug": "fido2-keys",
+    "title": "FIDO2 Hardware Keys",
+    "category": "TOOL",
+    "icon": "key.png",
+    "text": [
+      "Physische Absicherung der Logins.",
+      "Verhindert nächste IAM-Angriffe."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "prevent_card",
+        "card_type": "INSIDER"
+      }
+    ]
+  },
+  {
+    "id": "exp_data_v1",
+    "slug": "data-exfiltration",
+    "title": "Data Exfiltration Script",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Stiehlt vertrauliche Dokumente.",
+      "Effekt: SOC verliert 15 Punkte."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -15
+      }
+    ]
+  },
+  {
+    "id": "exp_data_c1",
+    "slug": "dlp-appliance",
+    "title": "DLP Appliance",
+    "category": "TOOL",
+    "icon": "lock.png",
+    "text": [
+      "Blockiert den Abfluss von Geheimnissen.",
+      "Konter gegen: Data & Backup Integrity Angriffe."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v1",
+    "slug": "zero-day-exploit",
+    "title": "Zero-Day Exploit",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Nutzt eine unbekannte Schwachstelle.",
+      "Effekt: +25 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 40,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 25
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_c1",
+    "slug": "vuln-scanner-pro",
+    "title": "Vulnerability Scanner Pro",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Findet Schwachstellen vor dem Angreifer.",
+      "SOC erhält +8 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_v1",
+    "slug": "spear-phishing",
+    "title": "Spear Phishing Campaign",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Gezielte Täuschung von Mitarbeitern.",
+      "Effekt: SOC verliert 8 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_c1",
+    "slug": "security-champion",
+    "title": "Security Champion Program",
+    "category": "TOOL",
+    "icon": "user.png",
+    "text": [
+      "Multiplikatoren in den Teams stärken die Awareness.",
+      "SOC erhält +6 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v1",
+    "slug": "config-tampering",
+    "title": "Configuration Tampering",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Deaktiviert Sicherheitsfeatures.",
+      "Effekt: Nächste SOC-Karten-Kosten x2."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_c1",
+    "slug": "hardened-baseline",
+    "title": "Hardened OS Baseline",
+    "category": "TOOL",
+    "icon": "chip.png",
+    "text": [
+      "Deaktiviert unnötige Dienste.",
+      "Reduziert erlittenen Schaden um 5."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_v1",
+    "slug": "anti-forensics-rootkit",
+    "title": "Anti-Forensics Rootkit",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Versteckt Dateien vor der Forensik.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_c1",
+    "slug": "ir-playbooks-auto",
+    "title": "Automated IR Playbooks",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Reagiert in Sekunden auf Incidents.",
+      "Deckt APT-Karten auf."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v1",
+    "slug": "honey-token-bypass",
+    "title": "Honey-Token Bypass",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Erkennt und umgeht Deception-Elemente.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_c1",
+    "slug": "decoy-network",
+    "title": "Decoy Network (Shadow Infrastructure)",
+    "category": "TOOL",
+    "icon": "bug.png",
+    "text": [
+      "Bietet dem Angreifer falsche Ziele an.",
+      "Deckt APT auf."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 16,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_v3",
+    "slug": "amsi-bypass",
+    "title": "AMSI Bypass Technique",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Umgeht das Antimalware Scan Interface.",
+      "Effekt: +8 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v2",
+    "slug": "log-bomb",
+    "title": "Log Bomb (Denial of Visibility)",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Flutet das SIEM mit Junk-Events.",
+      "Effekt: Nächste SOC-Karten-Kosten x2."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "exp_net_v2",
+    "slug": "ssh-tunneling",
+    "title": "SSH Tunneling",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Tunnelt Traffic durch verschlüsselte Verbindungen.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v2",
+    "slug": "brute-force-spraying",
+    "title": "Password Spraying",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Probiert gängige Passwörter bei vielen Accounts.",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "exp_data_v2",
+    "slug": "db-dump",
+    "title": "Database Dump",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Extrahiert die komplette Kundendatenbank.",
+      "Effekt: SOC verliert 20 Punkte."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 30,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -20
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v2",
+    "slug": "web-shell",
+    "title": "Web Shell Injection",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Installiert eine persistente Hintertür auf dem Webserver.",
+      "Effekt: +15 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_v2",
+    "slug": "baiting-usb",
+    "title": "Baiting (Leftover USB)",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Ein präparierter USB-Stick auf dem Parkplatz.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v2",
+    "slug": "shadow-it",
+    "title": "Shadow IT Server",
+    "category": "EVENT",
+    "icon": "skull.png",
+    "text": [
+      "Ein vergessener Server ohne Updates.",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_v2",
+    "slug": "timestomping",
+    "title": "Timestomping",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Manipuliert Dateizeitstempel zur Täuschung.",
+      "Effekt: +5 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 6,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v2",
+    "slug": "decoy-scan",
+    "title": "Decoy Scanning",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Scannt das Netzwerk mit gefälschten IPs.",
+      "Effekt: +5 Punkte."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_c2",
+    "slug": "sandboxing-service",
+    "title": "Automated Malware Sandboxing",
+    "category": "TOOL",
+    "icon": "shield.png",
+    "text": [
+      "Führt verdächtige Dateien in isolierter Umgebung aus.",
+      "Konter gegen: Endpoint Security Angriffe."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_log_c2",
+    "slug": "ueba-engine",
+    "title": "UEBA Engine (User Entity Behavior)",
+    "category": "TOOL",
+    "icon": "log.png",
+    "text": [
+      "Erkennt abweichendes Nutzerverhalten.",
+      "SOC erhält +7 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 7
+      }
+    ]
+  },
+  {
+    "id": "exp_net_c2",
+    "slug": "netflow-aggregator",
+    "title": "NetFlow Aggregator",
+    "category": "TOOL",
+    "icon": "network.png",
+    "text": [
+      "Sammelt und visualisiert IP-Datenströme.",
+      "Konter gegen: Network Visibility Angriffe."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_c2",
+    "slug": "privileged-access-mgmt",
+    "title": "Privileged Access Management (PAM)",
+    "category": "TOOL",
+    "icon": "key.png",
+    "text": [
+      "Sichert Admin-Accounts mit Just-in-Time Access.",
+      "Verhindert nächste Insider-Karte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 16,
+    "effects": [
+      {
+        "type": "prevent_card",
+        "card_type": "INSIDER"
+      }
+    ]
+  },
+  {
+    "id": "exp_data_c2",
+    "slug": "cloud-casb",
+    "title": "Cloud CASB (Access Security Broker)",
+    "category": "TOOL",
+    "icon": "lock.png",
+    "text": [
+      "Überwacht Datenflüsse in Cloud-Services.",
+      "Konter gegen: Data & Backup Integrity Angriffe."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_c2",
+    "slug": "sbom-analyzer",
+    "title": "SBOM Analyzer",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Prüft Software-Bestandteile auf bekannte Lücken.",
+      "SOC erhält +5 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 9,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_c2",
+    "slug": "phishing-button",
+    "title": "One-Click Phishing Report",
+    "category": "TOOL",
+    "icon": "user.png",
+    "text": [
+      "Mitarbeiter können verdächtige Mails sofort melden.",
+      "SOC erhält +4 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 6,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_c2",
+    "slug": "microsegmentation",
+    "title": "Microsegmentation Gateway",
+    "category": "TOOL",
+    "icon": "chip.png",
+    "text": [
+      "Isoliert Workloads voneinander.",
+      "Reduziert erlittenen Schaden um 7."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 7
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_c2",
+    "slug": "memory-dump-tool",
+    "title": "Memory Dump & Analysis Tool",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Sichert flüchtigen Speicher zur Analyse.",
+      "Deckt APT-Karten auf."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_c2",
+    "slug": "canary-tokens",
+    "title": "Canary Tokens (Web & PDF)",
+    "category": "TOOL",
+    "icon": "bug.png",
+    "text": [
+      "Stille Alarme bei Zugriff auf Köder-Dateien.",
+      "Deckt APT auf."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_v4",
+    "slug": "fileless-powershell",
+    "title": "Fileless PowerShell Attack",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Führt Skripte direkt im Arbeitsspeicher aus.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v3",
+    "slug": "event-log-flood",
+    "title": "SIEM Event Flooding",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Überlastet die Log-Korrelation.",
+      "Effekt: SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "exp_net_v3",
+    "slug": "protocol-obfuscation",
+    "title": "Protocol Obfuscation",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Verdeckt Traffic als HTTPS oder HTTP/2.",
+      "Effekt: +12 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v3",
+    "slug": "golden-ticket",
+    "title": "Kerberos Golden Ticket",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Erstellt ein zeitlich unbegrenztes Admin-Ticket.",
+      "Effekt: Nächste Insider-Karte ist kostenlos."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 30,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "exp_data_v3",
+    "slug": "database-poisoning",
+    "title": "Database Poisoning",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Manipuliert Datenbestände unbemerkt.",
+      "Effekt: SOC verliert 10 Punkte."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 22,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v3",
+    "slug": "rce-exploit-server",
+    "title": "RCE Exploit on Legacy Server",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Remote Code Execution auf Altsystem.",
+      "Effekt: +20 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 20
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_v3",
+    "slug": "vishing-call",
+    "title": "Vishing (Voice Phishing)",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Täuscht Mitarbeiter am Telefon.",
+      "Effekt: SOC verliert 7 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -7
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v3",
+    "slug": "firewall-bypass",
+    "title": "Firewall Rule Bypass",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Findet Lücken im Regelwerk.",
+      "Effekt: +10 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_v3",
+    "slug": "artifact-deletion",
+    "title": "Forensic Artifact Deletion",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Löscht Pre-Fetch und Registry-Spuren.",
+      "Effekt: +8 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v3",
+    "slug": "sandbox-detection",
+    "title": "Sandbox Detection Routine",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Stoppt die Ausführung bei Analyse-Verdacht.",
+      "Effekt: Karte kann nicht gekontert werden."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_v5",
+    "slug": "bootkit",
+    "title": "UEFI Bootkit",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Infiziert den Boot-Prozess.",
+      "+15 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_c3",
+    "slug": "hids",
+    "title": "Host-IDS",
+    "category": "TOOL",
+    "icon": "shield.png",
+    "text": [
+      "Überwacht System-Calls.",
+      "Negiert APT_TOOLS."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_c4",
+    "slug": "sysmon",
+    "title": "Advanced Sysmon Configuration",
+    "category": "TOOL",
+    "icon": "shield.png",
+    "text": [
+      "Detaillierte Prozesslogs.",
+      "SOC +5 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v4",
+    "slug": "log-sampling-bypass",
+    "title": "Log Sampling Bypass",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Nutzt Lücken im Sampling.",
+      "+10 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v5",
+    "slug": "siem-dos",
+    "title": "SIEM DoS",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Überlastet die SIEM-CPU.",
+      "SOC verliert 8 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ]
+  },
+  {
+    "id": "exp_log_c3",
+    "slug": "log-aggregator",
+    "title": "Central Log Aggregator",
+    "category": "TOOL",
+    "icon": "log.png",
+    "text": [
+      "Bündelt alle Streams.",
+      "SOC +4 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 7,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 4
+      }
+    ]
+  },
+  {
+    "id": "exp_net_v4",
+    "slug": "steganography-c2",
+    "title": "Steganographic C2",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Versteckt Befehle in Bildern.",
+      "+12 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 16,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_net_c3",
+    "slug": "tls-decrypt",
+    "title": "TLS Decryption Proxy",
+    "category": "TOOL",
+    "icon": "network.png",
+    "text": [
+      "Blickt in verschlüsselten Traffic.",
+      "Negiert APT_TOOLS."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_net_c4",
+    "slug": "darktrace-ai",
+    "title": "Autonomous Network AI",
+    "category": "TOOL",
+    "icon": "network.png",
+    "text": [
+      "Lernt normalen Traffic.",
+      "SOC +10 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v4",
+    "slug": "mfa-fatigue",
+    "title": "MFA Fatigue Attack",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Spamt den User mit MFA-Requests.",
+      "+8 Punkte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v5",
+    "slug": "session-hijack",
+    "title": "Session Hijacking",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Stiehlt Browser-Cookies.",
+      "SOC verliert 10 Punkte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_c3",
+    "slug": "conditional-access",
+    "title": "Conditional Access Policies",
+    "category": "TOOL",
+    "icon": "key.png",
+    "text": [
+      "Prüft Standort und Gerät.",
+      "Verhindert Insider."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "prevent_card",
+        "card_type": "INSIDER"
+      }
+    ]
+  },
+  {
+    "id": "exp_data_v4",
+    "slug": "ransomware-exfil",
+    "title": "Double Extortion Ransomware",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Verschlüsselt UND stiehlt Daten.",
+      "SOC verliert 15 Punkte."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -15
+      }
+    ]
+  },
+  {
+    "id": "exp_data_c3",
+    "slug": "data-classification",
+    "title": "Data Classification Suite",
+    "category": "TOOL",
+    "icon": "lock.png",
+    "text": [
+      "Markiert sensible Daten.",
+      "Reduziert Schaden um 10."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_data_c4",
+    "slug": "air-gapped-backup",
+    "title": "Air-Gapped Tape Backup",
+    "category": "TOOL",
+    "icon": "lock.png",
+    "text": [
+      "Physisch getrennte Sicherung.",
+      "Schützt vor Totalverlust."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "damage_immunity"
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v4",
+    "slug": "supply-chain-attack",
+    "title": "Supply Chain Compromise",
+    "category": "EVENT",
+    "icon": "skull.png",
+    "text": [
+      "Infiziert eine genutzte Library.",
+      "+20 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 35,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 20
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v5",
+    "slug": "zero-day-sql",
+    "title": "Zero-Day SQL Injection",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Lücke in der Haupt-App.",
+      "SOC verliert 12 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -12
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_c3",
+    "slug": "sast-dast",
+    "title": "SAST/DAST Pipeline",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Prüft Code beim Build.",
+      "SOC +6 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 11,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_v4",
+    "slug": "deepfake-ceo",
+    "title": "Deepfake CEO Video",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Gefälschter Video-Call.",
+      "SOC verliert 20 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -20
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_c3",
+    "slug": "incident-reporting-app",
+    "title": "Mobile Incident Reporting",
+    "category": "TOOL",
+    "icon": "user.png",
+    "text": [
+      "Schnelle Meldung von Vorfällen.",
+      "SOC +5 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 8,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_c4",
+    "slug": "security-culture-survey",
+    "title": "Security Culture Survey",
+    "category": "TOOL",
+    "icon": "user.png",
+    "text": [
+      "Misst und verbessert Mindset.",
+      "SOC +3 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 5,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v4",
+    "slug": "vlan-hopping",
+    "title": "VLAN Hopping",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Springt über Netzwerk-Grenzen.",
+      "+10 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v5",
+    "slug": "snmp-exploit",
+    "title": "SNMP Vulnerability",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Liest Router-Configs aus.",
+      "+7 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 7
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_c3",
+    "slug": "config-compliance",
+    "title": "Automated Config Compliance",
+    "category": "TOOL",
+    "icon": "chip.png",
+    "text": [
+      "Prüft gegen CIS Benchmarks.",
+      "SOC +8 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 13,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_v4",
+    "slug": "disk-wiper",
+    "title": "Disk Wiper (Destructive)",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Vernichtet forensische Daten.",
+      "SOC verliert 15 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 22,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -15
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_c3",
+    "slug": "encase-agent",
+    "title": "EnCase Endpoint Agent",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Remote-Forensik in Echtzeit.",
+      "Deckt APT auf."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 16,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_c4",
+    "slug": "soar-automation",
+    "title": "SOAR Automation Bot",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Übernimmt Routine-Reaktionen.",
+      "SOC +10 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v4",
+    "slug": "beacon-tracking",
+    "title": "Beacon Tracking Bypass",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Erkennt Canary-Tokens.",
+      "+8 Punkte."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v5",
+    "slug": "honeypot-poisoning",
+    "title": "Honeypot Poisoning",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Müllt Köder-Systeme zu.",
+      "SOC verliert 5 Punkte."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_c3",
+    "slug": "deception-as-a-service",
+    "title": "Deception-as-a-Service",
+    "category": "TOOL",
+    "icon": "bug.png",
+    "text": [
+      "Verwaltet komplexe Köder-Netze.",
+      "Deckt APT auf."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  },
+  {
+    "id": "exp_ep_v6",
+    "slug": "malicious-driver",
+    "title": "Malicious Kernel Driver",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Lädt unsignierten Treiber.",
+      "+18 Punkte."
+    ],
+    "footer": "Konter: Endpoint Security",
+    "cost": 28,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 18
+      }
+    ]
+  },
+  {
+    "id": "exp_log_v6",
+    "slug": "log-redirection",
+    "title": "Log Redirection",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Leitet Logs ins Leere.",
+      "+10 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_log_c4",
+    "slug": "siem-clustering",
+    "title": "SIEM Resource Clustering",
+    "category": "TOOL",
+    "icon": "log.png",
+    "text": [
+      "Mehr Power für Analysen.",
+      "SOC +8 Punkte."
+    ],
+    "footer": "Konter: Log & Event Analysis",
+    "cost": 14,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_net_v5",
+    "slug": "icmp-tunnel",
+    "title": "ICMP Exfiltration",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Schleust Daten über Pings aus.",
+      "+8 Punkte."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "exp_net_c5",
+    "slug": "ndr-sensor",
+    "title": "NDR Deep Sensor",
+    "category": "TOOL",
+    "icon": "network.png",
+    "text": [
+      "Erkennt C2-Beacons.",
+      "Negiert APT_TOOLS."
+    ],
+    "footer": "Konter: Network Visibility",
+    "cost": 15,
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_v6",
+    "slug": "credential-harvesting",
+    "title": "Credential Harvesting",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Fischt Passwörter ab.",
+      "SOC verliert 8 Punkte."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -8
+      }
+    ]
+  },
+  {
+    "id": "exp_iam_c4",
+    "slug": "biometric-auth",
+    "title": "Biometric Face/Fingerprint",
+    "category": "TOOL",
+    "icon": "key.png",
+    "text": [
+      "Login nur mit Körpermerkmal.",
+      "Verhindert Insider."
+    ],
+    "footer": "Konter: Identity & Access Management",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "prevent_card",
+        "card_type": "INSIDER"
+      }
+    ]
+  },
+  {
+    "id": "exp_data_v5",
+    "slug": "backup-deletion",
+    "title": "Automated Backup Deletion",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Löscht Schattenkopien.",
+      "SOC verliert 10 Punkte."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "exp_data_c5",
+    "slug": "wORM-storage",
+    "title": "WORM (Write Once Read Many)",
+    "category": "TOOL",
+    "icon": "lock.png",
+    "text": [
+      "Speicher kann nicht gelöscht werden.",
+      "Schutz vor Ransomware."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "cost": 16,
+    "effects": [
+      {
+        "type": "damage_immunity"
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_v6",
+    "slug": "outdated-plugin",
+    "title": "Vulnerable WordPress Plugin",
+    "category": "EVENT",
+    "icon": "skull.png",
+    "text": [
+      "Lücke im Firmenblog.",
+      "+10 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_vuln_c4",
+    "slug": "waf-ruleset",
+    "title": "Premium WAF Ruleset",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Blockiert SQLi und XSS.",
+      "SOC +5 Punkte."
+    ],
+    "footer": "Konter: Vulnerability & Asset Management",
+    "cost": 10,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_v5",
+    "slug": "tailgating",
+    "title": "Tailgating (Physical Breach)",
+    "category": "INSIDER",
+    "icon": "user.png",
+    "text": [
+      "Schleicht sich ins Büro.",
+      "+12 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_hum_c5",
+    "slug": "security-training-vr",
+    "title": "VR Security Training",
+    "category": "TOOL",
+    "icon": "user.png",
+    "text": [
+      "Interaktives Training.",
+      "SOC +6 Punkte."
+    ],
+    "footer": "Konter: Human Factor & Awareness",
+    "cost": 11,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_v6",
+    "slug": "default-creds",
+    "title": "Default Credentials found",
+    "category": "EVENT",
+    "icon": "skull.png",
+    "text": [
+      "Admin:Admin auf Switch.",
+      "+10 Punkte."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 12,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "exp_hard_c4",
+    "slug": "switch-hardening",
+    "title": "Network Switch Hardening",
+    "category": "TOOL",
+    "icon": "chip.png",
+    "text": [
+      "Deaktiviert ungenutzte Ports.",
+      "Schaden -5."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "cost": 9,
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_v5",
+    "slug": "evasion-rootkit",
+    "title": "Kernel Evasion Rootkit",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Unsichtbar für IR-Tools.",
+      "+15 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 25,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "exp_ir_c5",
+    "slug": "fast-response-team",
+    "title": "24/7 Fast Response Team",
+    "category": "TOOL",
+    "icon": "gear.png",
+    "text": [
+      "Immer einsatzbereit.",
+      "SOC +12 Punkte."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "cost": 20,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_v6",
+    "slug": "decoy-detection-ai",
+    "title": "Anti-Deception AI",
+    "category": "APT_TOOLS",
+    "icon": "skull.png",
+    "text": [
+      "Erkennt Honeypots autom.",
+      "+12 Punkte."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 22,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "APT",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "exp_dec_c4",
+    "slug": "active-honeypot",
+    "title": "High-Interaction Honeypot",
+    "category": "TOOL",
+    "icon": "bug.png",
+    "text": [
+      "Simuliert echtes System.",
+      "Deckt APT auf."
+    ],
+    "footer": "Konter: Active Defense & Deception",
+    "cost": 18,
+    "effects": [
+      {
+        "type": "reveal",
+        "target": "APT"
+      }
+    ]
+  }
+]
