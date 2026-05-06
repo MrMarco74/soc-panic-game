@@ -395,24 +395,72 @@ body::after {
 }
 
 /* Guidance & Idiot-Proofing */
-.phase-guidance-banner {
-    background: linear-gradient(90deg, #f28c28, #d4761a);
+.phase-guidance-card {
+    background: linear-gradient(135deg, #f28c28, #d4761a);
     color: #000;
-    padding: 12px 20px;
+    padding: 15px 20px;
     font-weight: 800;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: 15px;
-    font-size: 1rem;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    border-bottom: 2px solid rgba(0,0,0,0.2);
-    animation: slideDown 0.4s ease-out;
+    font-size: 0.95rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(242,140,40,0.3);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    animation: slideDownFade 0.4s ease-out;
 }
 
-.phase-guidance-banner--wait {
-    background: linear-gradient(90deg, #333, #222);
+.phase-guidance-card--wait {
+    background: linear-gradient(135deg, #333, #222);
     color: #888;
+    border-color: rgba(255,255,255,0.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+@keyframes slideDownFade {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Income Overview Styles */
+.income-overlay-content {
+    background: rgba(0,0,0,0.95);
+    border: 2px solid #f28c28;
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 0 40px rgba(242,140,40,0.4);
+    text-align: center;
+}
+
+.income-table {
+    width: 100%;
+    margin: 20px 0;
+    border-collapse: collapse;
+}
+
+.income-table tr {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.income-table td {
+    padding: 12px 0;
+    font-size: 1.1rem;
+}
+
+.income-table td:last-child {
+    text-align: right;
+    font-weight: 800;
+    color: #39ff14;
+}
+
+.income-total {
+    font-size: 2rem !important;
+    color: #f28c28 !important;
 }
 
 .guidance-icon {
@@ -1131,17 +1179,7 @@ body::after {
 }
 
 .overlay-close {
-  position: absolute;
-  top: -8px; right: -8px;
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(0,0,0,0.85);
-  color: #fff;
-  font-size: 1.2rem;
-  cursor: pointer;
-  box-shadow: 0 0 8px rgba(0,0,0,0.7);
-  z-index: 5;
+  display: none;
 }
 
 .overlay-card-slot .card {
@@ -3501,4 +3539,68 @@ body::after {
   margin: 0 auto;
   transform: none !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+/* =========================
+   PHASE TRANSITION OVERLAY
+   ========================= */
+.phase-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000; /* Higher than draw-overlay (2000) */
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.phase-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.phase-overlay-content {
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  padding: 40px;
+  background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(0,0,0,0.98));
+  border: 3px solid #f28c28;
+  border-radius: 24px;
+  box-shadow: 0 0 50px rgba(242, 140, 40, 0.4);
+  transform: translateY(20px);
+  transition: transform 0.5s ease;
+}
+
+.phase-overlay.active .phase-overlay-content {
+  transform: translateY(0);
+}
+
+.phase-overlay-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #f28c28;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  text-shadow: 0 0 15px rgba(242, 140, 40, 0.6);
+}
+
+.phase-overlay-msg {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: #fff;
+  margin-bottom: 30px;
+  white-space: pre-line;
+}
+
+.phase-overlay-hint {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 2px;
 }

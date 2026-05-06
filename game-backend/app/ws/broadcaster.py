@@ -141,5 +141,17 @@ class ConnectionManager:
             except Exception:
                 self.disconnect(room_code, player_id)
 
+    async def send_personal_event(self, player_id: uuid.UUID, event_type: str, data: dict):
+        """Send a specific event to a player by their ID, searching across all rooms."""
+        player_id_str = str(player_id)
+        for room_code, players in self._connections.items():
+            if player_id_str in players:
+                ws = players[player_id_str]
+                try:
+                    await ws.send_json({"type": event_type, "data": data})
+                except Exception:
+                    self.disconnect(room_code, player_id_str)
+                return
+
 
 manager = ConnectionManager()

@@ -4,8 +4,8 @@
 
 const STRINGS = {
   phases: {
-    BUDGET: { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die nächste Phase.', title: 'Einkommen' },
-    SHOP:   { icon: '&#128722;', text: 'Rüste dich aus! Öffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.', title: 'Karten kaufen', description: 'Tippe auf eine Kategorie im Shop, um eine Karte zu deiner Hand hinzuzufügen.' },
+    BUDGET: { icon: '&#128176;', text: 'Punkte erhalten! Handblatt auf 5 Karten aufgefüllt. Nutze den Shop für weitere Karten.', title: 'Einkommen' },
+    SHOP:   { icon: '&#128722;', text: 'Rüste dich aus! Kaufe zusätzliche Karten (max. 7 auf der Hand möglich).', title: 'Karten kaufen', description: 'Tippe auf eine Kategorie im Shop, um eine Karte zu deiner Hand hinzuzufügen.' },
     ACTION: { icon: '&#9889;',   text: 'Aktionsphase: Karten spielen oder Effekte aktivieren.', title: 'Karte spielen', description: 'Tippe auf eine Handkarte und wähle «Karte spielen» oder «Verdeckt legen».' },
     CLEANUP:{ icon: '&#128465;', text: 'Aufräumen: Du darfst maximal 7 Karten behalten.', title: 'Aufräumen', description: 'Wähle überschüssige Karten aus und tippe auf «Abwerfen».' },
   },
@@ -215,6 +215,11 @@ class GameRenderer {
     this.timerInterval = null;
     this.drawQueue = [];
     this.isDrawing = false;
+    this.introShown = false;
+    this.isIntroActive = false;
+    this.isIncomeActive = false;
+    this.pendingIncomeState = null;
+    this.pendingRevelation = new Set();
   }
 
   togglePanel(id) {
@@ -231,11 +236,41 @@ class GameRenderer {
     // Initialize sound manager on first state update (user interaction)
     gameSounds.init();
 
+    console.log('[INTRO] renderState called | phase=' + state.phase + ' round=' + state.round_number + ' status=' + state.status + ' | introShown=' + this.introShown + ' isIntroActive=' + this.isIntroActive + ' isIncomeActive=' + this.isIncomeActive + ' lastState=' + (this.lastState ? this.lastState.phase + '/r' + this.lastState.round_number : 'null') + ' drawQueue=' + this.drawQueue.length);
+
+    if (!this.introShown && state.round_number === 1 && state.phase === 'BUDGET') {
+        console.log('[INTRO] --> TRIGGERING renderInitialHandNotification');
+        this.introShown = true;
+        this.isIntroActive = true;
+        gameSounds.play('phase');
+        this.pendingIncomeState = state;
+        this.renderInitialHandNotification();
+    } else if (this.isIntroActive && !this.lastState) {
+        // Safety for reconnect: first render but not Round 1 BUDGET → clear block
+        console.log('[INTRO] --> safety fallback: clearing isIntroActive (reconnect)');
+        this.isIntroActive = false;
+        if (!this.isDrawing) this._processDrawQueue();
+    } else {
+        console.log('[INTRO] --> no intro branch taken');
+    }
+
     // Sound Logic: Detect changes from previous state
     if (this.lastState) {
       // Phase changed
       if (this.lastState.phase !== state.phase) {
         gameSounds.play('phase');
+        // On any phase transition, cards are now part of the hand — stop hiding them
+        if (this.pendingRevelation.size > 0) {
+          this.pendingRevelation.clear();
+          this.drawQueue = [];
+          this.isDrawing = false;
+        }
+        if (state.phase === 'BUDGET') {
+          this.pendingIncomeState = state;
+          if (!this.isIntroActive) {
+             this.renderIncomeOverlay(state);
+          }
+        }
       }
       
       // Points changed (Damage vs Gain)
@@ -759,22 +794,28 @@ class GameRenderer {
        }
     }
 
-    // 3. Turn Change Audio Notification
-    if (this.prevState && state.phase === 'ACTION') {
-      const prevSub = (this.prevState.stats || {}).sub_phase;
-      const currSub = (state.stats || {}).sub_phase;
-      
-      if (prevSub !== currSub) {
-          let turnedToMe = false;
-          if (currSub === 'a' && isSOC) turnedToMe = true;
-          if (currSub === 'b' && !isSOC) turnedToMe = true;
-          if (currSub === 'c' && isSOC) turnedToMe = true;
-          
-          if (turnedToMe) {
-              gameSounds.play('notification');
-          }
-      }
-    }
+     // 3. Turn Change Audio Notification & Income Overlay
+     if (this.prevState && state.phase !== this.prevState.phase) {
+        if (state.phase === 'BUDGET') {
+            this.renderIncomeOverlay(state);
+        }
+        
+        if (state.phase === 'ACTION') {
+            const prevSub = (this.prevState.stats || {}).sub_phase;
+            const currSub = (state.stats || {}).sub_phase;
+            
+            if (prevSub !== currSub) {
+                let turnedToMe = false;
+                if (currSub === 'a' && isSOC) turnedToMe = true;
+                if (currSub === 'b' && !isSOC) turnedToMe = true;
+                if (currSub === 'c' && isSOC) turnedToMe = true;
+                
+                if (turnedToMe) {
+                    gameSounds.play('notification');
+                }
+            }
+        }
+     }
   }
 
   _upd(id, val) {
@@ -808,8 +849,7 @@ class GameRenderer {
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h1 class="status-header-title">SOC-PANIC GameMaster</h1>
           <div style="display: flex; gap: 8px;">
-            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
-            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+            <!-- Mute/Leave removed -->
           </div>
         </div>
         <div class="status-header-row">
@@ -901,8 +941,7 @@ class GameRenderer {
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h1 class="status-header-title">CYREM Coordinator</h1>
           <div style="display: flex; gap: 8px;">
-            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
-            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+            <!-- Mute/Leave removed -->
           </div>
         </div>
         <div class="status-header-row">
@@ -1042,7 +1081,7 @@ class GameRenderer {
 
     const pendingDiceAction = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
     const hasPendingDice = !!pendingDiceAction;
-    const iMustRoll = hasPendingDice && (pendingDiceAction.data.player_id === my.id);
+    const iMustRoll = hasPendingDice && (pendingDiceAction.data.played_by === my.id);
 
     let turnText = 'Gleichzeitig';
     if (hasPendingDice) {
@@ -1073,8 +1112,8 @@ class GameRenderer {
     const muteIcon = gameSounds.muted ? '🔇' : '🔊';
 
     const guidanceContent = this._renderPhaseInfoRow(state.phase, team, state);
-    const bannerClass = isMyTurn ? 'phase-guidance-banner' : 'phase-guidance-banner phase-guidance-banner--wait';
-    const bannerHtml = guidanceContent ? `<div class="${bannerClass}">${guidanceContent}</div>` : '';
+    const bannerClass = isMyTurn ? 'phase-guidance-card' : 'phase-guidance-card phase-guidance-card--wait';
+    const bannerHtml = guidanceContent ? `<div style="display:flex; justify-content:center; margin-bottom:15px;">${guidanceContent}</div>` : '';
 
     return `
       ${bannerHtml}
@@ -1112,6 +1151,10 @@ class GameRenderer {
                 <span class="compact-pill-label">Timer</span>
                 <span class="compact-pill-value" id="val-phase-timer">30s</span>
              </div>
+             <div class="compact-pill" id="extra-turn-pill" style="${(state.stats || {}).extra_play ? '' : 'display:none;'} border-color:#39ff14;">
+                <span class="compact-pill-label" style="color:#39ff14;">Extra-Zug</span>
+                <span class="compact-pill-value" style="color:#39ff14;">Aktiv</span>
+             </div>
           </div>
 
           <div style="display: flex; gap: 8px; align-items: center;">
@@ -1121,8 +1164,7 @@ class GameRenderer {
                 <span>Auto-Follow</span>
               </label>
             ` : ''}
-            <button class="mute-toggle" title="Ton umschalten" onclick="gameRenderer.handleMuteToggle(this)" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">${muteIcon}</button>
-            <button class="leave-btn" title="${STRINGS.buttons.leave_game}" onclick="gameRenderer.handleLeaveGame()" style="background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px;">🚪</button>
+            <!-- Mute/Leave removed -->
           </div>
         </div>
         <div class="status-header-row" style="margin-top: 10px;">
@@ -1155,7 +1197,7 @@ class GameRenderer {
       const isSOC = team === 'soc';
       const isAPT = !isSOC;
       
-      const iMustRoll = state.pending_actions && state.pending_actions.some(a => a.action_type === 'dice_roll' && !a.resolved && a.data.played_by === String(state.my_player.player_id));
+      const iMustRoll = state.pending_actions && state.pending_actions.some(a => a.action_type === 'dice_roll' && !a.resolved && a.data.played_by === String(state.my_player.id));
 
       let guidance = '';
       if (iMustRoll) {
@@ -1341,6 +1383,7 @@ class GameRenderer {
       ? [
           { icon: 'defense.png', name: STRINGS.shop.defense, category: 'DEFENSE', cost: 10 },
           { icon: 'tool.png', name: STRINGS.shop.tools, category: 'TOOL', cost: 15 },
+          { icon: 'management.png', name: 'Management', category: 'MANAGEMENT', cost: 20 },
         ]
       : [
           { icon: 'apttool.png', name: STRINGS.shop.apt_tools, category: 'APT_TOOLS', cost: 10 },
@@ -1606,19 +1649,35 @@ class GameRenderer {
 
   renderCardDrawnNotification(card) {
     if (!card) return;
+    if (card.instance_id) {
+      this.pendingRevelation.add(card.instance_id);
+    }
     this.drawQueue.push(card);
-    if (!this.isDrawing) {
+    
+    // If we haven't even seen a state yet, we are likely in the initial deal phase.
+    // Block draw queue until intro+income overlay have played (cards arrive before BUDGET state)
+    if (!this.introShown) {
+        this.isIntroActive = true;
+    }
+
+    console.log('[INTRO] renderCardDrawnNotification | card=' + (card.title || card.id) + ' | drawQueue=' + this.drawQueue.length + ' isDrawing=' + this.isDrawing + ' isIntroActive=' + this.isIntroActive + ' isIncomeActive=' + this.isIncomeActive + ' lastState=' + (this.lastState ? 'set' : 'null'));
+
+    if (!this.isDrawing && !this.isIntroActive && !this.isIncomeActive) {
+      console.log('[INTRO] --> _processDrawQueue called from renderCardDrawnNotification');
       this._processDrawQueue();
     }
   }
 
   _processDrawQueue() {
-    if (this.drawQueue.length === 0) {
+    console.log('[INTRO] _processDrawQueue | drawQueue=' + this.drawQueue.length + ' isIntroActive=' + this.isIntroActive + ' isIncomeActive=' + this.isIncomeActive + ' isDrawing=' + this.isDrawing);
+    if (this.drawQueue.length === 0 || this.isIntroActive || this.isIncomeActive) {
       this.isDrawing = false;
+      console.log('[INTRO] _processDrawQueue BLOCKED or empty');
       return;
     }
     this.isDrawing = true;
     const card = this.drawQueue.shift();
+    console.log('[INTRO] _processDrawQueue --> showing card: ' + (card.title || card.id));
     this._showDrawOverlay(card);
   }
 
@@ -1644,9 +1703,160 @@ class GameRenderer {
       overlay.classList.remove('active');
       setTimeout(() => {
         overlay.remove();
+        if (card.instance_id) {
+          this.pendingRevelation.delete(card.instance_id);
+          // Re-render state to show card in hand
+          if (this.currentState) this.renderState(this.currentState);
+        }
         this._processDrawQueue();
       }, 400);
     };
+  }
+
+  renderInitialHandNotification() {
+    console.log('[INTRO] renderInitialHandNotification START | isIntroActive=' + this.isIntroActive + ' pendingIncomeState=' + !!this.pendingIncomeState);
+    this.isIntroActive = true;
+    this._showPhaseOverlay("PHASENWECHSEL", "Runde 1 – BUDGET-PHASE\n\nWillkommen bei SOC-PANIC! Deine ersten Karten werden jetzt ausgeteilt.", 4500);
+    
+    // Show income after intro, if pending
+    setTimeout(() => {
+        console.log('[INTRO] renderInitialHandNotification TIMEOUT FIRED | pendingIncomeState=' + !!this.pendingIncomeState + ' drawQueue=' + this.drawQueue.length);
+        this.isIntroActive = false;
+        if (this.pendingIncomeState) {
+            console.log('[INTRO] --> calling renderIncomeOverlay');
+            this.renderIncomeOverlay(this.pendingIncomeState);
+        } else {
+            console.log('[INTRO] --> no pendingIncomeState, calling _processDrawQueue');
+            if (!this.isDrawing) this._processDrawQueue();
+        }
+    }, 4500);
+  }
+
+  renderCardPlayedNotification(state, data) {
+    const isEnemy = data.player_role !== (state.my_player.role === 'APT_LLM' ? 'APT' : (state.my_player.role === 'SOC_LLM' ? 'SOC' : state.my_player.role));
+    
+    if (isEnemy && data.is_hostile) {
+        const overlay = document.getElementById('card-overlay');
+        if (!overlay) return;
+        const slot = overlay.querySelector('.overlay-card-slot');
+        if (!slot) return;
+        
+        slot.innerHTML = `
+            <div style="text-align:center;">
+                <h2 style="color:#ff4444; margin-bottom:15px;">\u26A0\ufe0f GEGNERISCHER ANGRIFF!</h2>
+                <div style="display:flex; justify-content:center; margin-bottom:20px;">
+                    ${this.renderFullCard(data.card)}
+                </div>
+                <div style="background:rgba(0,0,0,0.5); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid #555;">
+                    ${data.player_name} spielt <strong>${this._esc(data.card.title)}</strong>!
+                </div>
+                <button class="phase-btn phase-btn--primary" style="width:100%; padding:16px;" onclick="document.getElementById('card-overlay').classList.remove('active')">Verstanden</button>
+            </div>
+        `;
+        overlay.classList.add('active');
+        gameSounds.play('damage');
+    } else {
+        const toast = document.createElement('div');
+        toast.className = 'card-played-toast';
+        toast.innerHTML = `<strong>${this._esc(data.player_name)}</strong> spielt <strong>${this._esc(data.card.title)}</strong>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+        gameSounds.play('play');
+    }
+  }
+
+  renderIncomeOverlay(state) {
+    const overlay = document.getElementById('card-overlay');
+    if (!overlay) return;
+    const slot = overlay.querySelector('.overlay-card-slot');
+    if (!slot) return;
+
+    const isFirstRound = state.round_number === 1;
+    const breakdown = (state.stats || {}).income_breakdown || { "Basis-Einkommen": 8 };
+    const total = isFirstRound ? 0 : Object.values(breakdown).reduce((a, b) => a + b, 0);
+
+    let tableHtml = '';
+    if (isFirstRound) {
+        tableHtml = `
+            <table class="income-table">
+                <tr><td>Startphase</td><td>+0</td></tr>
+                <tr style="border-top: 2px solid #f28c28;">
+                    <td style="font-weight:800; font-size:1.4rem; padding-top:15px;">GESAMT</td>
+                    <td class="income-total" style="padding-top:15px;">+0</td>
+                </tr>
+            </table>`;
+    } else {
+        let rowsHtml = '';
+        for (const [label, val] of Object.entries(breakdown)) {
+            rowsHtml += `<tr><td>${this._esc(label)}</td><td>+${val}</td></tr>`;
+        }
+        tableHtml = `
+            <table class="income-table">
+                ${rowsHtml}
+                <tr style="border-top: 2px solid #f28c28;">
+                    <td style="font-weight:800; font-size:1.4rem; padding-top:15px;">GESAMT</td>
+                    <td class="income-total" style="padding-top:15px;">+${total}</td>
+                </tr>
+            </table>`;
+    }
+
+    const infoText = isFirstRound
+        ? `In Runde 1 gibt es noch kein Einkommen.<br>Du erhältst jetzt deine 5 Startkarten.<br>Anschlie\u00dfend kannst du im Shop weitere Karten kaufen!`
+        : `Hand auf 5 Karten aufgef\u00fcllt.<br>Nutze den Shop f\u00fcr bis zu 7 Karten!`;
+
+    slot.innerHTML = `
+        <div class="income-overlay-content">
+            <h2 style="color:#f28c28; margin-bottom:5px;">\ud83d\udcb0 EINKOMMEN</h2>
+            <p style="opacity:0.7; margin-bottom:20px;">Runde ${state.round_number}</p>
+
+            ${tableHtml}
+
+            <p style="font-size:0.9rem; margin-bottom:25px; color:#aaa;">
+                ${infoText}
+            </p>
+
+            <button class="phase-btn phase-btn--primary" style="width:100%; padding:16px; font-size:1.2rem;" onclick="document.getElementById('card-overlay').classList.remove('active')">
+                Alles klar!
+            </button>
+        </div>
+    `;
+    this.isIncomeActive = true;
+    overlay.classList.add('active');
+    gameSounds.play('gain');
+
+    const okBtn = slot.querySelector('button');
+    if (okBtn) {
+        okBtn.onclick = () => {
+            console.log('[INTRO] Income overlay OK clicked | drawQueue=' + this.drawQueue.length + ' isDrawing=' + this.isDrawing);
+            overlay.classList.remove('active');
+            this.isIncomeActive = false;
+            this.pendingIncomeState = null;
+            if (!this.isDrawing) this._processDrawQueue();
+        };
+    }
+  }
+
+  _showPhaseOverlay(title, msg, duration = 3500) {
+    const overlay = document.createElement('div');
+    overlay.className = 'phase-overlay';
+    overlay.innerHTML = `
+      <div class="phase-overlay-content">
+        <div class="phase-overlay-title">${this._esc(title)}</div>
+        <div class="phase-overlay-msg">${this._esc(msg)}</div>
+        <div class="phase-overlay-hint">Tippe zum Fortfahren...</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.classList.add('active'), 10);
+
+    const dismiss = () => {
+      overlay.classList.remove('active');
+      setTimeout(() => overlay.remove(), 500);
+    };
+
+    overlay.onclick = dismiss;
+    // Auto-dismiss after specified duration if not clicked
+    setTimeout(dismiss, duration);
   }
 
   _renderFullCard(card) {
@@ -1779,7 +1989,7 @@ class GameRenderer {
 
         <div style="overflow-x: hidden;">
           ${renderSection('Einkommen', '&#128176;', income)}
-          ${renderSection('Eink\u00e4ufe', '&#128722;', purchases)}
+          ${renderSection('Einkäufe', '&#128722;', purchases)}
           ${renderSection('Gespielte Karten & Effekte', '&#9889;', cardsPlayed)}
           ${renderSection('Konter', '&#128737;', counters)}
           ${renderSection('Sonstiges', '&#128196;', other)}
@@ -1797,20 +2007,21 @@ class GameRenderer {
   }
 
   _renderHandWithDiscard(hand, needsDiscard) {
+    const visibleHand = hand.filter(c => !this.pendingRevelation.has(c.instance_id));
     if (!needsDiscard) {
-      return `<div class="mini-grid">${hand.map(c => {
+      return `<div class="mini-grid">${visibleHand.map(c => {
         const prevHand = (this.prevState && this.prevState.temp_hand) ? this.prevState.temp_hand : [];
         const isNew = !prevHand.some(pc => pc.instance_id === c.instance_id);
         return this.renderMiniCard(c, isNew);
       }).join('')}</div>`;
     }
-    const excess = hand.length - 7;
+    const excess = visibleHand.length - 7;
     return `
       <p style="color:#ff4444;text-align:center;font-weight:700;margin:4px 0;">
         ${STRINGS.buttons.discard_select} (${excess}):
       </p>
       <div class="mini-grid" id="discard-grid">
-        ${hand.map(c => `
+        ${visibleHand.map(c => `
           <button class="mini-card ${(c.category || '').toLowerCase().replace(/[_ ]/g, '')}"
                   data-instance-id="${c.instance_id}"
                   style="position:relative;cursor:pointer;">
@@ -1831,7 +2042,6 @@ class GameRenderer {
       </button>
     `;
   }
-
   _renderIncomeBreakdown(state, team) {
     if (state.phase !== 'BUDGET') return '';
     if (state.round_number === 1) return '';
@@ -1876,9 +2086,16 @@ class GameRenderer {
         'b': isSOC
           ? { icon: STRINGS.actions.apt_attack.icon, title: STRINGS.actions.apt_attack.wait, text: STRINGS.actions.apt_attack.wait_text }
           : STRINGS.actions.apt_attack,
-        'c': isSOC
-          ? STRINGS.actions.soc_react
-          : { icon: STRINGS.actions.soc_react.icon, title: STRINGS.actions.soc_react.wait, text: STRINGS.actions.soc_react.wait_text },
+        'c': (() => {
+          let reactText = STRINGS.actions.soc_react.text;
+          const pa = (state.pending_actions || []).find(a => a.action_type === 'APT_ATTACK');
+          if (pa && pa.data && pa.data.card) {
+            reactText = `Reagiere auf: <strong style="color:#ff4b81;">${this._esc(pa.data.card.title)}</strong><br><small>${this._esc(pa.data.card.text[0] || '')}</small>`;
+          }
+          return isSOC
+            ? { ...STRINGS.actions.soc_react, text: reactText }
+            : { icon: STRINGS.actions.soc_react.icon, title: STRINGS.actions.soc_react.wait, text: STRINGS.actions.soc_react.wait_text };
+        })(),
         'd': STRINGS.actions.resolve,
       };
       if (subPhase && subInfos[subPhase]) {
@@ -2148,6 +2365,10 @@ class GameRenderer {
     if (!card.dice_effect) return '';
     // Check if there is a pending dice roll
     const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+    
+    // Safety: if no pending action exists, we definitely aren't rolling anymore
+    if (!pa) window.rollingDice = false;
+
     if (!pa || window.rollingDice) return '';
 
     const my = state.my_player;
@@ -2263,6 +2484,10 @@ class GameRenderer {
             if (this.timerSeconds > 0) { 
                 this.timerSeconds--; 
                 render(); 
+                if (this.timerSeconds === 0) {
+                  if (window.gameSounds) window.gameSounds.play('notification');
+                  this._showPhaseOverlay("ZEIT ABGELAUFEN!", "Die Zeit für diesen Zug ist vorbei.");
+                }
             } else { 
                 clearInterval(this.timerInterval); 
                 this.timerRunning = false; 
@@ -2690,6 +2915,11 @@ class GameRenderer {
     void wrapper.offsetWidth; // Trigger reflow
     wrapper.classList.add('screen-shake');
     setTimeout(() => wrapper.classList.remove('screen-shake'), 500);
+  }
+
+  handleDiceRoll() {
+    if (window.gameSounds) window.gameSounds.play('click');
+    if (window.gameAPI) window.gameAPI.resolveDice();
   }
 }
 

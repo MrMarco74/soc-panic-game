@@ -3,7 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY requirements.txt .
-RUN for i in 1 2 3 4 5; do pip install --no-cache-dir --index-url http://pypi.org/simple/ --trusted-host pypi.org -r requirements.txt && break || (if [ $i -eq 5 ]; then exit 1; fi; sleep 5); done
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

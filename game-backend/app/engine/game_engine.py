@@ -622,10 +622,9 @@ class GameEngine:
         gs.stats = stats
         self._add_log(gs, "system", f"Runde {gs.round_number} – Budget-Phase", ["SOC", "APT", "GM", "CYREM"])
         
-        # Refill hands for all players (New Mechanic)
+        # Refill hands for all players (New Mechanic: Free refill up to 5)
         for pgs in player_states:
-            if not pgs.player or pgs.player.is_bot: continue
-            drawn = await self.refill_hand(gs.id, pgs.player_id)
+            drawn = await self.refill_hand(gs.id, pgs.player_id, target_count=5)
             for card_item in drawn:
                 await manager.send_personal_event(pgs.player_id, "card_drawn", {"card": card_item})
 
@@ -754,8 +753,19 @@ class GameEngine:
         if len(pgs.hand) >= self.settings.HAND_LIMIT:
             raise ValueError(f"Hand voll! Du hast bereits {len(pgs.hand)} Karten (Max: {self.settings.HAND_LIMIT}). Spiele oder wirf Karten ab.")
 
-        # Calculate cost - FREE SHOP UPDATE
-        actual_cost = 0
+        # Calculate cost
+        costs = {
+            "DEFENSE": 10,
+            "TOOL": 15,
+            "MANAGEMENT": 20,
+            "APT_TOOLS": 10,
+            "INSIDER": 20,
+        }
+        base_cost = costs.get(category, 0)
+        actual_cost = round(base_cost * gs.cost_multiplier)
+
+        if pgs.points < actual_cost:
+            raise ValueError(f"Nicht genug Budget! Du brauchst {actual_cost} Punkte.")
 
         # Draw from deck
         deck = await self._get_deck(gs.id, category)
@@ -813,7 +823,7 @@ class GameEngine:
         """Validate that a player role can buy from the given category."""
         effective_role = "APT" if switched_to_apt else self._get_base_role(role)
 
-        soc_categories = {"DEFENSE", "TOOL"}
+        soc_categories = {"DEFENSE", "TOOL", "MANAGEMENT"}
         apt_categories = {"APT_TOOLS", "INSIDER"}
 
         if effective_role == "SOC" and category not in soc_categories:
@@ -2128,7 +2138,7 @@ class GameEngine:
         deck.card_ids = remaining
         return card_id
 
-    async def refill_hand(self, game_state_id: uuid.UUID, player_id: uuid.UUID) -> list[dict]:
+    async def refill_hand(self, game_state_id: uuid.UUID, player_id: uuid.UUID, target_count: int = 7) -> list[dict]:
         """Automatically fill the player's hand with random cards until they have 7."""
         gs = await self.db.get(GameState, game_state_id)
         player = await self.db.get(Player, player_id)
@@ -2145,7 +2155,7 @@ class GameEngine:
         cats = apt_cats if is_apt else soc_cats
         
         drawn_cards = []
-        while len(pgs.hand) < self.settings.HAND_LIMIT:
+        while len(pgs.hand) < target_count:
             cat = random.choice(cats)
             deck = await self._get_deck(gs.id, cat)
             if not deck.card_ids:
