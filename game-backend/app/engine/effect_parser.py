@@ -82,6 +82,31 @@ class DamageBonus:
 
 
 @dataclass
+class StageAdvance:
+    amount: int = 1
+
+
+@dataclass
+class Insurance:
+    recovery_amount: int = 15
+
+
+@dataclass
+class PointSteal:
+    amount: int = 0
+
+
+@dataclass
+class StealCard:
+    pass
+
+
+@dataclass
+class WinGame:
+    pass
+
+
+@dataclass
 class RawEffect:
     description: str
 
@@ -89,7 +114,8 @@ class RawEffect:
 Effect = Union[
     PointChange, CostMultiplier, SkipTurn, DrawCard, NegateNext, RevealCard,
     DamageReduction, DamageImmunity, PreventCard, ExtraPlay, DiscardCard,
-    PeekDeck, RemoveCard, DamageBonus, RawEffect,
+    PeekDeck, RemoveCard, DamageBonus, RawEffect, StageAdvance, Insurance,
+    PointSteal, StealCard, WinGame,
 ]
 
 
@@ -134,6 +160,16 @@ def parse_structured_effects(effects_list: list[dict]) -> list[Effect]:
             results.append(RemoveCard(card_type=eff.get("card_type"), count=eff.get("count", 1)))
         elif etype == "damage_bonus":
             results.append(DamageBonus(amount=eff.get("amount", 0), trigger=eff.get("trigger", "")))
+        elif etype == "stage_advance":
+            results.append(StageAdvance(amount=eff.get("amount", 1)))
+        elif etype == "insurance":
+            results.append(Insurance(recovery_amount=eff.get("amount", 15)))
+        elif etype == "point_steal":
+            results.append(PointSteal(amount=eff.get("amount", 0)))
+        elif etype == "steal_card":
+            results.append(StealCard())
+        elif etype == "win_game":
+            results.append(WinGame())
         else:
             results.append(RawEffect(description=str(eff)))
     return results

@@ -75,6 +75,7 @@ class Room(Base):
     cyrem_notes = Column(Text, nullable=True)
     eval_checklist = Column(JSON, nullable=True, default=dict)
     paused = Column(Boolean, default=False)
+    ai_difficulty = Column(String, nullable=True)
 
     players = relationship("Player", back_populates="room", cascade="all, delete-orphan")
     game_state = relationship("GameState", back_populates="room", uselist=False, cascade="all, delete-orphan")
@@ -90,6 +91,8 @@ class Player(Base):
     token = Column(String, nullable=False, unique=True)
     connected = Column(Boolean, default=False)
     ready = Column(Boolean, default=False)
+    is_bot = Column(Boolean, default=False)
+    bot_difficulty = Column(String, nullable=True)
     last_seen = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     room = relationship("Room", back_populates="players")

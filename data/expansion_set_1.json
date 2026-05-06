@@ -1,0 +1,173 @@
+[
+  {
+    "id": "apt_social_spear_phishing_ceo",
+    "category": "INSIDER",
+    "title": "Spear Phishing the CEO",
+    "icon": "insider.png",
+    "cost": 20,
+    "text": [
+      "Du hast den CEO mit einer täuschend echten Mail überrumpelt.",
+      "Das SOC-Team ist gelähmt und darf in der nächsten Runde keine Karten verdeckt spielen."
+    ],
+    "footer": "Kosten: 20 Punkte | Effekt: Blockiert Facedown-Karten",
+    "card_type": "INSIDER",
+    "tool_class": "SOCIAL",
+    "effects": [
+      {
+        "type": "prevent_card",
+        "card_type": "FACEDOWN"
+      },
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "apt_tool_supply_chain_poison",
+    "category": "APT_TOOLS",
+    "title": "Supply Chain Poisoning",
+    "icon": "apttool.png",
+    "cost": 25,
+    "text": [
+      "Du hast eine legitime Library korrumpiert.",
+      "Fieser Konter: Wenn der SOC ein 'Update' spielt, verliert er 15 Punkte statt welche zu gewinnen."
+    ],
+    "footer": "Kosten: 25 Punkte | Effekt: Update-Konter",
+    "card_type": "APT_TOOLS",
+    "tool_class": "IMPACT",
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "apt_tool_zeroday_infrastructure",
+    "category": "APT_TOOLS",
+    "title": "Zero-Day Infrastructure",
+    "icon": "apttool.png",
+    "cost": 35,
+    "text": [
+      "Ein kritischer Zero-Day in der Infrastruktur.",
+      "Du überspringst sofort alle Hürden und steigst eine Stufe auf."
+    ],
+    "footer": "Kosten: 35 Punkte | Effekt: Sofortiger Stage-Advance",
+    "card_type": "APT_TOOLS",
+    "tool_class": "IMPACT",
+    "effects": [
+      {
+        "type": "stage_advance",
+        "amount": 1
+      },
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "soc_tool_honeypot_network",
+    "category": "TOOL",
+    "title": "Honeypot Network",
+    "icon": "tool.png",
+    "cost": 20,
+    "text": [
+      "Ein Netz aus verlockenden Zielen für den Angreifer.",
+      "Wenn verdeckt gespielt: Der nächste APT-Angriff wird ignoriert und du gewinnst 10 Punkte."
+    ],
+    "footer": "Kosten: 20 Punkte | Effekt: Konter-Bonus",
+    "card_type": "TOOL",
+    "effects": [
+      {
+        "type": "negate_next",
+        "card_type": "APT_TOOLS"
+      },
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "soc_tool_cyber_insurance",
+    "category": "TOOL",
+    "title": "Cyber Insurance",
+    "icon": "tool.png",
+    "cost": 30,
+    "text": [
+      "Deine Versicherung deckt den Schaden ab.",
+      "Wenn du auf 0 Punkte sinkst, wirst du sofort auf 15 Punkte geheilt."
+    ],
+    "footer": "Kosten: 30 Punkte | Effekt: Second Life",
+    "card_type": "TOOL",
+    "effects": [
+      {
+        "type": "insurance",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "soc_defense_awareness_campaign",
+    "category": "DEFENSE",
+    "title": "Awareness Campaign",
+    "icon": "defense.png",
+    "cost": 15,
+    "text": [
+      "Deine Mitarbeiter sind jetzt aufmerksam.",
+      "Blockiert alle Social Engineering Karten für 3 Runden."
+    ],
+    "footer": "Kosten: 15 Punkte | Effekt: Social-Defense",
+    "card_type": "DEFENSE",
+    "effects": [
+      {
+        "type": "damage_reduction",
+        "amount": 5,
+        "ongoing": true
+      }
+    ]
+  },
+  {
+    "id": "event_global_chip_shortage",
+    "category": "EVENT",
+    "title": "Global Chip Shortage",
+    "icon": "event.png",
+    "cost": 0,
+    "text": [
+      "Hardware ist Mangelware! Alle Kartenpreise im Shop werden für 2 Runden verdoppelt."
+    ],
+    "footer": "Effekt: Teure Hardware",
+    "card_type": "EVENT",
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "event_gdpr_violation_panic",
+    "category": "EVENT",
+    "title": "GDPR Violation Panic",
+    "icon": "event.png",
+    "cost": 10,
+    "text": [
+      "Bürokratie-Endgegner! Du musst sofort 10 Punkte Strafe zahlen oder eine Karte abwerfen."
+    ],
+    "footer": "Effekt: Strafe oder Abwurf",
+    "card_type": "EVENT",
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -10
+      }
+    ]
+  }
+]

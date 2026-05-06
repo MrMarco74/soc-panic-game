@@ -17,11 +17,11 @@ class GameAPI {
 
   // ── REST ────────────────────────────────────────
 
-  async createRoom(name, role) {
+  async createRoom(name, role, ai_difficulty) {
     const res = await fetch(`${this.baseUrl}/api/rooms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, role }),
+      body: JSON.stringify({ name, role, ai_difficulty }),
     });
     if (!res.ok) throw new Error((await res.json()).detail || 'Fehler beim Erstellen');
     const data = await res.json();
@@ -159,6 +159,7 @@ class GameAPI {
   }
 
   resolveDice() {
+    window.rollingDice = true;
     this.send('dice_roll', {});
   }
 

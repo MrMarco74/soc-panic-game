@@ -1156,7 +1156,7 @@ class GameRenderer {
       if (sub === 'c' && myRole !== 'SOC') isMyTurn = false;
     }
 
-    const btnDisabled = iAmReady || (phase === 'EVENT' && hasPendingDice) || !isMyTurn;
+    const btnDisabled = iAmReady || hasPendingDice || !isMyTurn;
     const btnClass = btnDisabled ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
     let btnLabel = label;
     if (iAmReady) btnLabel = '\u2705 Bereit \u2013 warte auf Gegner\u2026';
@@ -1316,7 +1316,7 @@ class GameRenderer {
       <div class="dice-roll-ui" style="text-align:center; padding:10px; border-top: 1px solid #444;">
         <p>Wurf erforderlich!</p>
         ${canRoll
-          ? `<button class="phase-btn phase-btn--primary" onclick="window.gameRenderer.showDiceOverlay()">\u{1F3B2} W\u00fcrfeln</button>`
+          ? `<button class="phase-btn phase-btn--primary" id="event-roll-btn" onclick="this.disabled=true; this.textContent='Wird gewürfelt...'; window.gameRenderer.showDiceOverlay()">\u{1F3B2} W\u00fcrfeln</button>`
           : `<button class="phase-btn phase-btn--disabled">Gegner w\u00fcrfelt...</button>`
         }
       </div>

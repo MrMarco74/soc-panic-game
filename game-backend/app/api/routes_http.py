@@ -6,11 +6,13 @@ from fastapi.responses import HTMLResponse, FileResponse
 import os
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.config import Settings
 from app.database import get_db
 from app.api.deps import get_settings
-from app.models.db_models import Card, CyremScenario, Player
+from app.models.db_models import Card, CyremScenario, Player, Room
+from app.engine.game_engine import GameEngine
 from app.services.llm_service import llm_service
 from app.models.schemas import (
     CardListResponse,
@@ -22,6 +24,7 @@ from app.models.schemas import (
     RoomJoinedResponse,
     RoomResponse,
     PlayerResponse,
+    BotAdd,
 )
 from app.rooms import room_manager
 from app.ws.broadcaster import manager
@@ -50,7 +53,7 @@ async def serve_room(code: str):
 @router.post("/rooms", response_model=RoomCreatedResponse)
 async def create_room(body: RoomCreate, db: AsyncSession = Depends(get_db)):
     try:
-        code, player_id, token = await room_manager.create_room(db, body.name, body.role)
+        code, player_id, token = await room_manager.create_room(db, body.name, body.role, body.ai_difficulty)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return RoomCreatedResponse(room_code=code, player_id=str(player_id), token=token)
@@ -63,6 +66,16 @@ async def join_room(code: str, body: RoomJoin, db: AsyncSession = Depends(get_db
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return RoomJoinedResponse(player_id=str(player_id), token=token)
+@router.post("/rooms/{code}/bot", response_model=dict)
+async def add_bot(code: str, body: BotAdd, db: AsyncSession = Depends(get_db)):
+    try:
+        player_id = await room_manager.add_bot(db, code, body.role, body.difficulty)
+        # Broadcast the updated player list
+        async with async_session_factory() as bcast_db:
+            await manager.broadcast_state(bcast_db, code)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"player_id": str(player_id), "status": "bot_added"}
 
 
 @router.get("/rooms/{code}", response_model=RoomResponse)
@@ -77,6 +90,7 @@ async def get_room(code: str, db: AsyncSession = Depends(get_db)):
                 "winner": str(room.game_state.winner) if room.game_state.winner else None,
                 "win_reason": str(room.game_state.win_reason) if room.game_state.win_reason else None,
                 "round_number": int(room.game_state.round_number) if room.game_state.round_number else 1,
+                "phase": str(room.game_state.phase) if room.game_state.phase else "SETUP",
             }
         
         return RoomResponse(
@@ -89,6 +103,7 @@ async def get_room(code: str, db: AsyncSession = Depends(get_db)):
                     name=p.name,
                     role=p.role,
                     connected=p.connected,
+                    is_bot=p.is_bot,
                 )
                 for p in room.players
             ],
@@ -116,6 +131,29 @@ async def start_game(
     async with async_session_factory() as bcast_db:
         await manager.broadcast_state(bcast_db, code)
     return {"status": "started"}
+@router.post("/rooms/{code}/advance")
+async def advance_room_phase(
+    code: str,
+    player_id: str = Query(...),
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    try:
+        room_q = await db.execute(
+            select(Room).where(Room.room_code == code).options(selectinload(Room.game_state))
+        )
+        room = room_q.scalar_one_or_none()
+        if not room or not room.game_state:
+            raise HTTPException(status_code=404, detail="Game not found")
+        
+        engine = GameEngine(db, settings)
+        result = await engine.advance_phase(room.game_state.id, uuid.UUID(player_id))
+        
+        async with async_session_factory() as bcast_db:
+            await manager.broadcast_state(bcast_db, code)
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/cards", response_model=CardListResponse)

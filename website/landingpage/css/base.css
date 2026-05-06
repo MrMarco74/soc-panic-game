@@ -289,3 +289,35 @@ p {
   box-shadow: 0 0 10px rgba(255,68,68,0.6);
   background-color: rgba(255,68,68,0.08);
 }
+
+/* =========================================================
+   PORTAL / LANDING PAGE EXTRAS
+   ========================================================= */
+
+.portal-section {
+  margin-top: 50px;
+}
+
+.portal-section h2 {
+  text-align: center;
+  color: #ff8800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px rgba(255, 136, 0, 0.5);
+}
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-cyrem { background-image: url("/images/cyrem.png"); background-blend-mode: multiply; border: 3px solid #00f2ff; box-shadow: 0 0 10px rgba(0, 242, 255, 0.6); background-color: rgba(0, 242, 255, 0.08); }
+
+.card-grid-portal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  padding: 20px;
+}

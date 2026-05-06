@@ -5,9 +5,9 @@
 const STRINGS = {
   phases: {
     BUDGET: { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die nächste Phase.', title: 'Einkommen' },
-    SHOP:   { icon: '&#128722;', text: 'Shop geöffnet: Karte wählen.', title: 'Karten kaufen', description: 'Öffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.' },
-    ACTION: { icon: '&#9889;',   text: 'Aktionsphase.', title: 'Karte spielen', description: 'Tippe auf eine Handkarte und wähle «Karte spielen» im Detail-Popup.' },
-    CLEANUP:{ icon: '&#128465;', text: 'Aufräumen: Max 7 Handkarten.', title: 'Aufräumen', description: 'Wirf überschüssige Karten ab (max 7 Handkarten).' },
+    SHOP:   { icon: '&#128722;', text: 'Rüste dich aus! Öffne den Shop unten und tippe auf eine Kategorie, um eine Karte zu kaufen.', title: 'Karten kaufen', description: 'Tippe auf eine Kategorie im Shop, um eine Karte zu deiner Hand hinzuzufügen.' },
+    ACTION: { icon: '&#9889;',   text: 'Aktionsphase: Karten spielen oder Effekte aktivieren.', title: 'Karte spielen', description: 'Tippe auf eine Handkarte und wähle «Karte spielen» oder «Verdeckt legen».' },
+    CLEANUP:{ icon: '&#128465;', text: 'Aufräumen: Du darfst maximal 7 Karten behalten.', title: 'Aufräumen', description: 'Wähle überschüssige Karten aus und tippe auf «Abwerfen».' },
   },
   actions: {
     soc_hidden: { icon: '&#128737;', title: 'Zug: SOC – Verdeckt legen', text: 'Lege deine Verteidigungskarten verdeckt ab. Tippe auf eine Handkarte und wähle «Verdeckt legen».', wait: 'Zug: SOC legt verdeckt', wait_text: 'Das SOC-Team legt Verteidigungskarten verdeckt ab. Warte auf deinen Zug.' },
@@ -330,6 +330,22 @@ class GameRenderer {
     const header = document.querySelector('.status-header');
     if (header) {
       header.classList.toggle('status-header--active', isMyTurn);
+      const indicator = header.querySelector('.turn-indicator');
+      if (indicator) {
+        indicator.classList.toggle('turn-indicator--active', isMyTurn);
+        
+        // Update turn text dynamically if not re-rendering whole header
+        let turnText = 'Gleichzeitig';
+        if (state.phase === 'ACTION') {
+          if (subPhase === 'a') turnText = 'Am Zug: SOC Team (Verdeckt)';
+          else if (subPhase === 'b') turnText = 'Am Zug: APT Team (Angriff)';
+          else if (subPhase === 'c') turnText = 'Am Zug: SOC Team (Reaktion)';
+          else if (subPhase === 'd') turnText = 'Auflösung';
+        } else if (state.phase === 'SHOP') {
+          turnText = 'Shop Phase (Alle)';
+        }
+        indicator.textContent = turnText;
+      }
     }
   }
 
@@ -384,117 +400,69 @@ class GameRenderer {
 
   renderLobby(state) {
     const inner = document.querySelector('.inner--lobby');
-    console.log('Renderer: renderLobby called', { innerExists: !!inner, roomCode: state.room_code });
     if (!inner) return;
 
     const players = state.players || [];
     const myId = state.my_player ? state.my_player.id : null;
     const me = players.find(p => p.id === myId);
-    const iAmReady = me ? me.ready : false;
 
-    const playerListHTML = players.map(p => {
-      const readyIcon = p.ready ? ' \u2705' : ' \u23F3';
-      return `<div class="pill pill--${p.role.toLowerCase()}" style="flex:1 1 45%; margin:2px;">
-        <span class="pill-label">${p.role}</span>
-        <span class="pill-value">${this._esc(p.name)}${readyIcon}</span>
-      </div>`;
-    }).join('');
-
-    const lobbyCreate = document.getElementById('lobby-create');
-    if (lobbyCreate && state.room_code) {
-      const codeEl = lobbyCreate.querySelector('.game-code');
-      if (codeEl) codeEl.textContent = state.room_code;
-    }
-
-    // Aggressive UI cleanup once in lobby
-    const selectorsToHide = [
-      '.lobby-btn-group', 
-      // '.lobby-logo',  <-- Keep logo visible!
-      'h1', 
-      'h1', 
-      'p[style*="opacity: 0.6"]',
-      '#demo-start-btn',
-      '.lobby-form',
-      '.role-picker',
-      '.section-title'
-    ];
+    // 1. CLEANUP: Hide everything related to the Wizard/Join flow
+    const wizard = document.getElementById('lobby-wizard');
+    if (wizard) wizard.style.display = 'none';
     
-    selectorsToHide.forEach(sel => {
-        document.querySelectorAll(sel).forEach(el => {
-            // SKIP the logo container and the image inside it
-            if (el.id === 'lobby-logo-container' || el.closest('#lobby-logo-container')) {
-                return;
-            }
-
-            // Only hide header-ish h1/p, not the ones in the lobby display
-            if (el.tagName === 'H1' || (el.tagName === 'P' && el.textContent.includes('Card Game'))) {
-                 el.style.display = 'none';
-            } else if (!el.closest('#lobby-code-display') && !el.closest('#player-list')) {
-                 el.style.display = 'none';
-            }
-        });
-    });
-
-    // Force logo visible
-    document.querySelectorAll('.lobby-logo').forEach(el => el.style.display = 'block');
-
-    // Ensure the create/join panels themselves are handled correctly
-    const createPanel = document.getElementById('lobby-create');
     const joinPanel = document.getElementById('lobby-join');
-
-    if (createPanel) {
-        createPanel.style.display = 'block';
-        createPanel.style.marginTop = '0';
-        // Hide the "Lobby erstellen" button specifically
-        const createBtn = createPanel.querySelector('.phase-btn--primary');
-        if (createBtn) createBtn.style.display = 'none';
-    }
     if (joinPanel) joinPanel.style.display = 'none';
 
-    // Show room code display
-    const codeDisplay = document.getElementById('lobby-code-display');
-    if (codeDisplay) {
-      codeDisplay.classList.remove('hidden');
-      codeDisplay.style.cssText = 'display: block !important;';
+    // 2. SHOW WAITING ROOM
+    const waitingRoom = document.getElementById('lobby-waiting');
+    if (waitingRoom) {
+        waitingRoom.classList.remove('hidden');
+        waitingRoom.style.display = 'block';
+        
+        const codeVal = document.getElementById('val-lobby-code');
+        if (codeVal) codeVal.textContent = state.room_code || '------';
+
+        // Update player count
+        const countEl = document.getElementById('player-count');
+        if (countEl) countEl.textContent = players.length;
+
+        // Start Game Button (only for host, or if enough players)
+        const startBtn = document.getElementById('btn-lobby-start-game');
+        if (startBtn) {
+            if (players.length >= 1) {
+                startBtn.classList.remove('hidden');
+                
+                const iAmReady = me ? me.ready : false;
+                if (iAmReady) {
+                    startBtn.textContent = 'Bereit! Warten...';
+                    startBtn.classList.add('phase-btn--soc'); // green-ish
+                    startBtn.disabled = true;
+                } else {
+                    startBtn.textContent = 'Mission jetzt starten';
+                    startBtn.classList.remove('phase-btn--soc');
+                    startBtn.disabled = false;
+                }
+            }
+        }
     }
 
-    // Update player list area
-    let playerArea = document.getElementById('player-list');
-    if (!playerArea) {
-      playerArea = document.createElement('div');
-      playerArea.id = 'player-list';
-      const footer = inner.querySelector('.game-footer');
-      if (footer) inner.insertBefore(playerArea, footer);
-      else inner.appendChild(playerArea);
+    // 3. RENDER PLAYER LIST
+    const playerArea = document.getElementById('player-list');
+    if (playerArea) {
+        playerArea.innerHTML = players.map(p => {
+            const readyIcon = p.ready ? ' \u2705' : ' \u23F3';
+            const roleClass = p.role.toLowerCase();
+            return `
+                <div class="player-entry" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); margin-bottom: 8px; padding: 12px; border-radius: 8px; border-left: 4px solid var(--role-${roleClass}-color, #00ffff);">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 700; font-size: 0.95rem;">${this._esc(p.name)}</span>
+                        <span style="font-size: 0.75rem; opacity: 0.6; text-transform: uppercase;">${p.role}</span>
+                    </div>
+                    <div style="font-size: 1.2rem;">${readyIcon}</div>
+                </div>
+            `;
+        }).join('');
     }
-    const myRole = state.my_player ? state.my_player.role : '';
-    const isSpectator = myRole === 'SPECTATOR';
-
-    const readySection = isSpectator
-      ? `<div class="spectator-lobby-msg" style="text-align:center;padding:16px;font-size:1.1rem;opacity:0.8;margin-top:16px;">
-           &#128065; Du bist Zuschauer &mdash; das Spiel startet, wenn SOC und APT bereit sind.
-         </div>`
-      : `<button class="phase-btn ${iAmReady ? 'phase-btn--soc' : 'phase-btn--primary'}"
-              style="width:100%;padding:16px;font-size:1.2rem;font-weight:700;margin-top:16px;"
-              onclick="gameSounds.play('click'); window.gameAPI.ready()">
-        ${iAmReady ? STRINGS.buttons.ready_wait : '\u25B6 ' + STRINGS.buttons.ready}
-      </button>
-
-      <button class="phase-btn"
-              style="width:100%;padding:12px;font-size:1rem;margin-top:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"
-              onclick="gameSounds.play('click'); window.gameRenderer.handleLeaveGame()">
-        Lobby verlassen
-      </button>
-
-      <p style="text-align:center;font-size:0.8rem;opacity:0.6;margin-top:10px;">
-        ${STRINGS.buttons.waiting_start}
-      </p>`;
-
-    playerArea.innerHTML = `
-      <h2 class="section-title">Spieler (${players.length})</h2>
-      <div class="status-header-row" style="flex-wrap:wrap;">${playerListHTML}</div>
-      ${readySection}
-    `;
   }
 
   // ── SPECTATOR VIEW ─────────────────────────────
@@ -638,16 +606,17 @@ class GameRenderer {
         ${this.renderStatusHeader(state, 'soc')}
         <div id="income-container">${this._renderIncomeBreakdown(state, 'soc')}</div>
         <div id="facedown-container">${this._renderFacedownCards(state)}</div>
-        <div id="shop-container">${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}</div>
+        <div id="played-cards-container">${this._renderPlayedCards(state)}</div>
+        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}</div>` : ''}
         <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
         <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
         <div id="effects-container">${this.renderEffectsList(my.active_effects, 'soc', STRINGS.panels.active_effects)}</div>
         <div id="defenses-container">${this._renderActiveDefenses(state, 'soc')}</div>
-        <div id="round-summary-container">${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'soc') : ''}</div>
         <div id="action-buttons-container">${this._renderActionButtons(state, 'soc')}</div>
         <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
         <div id="full-cards" style="display:none;">
           ${my.hand.map(c => this.renderFullCard(c)).join('')}
+          ${(state.players || []).flatMap(p => p.played_cards || []).map(c => this.renderFullCard(c)).join('')}
         </div>
       `;
     } else {
@@ -659,6 +628,7 @@ class GameRenderer {
     this._initOverlayListeners(state.phase, my.points);
     this.checkTurnNotification(state);
     this.checkDefenseNotification(state);
+    this._triggerRoundSummary(state, (state.my_player && state.my_player.role === 'APT') ? 'apt' : 'soc');
   }
 
   // ── APT PLAYER VIEW ────────────────────────────
@@ -710,15 +680,16 @@ class GameRenderer {
       inner.innerHTML = `
         ${this.renderStatusHeader(state, 'apt')}
         <div id="income-container">${this._renderIncomeBreakdown(state, 'apt')}</div>
-        <div id="shop-container">${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}</div>
+        <div id="played-cards-container">${this._renderPlayedCards(state)}</div>
+        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}</div>` : ''}
         <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
         <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
         <div id="effects-container">${this.renderEffectsList(my.active_effects, 'apt', STRINGS.panels.active_effects)}</div>
         <div id="defenses-container">${this._renderActiveDefenses(state, 'apt')}</div>
-        <div id="round-summary-container">${state.phase === 'CLEANUP' ? this._renderRoundSummary(state, 'apt') : ''}</div>
         <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
         <div id="full-cards" style="display:none;">
           ${my.hand.map(c => this.renderFullCard(c)).join('')}
+          ${(state.players || []).flatMap(p => p.played_cards || []).map(c => this.renderFullCard(c)).join('')}
         </div>
       `;
     } else {
@@ -730,6 +701,7 @@ class GameRenderer {
     this._initOverlayListeners(state.phase, my.points);
     this.checkTurnNotification(state);
     this.checkDefenseNotification(state);
+    this._triggerRoundSummary(state, (state.my_player && state.my_player.role === 'APT') ? 'apt' : 'soc');
   }
 
   _incrementalUpdate(state, team) {
@@ -1064,25 +1036,56 @@ class GameRenderer {
     const clickHandler = !isSOC && target ? `onclick="gameSounds.play('click'); window.gameRenderer._showTargetCard('${target.card_id}')" style="cursor:pointer;"` : '';
 
     const subPhase = (state.stats || {}).sub_phase;
-    const phaseText = (state.phase === 'ACTION' && subPhase) 
-      ? `ACTION (${subPhase})` 
-      : state.phase;
+    const phaseText = STRINGS.phases[state.phase] ? STRINGS.phases[state.phase].title : state.phase;
 
-    // Determine if it is this team's turn based on sub-phase
+    const pendingDiceAction = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+    const hasPendingDice = !!pendingDiceAction;
+    const iMustRoll = hasPendingDice && (pendingDiceAction.data.player_id === my.id);
+
+    let turnText = 'Gleichzeitig';
+    if (hasPendingDice) {
+      turnText = iMustRoll ? 'Du musst würfeln!' : 'Gegner würfelt...';
+    } else if (state.phase === 'ACTION') {
+      if (subPhase === 'a') turnText = 'Am Zug: SOC Team (Verdeckt)';
+      else if (subPhase === 'b') turnText = 'Am Zug: APT Team (Angriff)';
+      else if (subPhase === 'c') turnText = 'Am Zug: SOC Team (Reaktion)';
+      else if (subPhase === 'd') turnText = 'Auflösung';
+    } else if (state.phase === 'SHOP') {
+      turnText = 'Shop Phase (Alle)';
+    }
+
+    // Determine if it is this team's turn based on sub-phase or dice roll
     let isMyTurn = false;
-    if (state.phase === 'ACTION') {
-        if (subPhase === 'a' && isSOC) isMyTurn = true;
-        if (subPhase === 'b' && !isSOC) isMyTurn = true;
-        if (subPhase === 'c' && isSOC) isMyTurn = true;
-    } else if (state.phase === 'SHOP' || state.phase === 'BUDGET') {
-        isMyTurn = true; // Both can act
+    if (iMustRoll) {
+        isMyTurn = true;
+    } else if (!hasPendingDice) {
+        if (state.phase === 'ACTION') {
+            if (subPhase === 'a' && isSOC) isMyTurn = true;
+            if (subPhase === 'b' && !isSOC) isMyTurn = true;
+            if (subPhase === 'c' && isSOC) isMyTurn = true;
+        } else if (['SHOP', 'BUDGET', 'SETUP', 'EVENT', 'CLEANUP'].includes(state.phase)) {
+            isMyTurn = !my.phase_ready;
+        }
     }
 
     const muteIcon = gameSounds.muted ? '🔇' : '🔊';
 
+    const guidanceContent = this._renderPhaseInfoRow(state.phase, team, state);
+    const bannerClass = isMyTurn ? 'phase-guidance-banner' : 'phase-guidance-banner phase-guidance-banner--wait';
+    const bannerHtml = guidanceContent ? `<div class="${bannerClass}">${guidanceContent}</div>` : '';
+
     return `
+      ${bannerHtml}
+      
+      ${!isMyTurn ? `
+        <div class="wait-overlay">
+           <div class="wait-overlay-msg">${turnText}</div>
+        </div>
+      ` : ''}
+
       <section class="status-header status-header--${team}">
-        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
+        <div class="turn-indicator ${isMyTurn ? 'turn-indicator--active' : ''}">${turnText}</div>
+        <div class="status-header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 6px;">
           <div class="status-header-target" ${clickHandler} style="flex: 1; margin: 0;">
             <div class="target-info">
               <img src="icons/apttarget.png" class="target-icon" alt="Target">
@@ -1124,19 +1127,24 @@ class GameRenderer {
           <div class="pill pill--${team}"><span class="pill-label">${isSOC ? 'SOC' : 'APT'}-Punkte</span><span class="pill-value" id="val-my-points">${myPoints}</span></div>
           <div class="pill pill--enemy-${isSOC ? 'apt' : 'soc'}"><span class="pill-label">${enemyLabel}</span><span class="pill-value" id="val-enemy-points">${enemyPoints}</span></div>
         </div>
-        <div id="phase-info-container">
-          ${this._renderPhaseInfoRow(state.phase, team, state)}
-        </div>
       </section>
     `;
   }
-
+  
   _renderPhaseInfoRow(phase, team, state) {
+    const hasPendingDice = state.pending_actions && state.pending_actions.some(a => a.action_type === 'dice_roll' && !a.resolved);
+    
     const infos = {
-      'BUDGET': { icon: '&#128176;', text: 'Punkte werden automatisch verteilt. Warte auf die n\u00e4chste Phase.' },
-      'SHOP':   { icon: '&#128722;', text: 'Shop ge\u00f6ffnet: Karte w\u00e4hlen.' },
+      'BUDGET': { icon: '&#128176;', text: '<strong>Budget erhalten!</strong> Klicke unten auf den orangefarbenen Button <strong>"Weiter zum Event"</strong>.' },
+      'EVENT':  { 
+          icon: '&#127922;', 
+          text: hasPendingDice 
+            ? '<strong>Zufälliges Ereignis!</strong> Warte auf das Würfelergebnis.' 
+            : '<strong>Zufälliges Ereignis!</strong> Klicke unten auf <strong>"Weiter zur Action"</strong>.' 
+      },
+      'SHOP':   { icon: '&#128722;', text: '<strong>Shop geöffnet:</strong> Kaufe Karten oder klicke auf <strong>"Einkauf beenden"</strong>.' },
       'ACTION': { icon: '&#9889;',   text: 'Aktionsphase.' },
-      'CLEANUP':{ icon: '&#128465;', text: 'Aufr\u00e4umen: Max 7 Handkarten.' },
+      'CLEANUP':{ icon: '&#128465;', text: '<strong>Aufräumen:</strong> Behalte max. 7 Karten. Klicke dann auf <strong>"Nächste Runde"</strong>.' },
     };
 
     if (phase === 'ACTION' && state) {
@@ -1145,22 +1153,44 @@ class GameRenderer {
       const isSOC = team === 'soc';
       const isAPT = !isSOC;
       
-      if (sub === 'a') return isSOC 
-        ? `<div class="status-header-info">Verdeckt legen! W\u00e4hle Tools aus deiner Hand.</div>`
-        : `<div class="status-header-info status-header-info--waiting">SOC legt verdeckt...</div>`;
-      if (sub === 'b') return isAPT
-        ? `<div class="status-header-info">Angriff! Spiele deine Karten.</div>`
-        : `<div class="status-header-info status-header-info--waiting">APT greift an...</div>`;
-      if (sub === 'c') return isSOC
-        ? `<div class="status-header-info">Reaktion! Aktiviere Verdeckte oder spiele Handkarten.</div>`
-        : `<div class="status-header-info status-header-info--waiting">SOC reagiert...</div>`;
-      if (sub === 'd') return `<div class="status-header-info">Aufl\u00f6sung...</div>`;
+      const iMustRoll = state.pending_actions && state.pending_actions.some(a => a.action_type === 'dice_roll' && !a.resolved && a.data.played_by === String(state.my_player.player_id));
+
+      let guidance = '';
+      if (iMustRoll) {
+          guidance = `<span class="guidance-icon">&#127922;</span> 
+                     <div style="flex:1;"><strong>DU MUSST WÜRFELN!</strong> Klicke auf den Button rechts.</div>
+                     <button class="phase-btn action-btn--prominent" style="padding:10px 20px; font-size:1rem;" onclick="window.gameRenderer.handleDiceRoll()">JETZT WÜRFELN!</button>`;
+          return guidance;
+      }
+
+      if (sub === 'a') {
+        guidance = isSOC 
+          ? `<span class="guidance-icon">&#128737;</span> <div><strong>Dein Zug:</strong> Wähle <strong>Verteidigungskarten</strong> und lege sie <strong>verdeckt</strong> ab. Klicke danach auf <strong>'Vorbereitung beenden'</strong>.</div>`
+          : `<span class="guidance-icon">&#9203;</span> <div><strong>Warten auf SOC:</strong> Das SOC-Team bereitet die Verteidigung vor.</div>`;
+      } else if (sub === 'b') {
+        guidance = isAPT
+          ? `<span class="guidance-icon">&#128128;</span> <div><strong>Dein Zug:</strong> Starte den <strong>Angriff!</strong> Spiele Karten aus deiner Hand. Klicke danach auf <strong>'Angriff beenden'</strong>.</div>`
+          : `<span class="guidance-icon">&#9203;</span> <div><strong>Warten auf APT:</strong> Das APT-Team führt Angriffe durch.</div>`;
+      } else if (sub === 'c') {
+        guidance = isSOC
+          ? `<span class="guidance-icon">&#9889;</span> <div><strong>Dein Zug:</strong> Reagiere! Aktiviere <strong>verdeckte Karten</strong> oder spiele Handkarten. Klicke danach auf <strong>'Reaktion beenden'</strong>.</div>`
+          : `<span class="guidance-icon">&#9203;</span> <div><strong>Warten auf SOC:</strong> Das SOC-Team reagiert auf deinen Angriff.</div>`;
+      } else if (sub === 'd') {
+        guidance = `<span class="guidance-icon">&#9889;</span> <div><strong>Auflösung:</strong> Die Effekte werden verarbeitet. Warte kurz...</div>`;
+      }
+      
+      return `<div class="status-header-guidance">${guidance}</div>`;
     }
 
     const info = infos[phase];
     if (!info) return '';
     const localized = STRINGS.phases[phase];
-    return `<div class="status-header-info status-header-info--${team}">${localized ? localized.text : info.text}</div>`;
+    return `
+      <div class="status-header-guidance">
+        <span class="guidance-icon">${info.icon}</span>
+        <div>${localized ? localized.text : info.text}</div>
+      </div>
+    `;
 
   }
 
@@ -1307,12 +1337,12 @@ class GameRenderer {
 
     const items = isSOC
       ? [
-          { icon: 'defense.png', name: STRINGS.shop.defense, category: 'DEFENSE', cost: 0 },
-          { icon: 'tool.png', name: STRINGS.shop.tools, category: 'TOOL', cost: 0 },
+          { icon: 'defense.png', name: STRINGS.shop.defense, category: 'DEFENSE', cost: 10 },
+          { icon: 'tool.png', name: STRINGS.shop.tools, category: 'TOOL', cost: 15 },
         ]
       : [
-          { icon: 'apttool.png', name: STRINGS.shop.apt_tools, category: 'APT_TOOLS', cost: 0 },
-          { icon: 'insider.png', name: STRINGS.shop.insider, category: 'INSIDER', cost: 0 },
+          { icon: 'apttool.png', name: STRINGS.shop.apt_tools, category: 'APT_TOOLS', cost: 10 },
+          { icon: 'insider.png', name: STRINGS.shop.insider, category: 'INSIDER', cost: 20 },
         ];
 
     return `
@@ -1450,12 +1480,18 @@ class GameRenderer {
                 <span class="dice-result-face dice-result-bounce">${face}</span>
                 <span class="dice-result-number">${roll}</span>
               </div>
-              <div class="dice-result-effect">${this._esc(effect || '')}</div>
-              <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+              <div class="dice-result-effect" style="background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #555;">
+                ${this._esc(effect || 'Kein spezieller Effekt.')}
+              </div>
+              <button class="phase-btn phase-btn--primary" 
+                      onclick="window.rollingDice = false; document.getElementById('card-overlay').classList.remove('active');" 
+                      style="width:100%;margin-top:20px;padding:16px;font-size:1.2rem;box-shadow: 0 0 15px rgba(242,136,40,0.5);">
+                OK - Weiter zum Spiel
+              </button>
             </div>
           `;
         }
-      }, 400);
+      }, 1000);
     } else {
       // Fallback if no cube (direct result without animation)
       const slot = overlay.querySelector('.overlay-card-slot');
@@ -1467,8 +1503,14 @@ class GameRenderer {
               <span class="dice-result-face dice-result-bounce">${face}</span>
               <span class="dice-result-number">${roll}</span>
             </div>
-            <div class="dice-result-effect">${this._esc(effect || '')}</div>
-            <button class="phase-btn phase-btn--primary" onclick="document.getElementById('card-overlay').classList.remove('active');" style="width:100%;margin-top:16px;padding:14px;">OK</button>
+            <div class="dice-result-effect" style="background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #555;">
+              ${this._esc(effect || 'Kein spezieller Effekt.')}
+            </div>
+            <button class="phase-btn phase-btn--primary" 
+                    onclick="window.rollingDice = false; document.getElementById('card-overlay').classList.remove('active');" 
+                    style="width:100%;margin-top:20px;padding:16px;font-size:1.2rem;box-shadow: 0 0 15px rgba(242,136,40,0.5);">
+              OK - Weiter zum Spiel
+            </button>
           </div>
         `;
       }
@@ -1553,6 +1595,20 @@ class GameRenderer {
 
   // ── PRIVATE HELPERS ────────────────────────────
 
+  _triggerRoundSummary(state, team) {
+    if (state.phase !== 'CLEANUP') return '';
+    const overlay = document.getElementById('round-summary-overlay');
+    if (!overlay || overlay.classList.contains('active')) return '';
+
+    const content = document.getElementById('round-summary-content');
+    if (content) {
+      content.innerHTML = this._renderRoundSummary(state, team);
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    return '';
+  }
+
   _renderRoundSummary(state, team) {
     const log = state.log || [];
     const round = state.round_number;
@@ -1620,28 +1676,38 @@ class GameRenderer {
           <span class="rs-header-title">Rundenbericht \u2013 Runde ${round}</span>
         </div>
 
-        <div class="rs-scores">
-          <div class="rs-score rs-score--soc">
-            <span class="rs-score-label">SOC</span>
-            <span class="rs-score-value">${socPoints}</span>
+        <div class="rs-scores" style="margin-bottom: 20px;">
+          <div class="rs-score rs-score--soc" style="padding: 6px 12px;">
+            <span class="rs-score-label" style="font-size: 0.7rem;">SOC</span>
+            <span class="rs-score-value" style="font-size: 1.1rem;">${socPoints}</span>
           </div>
-          <div class="rs-score rs-score--apt">
-            <span class="rs-score-label">APT</span>
-            <span class="rs-score-value">${aptPoints}</span>
+          <div class="rs-score rs-score--apt" style="padding: 6px 12px;">
+            <span class="rs-score-label" style="font-size: 0.7rem;">APT</span>
+            <span class="rs-score-value" style="font-size: 1.1rem;">${aptPoints}</span>
           </div>
           ${state.apt_target ? `
-            <div class="rs-score rs-score--stage">
-              <span class="rs-score-label">APT Stage</span>
-              <span class="rs-score-value">${targetStage}</span>
+            <div class="rs-score rs-score--stage" style="padding: 6px 12px;">
+              <span class="rs-score-label" style="font-size: 0.7rem;">APT Stage</span>
+              <span class="rs-score-value" style="font-size: 1.1rem;">${targetStage}</span>
             </div>
           ` : ''}
         </div>
 
-        ${renderSection('Einkommen', '&#128176;', income)}
-        ${renderSection('Eink\u00e4ufe', '&#128722;', purchases)}
-        ${renderSection('Gespielte Karten & Effekte', '&#9889;', cardsPlayed)}
-        ${renderSection('Konter', '&#128737;', counters)}
-        ${renderSection('Sonstiges', '&#128196;', other)}
+        <div style="overflow-x: hidden;">
+          ${renderSection('Einkommen', '&#128176;', income)}
+          ${renderSection('Eink\u00e4ufe', '&#128722;', purchases)}
+          ${renderSection('Gespielte Karten & Effekte', '&#9889;', cardsPlayed)}
+          ${renderSection('Konter', '&#128737;', counters)}
+          ${renderSection('Sonstiges', '&#128196;', other)}
+        </div>
+
+        <div style="margin-top: 30px; padding-bottom: 10px;">
+          <button class="phase-btn phase-btn--primary" 
+                  onclick="document.getElementById('round-summary-overlay').classList.remove('active');" 
+                  style="width: 100%; padding: 16px; font-size: 1.1rem; box-shadow: 0 0 15px rgba(242,136,40,0.4);">
+            Verstanden - Weiter zur nächsten Runde
+          </button>
+        </div>
       </section>
     `;
   }
@@ -1795,14 +1861,14 @@ class GameRenderer {
     
 
 
+    const hasPendingDice = (state.pending_actions || []).some(a => a.action_type === 'dice_roll' && !a.resolved);
+
     let opponentHint = '';
-    if (opponentReady && !iAmReady) {
+    if (opponentReady && !iAmReady && !hasPendingDice) {
       opponentHint = `<div class="phase-ready-hint phase-ready-hint--waiting">Gegner wartet auf dich!</div>`;
     } else if (iAmReady && !opponentReady) {
       opponentHint = `<div class="phase-ready-hint">Warte auf Gegner…</div>`;
     }
-
-    const hasPendingDice = (state.pending_actions || []).some(a => a.action_type === 'dice_roll' && !a.resolved);
     
     // Turn restrictions
     let isMyTurn = true;
@@ -1815,17 +1881,32 @@ class GameRenderer {
     }
 
     const btnDisabled = iAmReady || (phase === 'EVENT' && hasPendingDice) || !isMyTurn;
-    const btnClass = btnDisabled ? 'phase-btn phase-btn--disabled' : 'phase-btn phase-btn--primary';
+    let btnClass = 'phase-btn';
+    if (btnDisabled) {
+        btnClass += ' phase-btn--disabled';
+    } else {
+        btnClass += ' phase-btn--primary action-btn--prominent';
+    }
     let btnLabel = label;
-    if (iAmReady) btnLabel = '\u2705 Bereit \u2013 warte auf Gegner\u2026';
-    else if (hasPendingDice) btnLabel = 'Warten auf W\u00fcrfelwurf...';
-    else if (!isMyTurn) btnLabel = 'Warte auf Gegner...';
-    else if (phase === 'ACTION') {
-        // Custom interactive labels
+    
+    if (iAmReady) {
+      btnLabel = '\u2705 Bereit \u2013 warte auf Gegner\u2026';
+    } else if (hasPendingDice) {
+      btnLabel = 'Warten auf W\u00fcrfelwurf...';
+    } else if (!isMyTurn) {
+      // CLEARLY show who we are waiting for
+      const sub = (state.stats || {}).sub_phase || 'a';
+      if (sub === 'a') btnLabel = 'Warten auf SOC (Vorbereitung)...';
+      else if (sub === 'b') btnLabel = 'Warten auf APT (Angriff)...';
+      else if (sub === 'c') btnLabel = 'Warten auf SOC (Reaktion)...';
+      else btnLabel = 'Warte auf Gegner...';
+    } else if (phase === 'ACTION') {
+        // Custom interactive labels for the ACTIVE player
         const sub = (state.stats || {}).sub_phase || 'a';
         const myRole = state.my_player.switched_to_apt ? 'APT' : state.my_player.role;
         if (sub === 'c' && myRole === 'SOC') btnLabel = 'Passen (Keine Reaktion) \u25B6';
-        if (sub === 'b' && myRole === 'APT') btnLabel = 'Action Phase beenden \u25B6';
+        if (sub === 'b' && myRole === 'APT') btnLabel = 'Angriff beenden \u25B6';
+        if (sub === 'a' && myRole === 'SOC') btnLabel = 'Vorbereitung beenden \u25B6';
     }
     const btnClick = btnDisabled ? '' : 'onclick="window.gameAPI.advancePhase()"';
 
@@ -1983,7 +2064,7 @@ class GameRenderer {
     if (!card.dice_effect) return '';
     // Check if there is a pending dice roll
     const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
-    if (!pa) return '';
+    if (!pa || window.rollingDice) return '';
 
     const my = state.my_player;
     const canRoll = pa.data.played_by === String(my.id) || pa.data.played_by === null;
@@ -1992,7 +2073,7 @@ class GameRenderer {
       <div class="dice-roll-ui" style="text-align:center; padding:10px; border-top: 1px solid #444;">
         <p>${STRINGS.notifications.dice_roll_req}</p>
         ${canRoll
-          ? `<button class="phase-btn phase-btn--primary" onclick="window.gameRenderer.showDiceOverlay()">\u{1F3B2} ${STRINGS.buttons.roll_dice}</button>`
+          ? `<button class="phase-btn phase-btn--primary" id="event-roll-btn" onclick="this.disabled=true; this.textContent='Wird gewürfelt...'; window.gameRenderer.showDiceOverlay()">\u{1F3B2} ${STRINGS.buttons.roll_dice}</button>`
           : `<button class="phase-btn phase-btn--disabled">${STRINGS.notifications.opponent_rolling}</button>`
         }
       </div>
@@ -2299,6 +2380,27 @@ class GameRenderer {
     `;
   }
 
+  _renderPlayedCards(state) {
+    const players = state.players || [];
+    const allPlayed = [];
+    players.forEach(p => {
+        (p.played_cards || []).forEach(c => {
+            allPlayed.push({ card: c, owner: p });
+        });
+    });
+
+    if (allPlayed.length === 0) return '';
+
+    return `
+      <section class="panel panel--gm" style="margin-top:20px;">
+        <div class="panel-title">&#127183; Aktionsbereich (Offene Karten)</div>
+        <div class="mini-grid">
+          ${allPlayed.map(item => this.renderMiniCard(item.card, false)).join('')}
+        </div>
+      </section>
+    `;
+  }
+
   checkTurnNotification(state) {
     const my = state.my_player;
     const phase = state.phase;
@@ -2332,32 +2434,28 @@ class GameRenderer {
         text = `Du hast ${my.hand.length} Karten. Das Handlimit ist 7. Bitte wirf überschüssige Karten ab.`;
       }
     } else if (phase === 'ACTION') {
-      if (subPhase === 'a' && isSOC) {
+      if (subPhase === 'a') {
         isMyTurn = true;
         icon = '&#128737;';
-        title = 'Dein Zug: Vorbereitung';
-        text = 'Lege Verteidigungskarten verdeckt ab, um dich auf den Angriff vorzubereiten.';
-      } else if (subPhase === 'b' && isAPT) {
+        title = isSOC ? 'Dein Zug: Vorbereitung' : 'SOC Team ist am Zug';
+        text = isSOC ? 'Lege Verteidigungskarten verdeckt ab.' : 'Warte, während SOC die Verteidigung vorbereitet.';
+      } else if (subPhase === 'b') {
         isMyTurn = true;
         icon = '&#128128;';
-        title = 'Dein Zug: Angriff';
-        text = 'Spiele deine Angriffskarten aus, um SOC zu schwächen!';
-      } else if (subPhase === 'c' && isSOC) {
+        title = isAPT ? 'Dein Zug: Angriff' : 'APT Team ist am Zug';
+        text = isAPT ? 'Spiele deine Angriffskarten aus!' : 'Warte auf den Angriff von APT.';
+      } else if (subPhase === 'c') {
         isMyTurn = true;
         icon = '&#9889;';
-        title = 'Dein Zug: Reaktion';
-        text = 'Reagiere auf den Angriff! Aktiviere verdeckte Karten oder spiele Handkarten.';
+        title = isSOC ? 'Dein Zug: Reaktion' : 'SOC Team ist am Zug';
+        text = isSOC ? 'Reagiere auf den Angriff!' : 'Warte auf die Reaktion von SOC.';
       }
     } else if (phase === 'EVENT') {
-      // Show generic Event Phase popup for everyone (or just active?)
-      // User complaint: "got no notification popup". 
-      // Let's show it for everyone to announce the event card.
       isMyTurn = true;
-      icon = '&#9889;'; // Lightning bolt
+      icon = '&#9889;';
       title = 'Event Phase';
       text = 'Ein neues Ereignis tritt ein! Überprüfe die Auswirkungen.';
-
-      // Specific override for dice roll
+      
       const pa = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
       if (pa && (pa.data.played_by === String(my.id) || pa.data.played_by === null)) {
         icon = '&#127922;';
@@ -2367,7 +2465,8 @@ class GameRenderer {
     }
 
     if (isMyTurn) {
-      this.showTurnPopup(title, text, icon, isSOC ? 'soc' : 'apt');
+      // Only show popup if it's actually a CHANGE in turn sub-phase or phase
+      this.showTurnPopup(title, text, icon, (subPhase === 'b' || phase === 'SHOP' && !isSOC) ? 'apt' : 'soc');
       this._lastTurnSignature = signature;
     }
   }

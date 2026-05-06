@@ -93,6 +93,9 @@ ssh "$REMOTE_HOST" "mkdir -p $REMOTE_DEPLOY_DIR/recordings"
 echo ">> Deploying containers on remote host..."
 ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE up -d --wait --remove-orphans"
 
+echo ">> Running database migrations..."
+ssh "$REMOTE_HOST" "docker exec soc-panic-backend-1 env PYTHONPATH=/app python /app/scripts/migrate_db.py"
+
 echo ">> Restarting services to ensure fresh volume state..."
 ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE restart nginx backend"
 

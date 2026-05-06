@@ -1,4 +1,4 @@
-import asyncio, json, httpx, logging, sys, time
+import asyncio, json, httpx, logging, sys, time, random, os
 from llm_bot_runner import run_bot
 
 logging.basicConfig(
@@ -15,6 +15,16 @@ API = "http://localhost:8001/api"
 
 async def run_single_match(match_num):
     logger.info(f"🚀 Starting Match #{match_num}")
+    
+    # Randomize styles
+    apt_style = random.choice(["aggressive", "tactical"])
+    soc_style = random.choice(["defensive", "reactive"])
+    
+    with open("GameMoves.md", "a") as f:
+        f.write(f"\n## Match #{match_num} (APT: {apt_style}, SOC: {soc_style})\n")
+        f.write("| Room | Role | Action | Data |\n")
+        f.write("|------|------|--------|------|\n")
+
     start_time = time.time()
     async with httpx.AsyncClient(timeout=30) as c:
         try:
@@ -31,8 +41,8 @@ async def run_single_match(match_num):
             logger.info(f"   APT player_id: {apt_id}")
             
             # Start bots
-            t1 = asyncio.create_task(run_bot(room_code=room, my_role="SOC_LLM", bot_name=f"SOC_Bot_{match_num}", player_id=soc_id, token=soc_tok))
-            t2 = asyncio.create_task(run_bot(room_code=room, my_role="APT_LLM", bot_name=f"APT_Bot_{match_num}", player_id=apt_id, token=apt_tok))
+            t1 = asyncio.create_task(run_bot(room_code=room, my_role="SOC_LLM", bot_name=f"SOC_Bot_{match_num}", player_id=soc_id, token=soc_tok, play_style=soc_style))
+            t2 = asyncio.create_task(run_bot(room_code=room, my_role="APT_LLM", bot_name=f"APT_Bot_{match_num}", player_id=apt_id, token=apt_tok, play_style=apt_style))
 
             await asyncio.sleep(2) 
 
@@ -40,34 +50,34 @@ async def run_single_match(match_num):
             r3 = await c.post(f"{API}/rooms/{room}/start?player_id={soc_id}")
             logger.info(f"   Start: {r3.text}")
 
-            # Wait for either bot to finish (they exit on GAME_OVER)
-            done, pending = await asyncio.wait([t1, t2], timeout=1800, return_when=asyncio.FIRST_COMPLETED) # 30 mins for heavier LLMs
+            done, pending = await asyncio.wait([t1, t2], timeout=1800, return_when=asyncio.FIRST_COMPLETED)
             
-            for p in pending:
-                p.cancel()
-
-            await asyncio.sleep(2) # Give backend a second to settle
+            for p in pending: p.cancel()
+            await asyncio.sleep(2)
             
-            # Fetch final state
             r_final = await c.get(f"{API}/rooms/{room}")
             final_state = r_final.json().get("game_state", {})
             
             duration = time.time() - start_time
             winner = final_state.get("winner")
             
-            if winner is None:
-                logger.warning(f"⚠️ Match #{match_num} ended without a clear winner. Phase: {final_state.get('phase')}")
-
             result = {
                 "match": match_num,
                 "room": room,
                 "winner": winner,
                 "win_reason": final_state.get("win_reason"),
                 "rounds": final_state.get("round_number"),
-                "duration_sec": round(duration, 2)
+                "duration_sec": round(duration, 2),
+                "apt_style": apt_style,
+                "soc_style": soc_style
             }
             
             logger.info(f"🏁 Match #{match_num} finished: {result}")
+            
+            # Log result to GameWins.md
+            with open("GameWins.md", "a") as f:
+                f.write(f"| {match_num} | {room} | {winner} | {final_state.get('win_reason')} | {final_state.get('round_number')} | {round(duration, 2)}s | {apt_style} | {soc_style} |\n")
+                
             return result
         except Exception as e:
             logger.error(f"❌ Error in Match #{match_num}: {e}")
@@ -78,24 +88,25 @@ async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--matches", type=int, default=10)
     args = parser.parse_args()
-    num_matches = args.matches
+    
+    # Initialize Log Files
+    if not os.path.exists("GameMoves.md"):
+        with open("GameMoves.md", "w") as f:
+            f.write("# SOC-PANIC Game Moves Protocol\n")
+    
+    with open("GameWins.md", "w") as f:
+        f.write("# SOC-PANIC Game Statistics\n\n")
+        f.write("| Match | Room | Winner | Reason | Rounds | Duration | APT Style | SOC Style |\n")
+        f.write("|-------|------|--------|--------|--------|----------|-----------|-----------|\n")
+
     results = []
-    for i in range(1, num_matches + 1):
+    for i in range(1, args.matches + 1):
         res = await run_single_match(i)
-        if res:
-            results.append(res)
+        if res: results.append(res)
         await asyncio.sleep(2)
     
-    # Print Summary Table
-    print("\n" + "="*60)
-    print(f"{'Match':<6} | {'Winner':<8} | {'Rounds':<6} | {'Duration (s)':<12} | {'Reason'}")
-    print("-" * 60)
-    for r in results:
-        print(f"{r['match']:<6} | {str(r['winner']):<8} | {str(r['rounds']):<6} | {str(r['duration_sec']):<12} | {str(r['win_reason'])}")
-    print("="*60 + "\n")
-    
-    with open("bulk_results.json", "w") as f:
-        json.dump(results, f, indent=2)
+    # Final Summary in log
+    logger.info("Bulk Simulation Complete.")
 
 if __name__ == "__main__":
     asyncio.run(main())

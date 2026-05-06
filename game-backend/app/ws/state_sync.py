@@ -224,6 +224,7 @@ def _build_player_summary(pgs: PlayerGameState, viewer_role: str) -> dict:
         "role": pgs.player.role if pgs.player else "???",
         "points": pgs.points,
         "hand_count": len(pgs.hand or []),
+        "played_cards": pgs.played_cards or [],
         "connected": pgs.player.connected if pgs.player else False,
         "ready": pgs.player.ready if pgs.player else False,
         "phase_ready": pgs.phase_ready,

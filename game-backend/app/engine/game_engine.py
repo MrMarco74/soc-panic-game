@@ -18,6 +18,7 @@ from app.engine.effect_parser import (
     DrawCard, ExtraPlay, NegateNext, PeekDeck, PointChange, PreventCard,
     RemoveCard, RevealCard, SkipTurn, parse_card_effects,
 )
+from app.engine.heuristic_bot import HeuristicBot
 from app.ws.broadcaster import manager
 
 logger = logging.getLogger(__name__)
@@ -113,6 +114,10 @@ class GameEngine:
 
         self._add_log(gs, "system", "Spiel gestartet", ["SOC", "APT", "GM", "CYREM", "SPECTATOR", "LLM", "SOC_LLM", "APT_LLM"])
         await self.db.commit()
+        
+        # Trigger initial bot turns if any
+        await self.run_bot_turns(gs.id)
+        
         return gs
 
     async def _create_decks(self, gs: GameState):
@@ -190,9 +195,15 @@ class GameEngine:
         for pgs_item in all_pgs:
             pgs_item.phase_ready = False
 
+        # Reset buys per round
+        stats = dict(gs.stats or {})
+        stats["buys_this_round"] = {}
+        gs.stats = stats
+
         self._add_log(gs, "apt", "APT hat ein Ziel gewählt", ["APT", "GM"])
         await self._start_budget_phase(gs)
         await self.db.commit()
+        await self.run_bot_turns(gs.id)
 
     async def advance_phase(self, game_state_id: uuid.UUID, player_id: uuid.UUID | None = None, force: bool = False) -> dict:
         """Mark a player as ready for the next phase; advance only when all SOC+APT are ready."""
@@ -228,9 +239,14 @@ class GameEngine:
         logger.info(f"Phase {gs.phase} advancement check for room {gs.room_id}: {', '.join(ready_states)}")
 
         if gs.phase == "ACTION" and not force:
-            return await self._handle_action_phase_advance(gs, all_pgs, active_pgs, player_id)
+            result = await self._handle_action_phase_advance(gs, all_pgs, active_pgs, player_id)
+        else:
+            result = await self._handle_standard_phase_advance(gs, all_pgs, active_pgs, current_idx, phase_order, force)
 
-        return await self._handle_standard_phase_advance(gs, all_pgs, active_pgs, current_idx, phase_order, force)
+        if result.get("advanced"):
+            await self.run_bot_turns(gs.id)
+
+        return result
 
     async def _handle_action_phase_advance(self, gs: GameState, all_pgs: list[PlayerGameState], active_pgs: list[PlayerGameState], player_id: uuid.UUID | None) -> dict:
         """Handle turn-based transitions within the ACTION phase (Sub-phases a, b, c)."""
@@ -336,6 +352,125 @@ class GameEngine:
             self._add_log(gs, "system", "Phase 3a: SOC bereitet sich vor (Karten verdeckt legen)", ["SOC", "APT", "GM", "CYREM"])
         elif gs.phase == "CLEANUP":
             await self._start_cleanup_phase(gs)
+
+    async def run_bot_turns(self, game_state_id: uuid.UUID):
+        """Find active bots and execute their actions until no more bot actions are possible."""
+        # logger.info(f"DEBUG: run_bot_turns called for {game_state_id}")
+        # Use a limit to prevent infinite loops if a bot gets stuck
+        for _ in range(50):
+            result = await self.db.execute(
+                select(GameState).where(GameState.id == game_state_id).options(
+                    selectinload(GameState.player_states).selectinload(PlayerGameState.player),
+                    selectinload(GameState.pending_actions)
+                ).execution_options(populate_existing=True)
+            )
+            gs = result.scalar_one_or_none()
+            if not gs or gs.phase == "GAME_OVER":
+                break
+
+            # Find bots who are not 'ready' for the next phase OR have pending actions (like dice rolls)
+            active_bots = [
+                ps for ps in gs.player_states 
+                if ps.player and ps.player.is_bot and (not ps.phase_ready or any(not pa.resolved for pa in gs.pending_actions if pa.data.get("played_by") == str(ps.player_id)))
+            ]
+            
+            if not active_bots:
+                break
+                
+            # Check whose turn it is
+            bots_who_can_act = []
+            stats = gs.stats or {}
+            sub_phase = stats.get("sub_phase", "a")
+            
+            # Check for pending dice rolls first (direct query to avoid stale relationship cache)
+            result = await self.db.execute(
+                select(PendingAction).where(
+                    PendingAction.game_state_id == gs.id,
+                    PendingAction.resolved == False,
+                    PendingAction.action_type == "dice_roll"
+                )
+            )
+            pending_dice_actions = result.scalars().all()
+            
+            for bot_ps in active_bots:
+                # Is there a dice roll waiting for THIS bot?
+                bot_needs_to_roll = any(pa.data.get("played_by") == str(bot_ps.player_id) for pa in pending_dice_actions)
+                if bot_needs_to_roll:
+                    bots_who_can_act.append(bot_ps)
+                    continue
+
+                is_soc = self._get_base_role(bot_ps.player.role) == "SOC" and not bot_ps.switched_to_apt
+                is_apt = self._get_base_role(bot_ps.player.role) == "APT" or bot_ps.switched_to_apt
+                
+                if gs.phase in ("SETUP", "BUDGET", "EVENT", "CLEANUP"):
+                    bots_who_can_act.append(bot_ps)
+                elif gs.phase == "ACTION":
+                    if sub_phase == "a" and is_soc: bots_who_can_act.append(bot_ps)
+                    elif sub_phase == "b" and is_apt: bots_who_can_act.append(bot_ps)
+                    elif sub_phase == "c" and is_soc: bots_who_can_act.append(bot_ps)
+            
+            if not bots_who_can_act:
+                break
+                
+            # Pick a bot and act
+            bot_ps = bots_who_can_act[0]
+            bot = HeuristicBot(difficulty=bot_ps.player.bot_difficulty or "standard")
+            
+            # Check if this specific bot has a pending dice roll
+            bot_pending_dice = any(pa.data.get("played_by") == str(bot_ps.player_id) for pa in pending_dice_actions)
+
+            # Prepare minimal state view for bot
+            gs_view = {
+                "phase": gs.phase,
+                "apt_target_stage": gs.apt_target_stage,
+                "apt_target_choices": gs.apt_target_choices,
+                "stats": gs.stats,
+                "pending_dice_roll": bot_pending_dice
+            }
+            ps_view = {
+                "player_id": bot_ps.player_id,
+                "role": bot_ps.player.role,
+                "points": bot_ps.points,
+                "hand": bot_ps.hand,
+            }
+            
+            action = bot.decide_action(gs_view, ps_view)
+            # print(f"DEBUG: Bot {bot_ps.player.name} (Role: {bot_ps.player.role}) taking action: {action}")
+            # print(f"DEBUG: Bot hand size: {len(bot_ps.hand)}, points: {bot_ps.points}")
+            
+            try:
+                if action["type"] == "apt_choose_target":
+                    await self.apt_choose_target(gs.id, bot_ps.player_id, action["data"]["target_card_id"])
+                elif action["type"] == "buy_card":
+                    await self.buy_card(gs.id, bot_ps.player_id, action["data"]["category"])
+                elif action["type"] == "play_card":
+                    await self.play_card(gs.id, bot_ps.player_id, action["data"]["card_instance_id"])
+                elif action["type"] == "play_card_facedown":
+                    await self.play_card_facedown(gs.id, bot_ps.player_id, action["data"]["card_instance_id"])
+                elif action["type"] == "activate_facedown_card":
+                    await self.activate_facedown_card(gs.id, bot_ps.player_id, action["data"]["card_instance_id"])
+                elif action["type"] == "advance_stage":
+                    await self.advance_stage(gs.id, bot_ps.player_id, action["data"].get("target_stage"))
+                elif action["type"] == "advance_phase":
+                    await self.advance_phase(gs.id, bot_ps.player_id)
+                elif action["type"] == "dice_roll":
+                    import random
+                    roll = random.randint(1, 6)
+                    await self.resolve_dice(gs.id, roll, player_id=bot_ps.player_id)
+                else:
+                    await self.advance_phase(gs.id, bot_ps.player_id)
+                
+                # After action, broadcast state
+                room = await self.db.get(Room, gs.room_id)
+                if room:
+                    from app.database import async_session_factory
+                    async with async_session_factory() as bcast_db:
+                        await manager.broadcast_state(bcast_db, room.room_code)
+                    
+            except Exception as e:
+                print(f"ERROR: Bot action failed: {e}")
+                await self.advance_phase(gs.id, bot_ps.player_id)
+                break
 
     async def _start_event_phase(self, gs: GameState):
         """Draw a random event card and apply its effects."""
@@ -611,6 +746,13 @@ class GameEngine:
             gs, log_role, f"{player.name} kauft 1x {category}", log_targets
         )
 
+        # Track buys per round
+        stats = dict(gs.stats or {})
+        buys = dict(stats.get("buys_this_round", {}))
+        buys[str(player_id)] = buys.get(str(player_id), 0) + 1
+        stats["buys_this_round"] = buys
+        gs.stats = stats
+
         # Check win after point change
         card_result = self._card_to_hand_item(card)
         all_player_states = await self._get_all_player_states(gs.id)
@@ -854,7 +996,7 @@ class GameEngine:
         
         self._add_log(
             gs, "soc", 
-            f"{player.name} hat eine Karte verdeckt gelegt. (DEBUG: Pts={pgs.points})", 
+            f"{player.name} hat eine Karte verdeckt gelegt.", 
             ["SOC", "GM", "CYREM"]
         )
         self._add_log(

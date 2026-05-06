@@ -1,3 +1,4 @@
+import logging
 import random
 import secrets
 import string
@@ -12,6 +13,7 @@ from app.config import Settings
 from app.engine.game_engine import GameEngine
 from app.models.db_models import Player, Room
 
+logger = logging.getLogger(__name__)
 _settings = Settings()
 
 
@@ -28,41 +30,70 @@ def generate_token() -> str:
 
 
 async def create_room(
-    db: AsyncSession, host_name: str, host_role: str
+    db: AsyncSession, host_name: str, host_role: str, ai_difficulty: Optional[str] = None
 ) -> tuple[str, uuid.UUID, str]:
     """Create a new room.
 
     Returns (room_code, player_id, token)
     """
-    _validate_role(host_role)
+    try:
+        # If ai_difficulty is set, we add a bot opponent for the host's opposing role
+        is_ai_game = (ai_difficulty is not None)
+        actual_host_role = host_role
+        
+        _validate_role(actual_host_role)
 
-    # Generate unique code
-    for _ in range(100):
-        code = generate_room_code()
-        existing = await db.execute(select(Room).where(Room.room_code == code))
-        if not existing.scalar_one_or_none():
-            break
-    else:
-        raise ValueError("Could not generate unique room code")
+        # Generate unique code
+        for _ in range(100):
+            code = generate_room_code()
+            existing = await db.execute(select(Room).where(Room.room_code == code))
+            if not existing.scalar_one_or_none():
+                break
+        else:
+            raise ValueError("Could not generate unique room code")
 
-    room = Room(room_code=code, status="LOBBY")
-    db.add(room)
-    await db.flush()
+        room = Room(room_code=code, status="LOBBY", ai_difficulty=ai_difficulty)
+        db.add(room)
+        await db.flush()
 
-    token = generate_token()
-    player = Player(
-        room_id=room.id,
-        name=host_name,
-        role=host_role,
-        token=token,
-    )
-    db.add(player)
-    await db.flush()
+        token = generate_token()
+        player = Player(
+            room_id=room.id,
+            name=host_name,
+            role=actual_host_role,
+            token=token,
+        )
+        db.add(player)
+        await db.flush()
 
-    room.host_player_id = player.id
-    await db.commit()
+        room.host_player_id = player.id
 
-    return code, player.id, token
+        # If it's an AI game, add the opposing bot
+        if is_ai_game:
+            diff = ai_difficulty or "hard"
+            # Bot takes the opposing role
+            bot_role = "APT" if actual_host_role == "SOC" else "SOC"
+            bot_name = f"Bot-{bot_role}-{diff[:1].upper()}"
+            bot_token = generate_token()
+            bot = Player(
+                room_id=room.id,
+                name=bot_name,
+                role=bot_role,
+                token=bot_token,
+                is_bot=True,
+                bot_difficulty=diff,
+                connected=True,
+                ready=True,
+            )
+            db.add(bot)
+
+        await db.commit()
+        return code, player.id, token
+
+    except Exception as e:
+        logger.exception("Error in create_room")
+        await db.rollback()
+        raise ValueError(f"Raumerstellung fehlgeschlagen: {str(e)}")
 
 
 async def join_room(
@@ -98,6 +129,44 @@ async def join_room(
     await db.commit()
 
     return player.id, token
+async def add_bot(
+    db: AsyncSession, room_code: str, role: str, difficulty: str = "standard"
+) -> uuid.UUID:
+    """Add a bot player to an existing room.
+
+    Returns player_id
+    """
+    _validate_role(role)
+
+    room = await _get_room_by_code(db, room_code)
+    if room.status != "LOBBY":
+        raise ValueError("Spiel hat bereits begonnen")
+
+    # Load players
+    result = await db.execute(
+        select(Player).where(Player.room_id == room.id)
+    )
+    players = list(result.scalars().all())
+
+    # Enforce role limits
+    _check_role_limits(players, role)
+
+    bot_name = f"Bot-{role}-{difficulty[:1].upper()}"
+    token = generate_token()
+    player = Player(
+        room_id=room.id,
+        name=bot_name,
+        role=role,
+        token=token,
+        is_bot=True,
+        bot_difficulty=difficulty,
+        connected=True,
+        ready=True,
+    )
+    db.add(player)
+    await db.commit()
+
+    return player.id
 
 
 async def start_game(
@@ -183,10 +252,12 @@ async def _get_room_by_code(db: AsyncSession, room_code: str) -> Room:
 
 
 def _validate_role(role: str):
-    valid = {"SOC", "APT", "GM", "CYREM", "SPECTATOR"}
+    logger.debug(f"Validating role: '{role}'")
+    valid = {"SOC", "APT", "GM", "CYREM", "SPECTATOR", "AI"}
     if _settings.DEV_MODE:
         valid.update({"LLM", "SOC_LLM", "APT_LLM"})
     if role not in valid:
+        logger.error(f"Validation failed for role: '{role}'. Valid roles: {valid}")
         raise ValueError(f"Ungültige Rolle: {role}")
 
 

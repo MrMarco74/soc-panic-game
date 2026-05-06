@@ -12,6 +12,7 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
 
   var api = window.gameAPI;
   var renderer = window.gameRenderer;
+  window.rollingDice = false;
   var currentState = null;
   var _renderTimer = null;
   var selectedRole = null;
@@ -43,10 +44,16 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
         break;
 
       case 'dice_result':
-        // Close dice overlay for everyone (handles race condition where
-        // the non-rolling player still has the overlay open)
-        var diceOverlay = document.getElementById('card-overlay');
-        if (diceOverlay) diceOverlay.classList.remove('active');
+        // Reset rolling flag
+        window.rollingDice = false;
+        
+        // Optimistically mark action as resolved in local state to prevent flicker
+        if (currentState && currentState.pending_actions) {
+            currentState.pending_actions.forEach(function(a) {
+                if (a.action_type === 'dice_roll') a.resolved = true;
+            });
+        }
+        
         renderer.renderDiceResult(msg.data.roll, msg.data.effect_text);
         break;
 
@@ -127,283 +134,343 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
 
     // We're on the lobby page — set up lobby interactions
     initLobbyActions();
+    initFullscreenLogic();
   });
+
+  // ── ONBOARDING LOGIC ────────────────────────────
+
+  function updateOnboarding(step) {
+    console.log("Updating onboarding to step:", step);
+    
+    // Update Step Indicator
+    document.querySelectorAll('.step-dot').forEach(function(dot) {
+      var dotStep = parseInt(dot.getAttribute('data-step'));
+      dot.classList.remove('active', 'completed');
+      if (dotStep === step) dot.classList.add('active');
+      if (dotStep < step) dot.classList.add('completed');
+    });
+
+    // Update Sections
+    document.querySelectorAll('.lobby-section').forEach(function(sec) {
+      var secStep = parseInt(sec.id.replace('section-step-', ''));
+      
+      sec.classList.remove('active-focus');
+      
+      // Disable future steps, keep current and past enabled
+      if (secStep > step) {
+        sec.classList.add('disabled');
+      } else {
+        sec.classList.remove('disabled');
+      }
+    });
+
+    var activeSec = document.getElementById('section-step-' + step);
+    if (activeSec) {
+      activeSec.classList.add('active-focus');
+    }
+
+    // Special case: Step 1 hint update
+    var nameHint = document.getElementById('name-hint');
+    if (nameHint && step > 1) {
+      nameHint.textContent = "Identität bestätigt.";
+      nameHint.style.color = "#39ff14";
+    }
+  }
 
   // ── LOBBY ACTIONS ──────────────────────────────
 
   function initLobbyActions() {
-    var createBtn = document.querySelector('[data-lobby="create"]');
-    var joinBtn = document.querySelector('[data-lobby="join"]');
-    var createPanel = document.getElementById('lobby-create');
-    var joinPanel = document.getElementById('lobby-join');
-
-    if (createBtn) {
-      createBtn.addEventListener('click', function () {
-        if (window.gameSounds) window.gameSounds.play('click');
-        createBtn.classList.add('active');
-        if (joinBtn) joinBtn.classList.remove('active');
-        if (createPanel) createPanel.classList.remove('hidden');
-        if (joinPanel) joinPanel.classList.add('hidden');
-        // Unlock player roles
-        document.querySelectorAll('.role-card--soc, .role-card--apt').forEach(c => c.classList.remove('locked'));
-      });
-    }
-
-    if (joinBtn) {
-      joinBtn.addEventListener('click', function () {
-        if (window.gameSounds) window.gameSounds.play('click');
-        joinBtn.classList.add('active');
-        if (createBtn) createBtn.classList.remove('active');
-        if (joinPanel) joinPanel.classList.remove('hidden');
-        if (createPanel) createPanel.classList.add('hidden');
-        // Lock player roles - join code will handle selection/locking
-        document.querySelectorAll('.role-card--soc, .role-card--apt').forEach(c => c.classList.add('locked'));
-      });
-    }
-
-    // Role Picker Logic
-    var urlParams = new URLSearchParams(window.location.search);
-    var isMarco = urlParams.get('marco') === 'true';
-    var joinCodeIdx = urlParams.get('join');
-    var hostRoleIdx = urlParams.get('hostRole');
+    console.log("Initializing Bulletproof Lobby Wizard...");
     
-    // Show GM/CYREM but lock them if not marco
-    var gmCard = document.getElementById('role-gm');
-    var cyremCard = document.getElementById('role-cyrem');
-
-    if (isMarco) {
-      if (gmCard) gmCard.classList.remove('locked');
-      if (cyremCard) cyremCard.classList.remove('locked');
-    } else {
-      if (gmCard) gmCard.classList.add('locked');
-      if (cyremCard) cyremCard.classList.add('locked');
-    }
- // Auto-fill Join Code if present
-    if (joinCodeIdx) {
-      if (joinBtn) joinBtn.classList.add('active');
-      if (createBtn) {
-        createBtn.classList.remove('active');
-        // Disable Create Button
-        createBtn.disabled = true;
-        createBtn.style.opacity = '0.5';
-        createBtn.style.cursor = 'not-allowed';
-      }
-      
-      // Hide Lobby Tabs entirely
-      var btnGroup = document.querySelector('.lobby-btn-group');
-      if (btnGroup) btnGroup.style.display = 'none';
-
-      // Disable Demo Button
-      var demoBtn = document.getElementById('demo-start-btn');
-      if (demoBtn) {
-        demoBtn.style.display = 'none'; // Hide demo button too
-      }
-
-      if (joinPanel) {
-        joinPanel.classList.remove('hidden');
-        var codeInput = joinPanel.querySelector('.lobby-input');
-        if (codeInput) codeInput.value = joinCodeIdx.toUpperCase();
-      }
-      if (createPanel) createPanel.classList.add('hidden');
-    }
-    
-
-    // Admin roles are handled above during initialization based on isMarco
-
-    // Role Locking based on Host Role
-    if (hostRoleIdx) {
-      // When joining via invite, auto-select the opposing role and lock all cards
-      var targetRole = (hostRoleIdx === 'SOC') ? 'APT' : (hostRoleIdx === 'APT' ? 'SOC' : null);
-
-      // Auto-select target role
-      if (targetRole) {
-         selectedRole = targetRole;
-         var targetCard = document.querySelector('.role-card--' + targetRole.toLowerCase());
-         if (targetCard) {
-           targetCard.classList.add('selected');
-         }
-      }
-
-      // Lock all role cards so the joiner cannot change the auto-assigned role
-      document.querySelectorAll('.role-card').forEach(function (c) {
-        c.classList.add('locked');
-      });
+    // Audio Init
+    if (window.gameSounds) {
+      window.gameSounds.play('lobby_sound');
+      const resumeAudio = () => {
+        window.gameSounds.play('lobby_sound');
+        document.removeEventListener('click', resumeAudio);
+      };
+      document.addEventListener('click', resumeAudio);
     }
 
-    document.querySelectorAll('.role-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        if (card.classList.contains('locked')) return;
-        if (window.gameSounds) window.gameSounds.play('click');
-        
-        document.querySelectorAll('.role-card').forEach(function (c) { c.classList.remove('selected'); });
-        card.classList.add('selected');
-        
-        var titleEl = card.querySelector('.role-card-title');
-        if (titleEl) {
-          var roleTitle = titleEl.textContent.trim();
-          var roleMap = {
-            'SOC Team': 'SOC', 'APT Team': 'APT',
-            'GameMaster': 'GM', 'CYREM': 'CYREM',
-            'Spectator': 'SPECTATOR', 'AI Opponent': 'AI'
-          };
-          selectedRole = roleMap[roleTitle] || roleTitle;
-        }
-      });
-    });
+    const nameInput = document.getElementById('player-name');
+    const roleOptions = document.querySelectorAll('.role-option');
+    const difficultyOptions = document.querySelectorAll('.difficulty-option');
+    const guidance = document.getElementById('lobby-guidance');
+    const createPanel = document.getElementById('lobby-create');
+    const joinPanel = document.getElementById('lobby-join');
 
-    // Invitation Logic
-    initInvitationLogic();
+    let selectedRole = null;
+    let selectedDifficulty = 'standard';
 
-    // Create game button
-    var startBtn = createPanel ? createPanel.querySelector('.phase-btn') : null;
-    if (startBtn) {
-      startBtn.addEventListener('click', async function () {
-        var nameInput = document.querySelector('.lobby-input');
-        var name = nameInput ? nameInput.value.trim() : '';
-        if (!name) { showError('Bitte Namen eingeben'); return; }
-        if (!selectedRole) { showError('Bitte Rolle wahlen'); return; }
-
-        try {
-          startBtn.disabled = true;
-          startBtn.textContent = 'Erstelle...';
-          await api.createRoom(name, selectedRole);
-
-          // Connect WebSocket to see lobby updates
-          api.connect();
-        } catch (e) {
-          startBtn.disabled = false;
-          startBtn.textContent = 'Erstellen';
-          showError(e.message);
-        }
-      });
-    }
-
-    // Join game button
-    var joinSubmitBtn = joinPanel ? joinPanel.querySelector('.phase-btn') : null;
-    var joinCodeInput = joinPanel ? joinPanel.querySelector('.lobby-input') : null;
-
-    if (joinCodeInput) {
-      joinCodeInput.addEventListener('input', async function () {
-        var code = joinCodeInput.value.trim().toUpperCase();
-        if (code.length === 6) {
-           try {
-              var roomData = await api.getRoom(code);
-              updateRoleLocks(roomData);
-           } catch (e) {
-              console.log('Room not found or error fetching:', e.message);
-              // Reset locks if code is invalid
-              resetRoleLocks();
-           }
+    const scrollToStep = (stepId) => {
+        console.log("Advancing to step:", stepId);
+        const el = document.getElementById(stepId);
+        if (el) {
+            el.classList.add('is-visible');
+            el.classList.remove('lobby-step--disabled');
+            el.classList.add('lobby-step--active');
+            setTimeout(() => {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
         } else {
-           resetRoleLocks();
+            console.error("Step element not found:", stepId);
         }
-      });
-      
-      // If code is already filled (via URL), trigger it
-      if (joinCodeInput.value.length === 6) {
-        // Delay slightly to ensure role cards are rendered/available if dynamic
-        setTimeout(() => {
-          joinCodeInput.dispatchEvent(new Event('input'));
-        }, 100);
-      }
+    };
+
+    const markStepComplete = (stepNum) => {
+        const check = document.getElementById('check-' + stepNum);
+        if (check) check.style.display = 'block';
+        const step = document.getElementById('step-' + stepNum);
+        if (step) {
+            step.classList.remove('lobby-step--active');
+            step.style.opacity = '0.7';
+        }
+    };
+
+    const resetFromStep = (stepNum) => {
+        for (let i = stepNum; i <= 4; i++) {
+            const step = document.getElementById('step-' + i);
+            if (step) {
+                if (i > stepNum) step.style.display = 'none';
+                step.classList.add('lobby-step--disabled');
+                step.classList.remove('lobby-step--active');
+                step.style.opacity = null;
+            }
+            const check = document.getElementById('check-' + i);
+            if (check) check.style.display = 'none';
+        }
+    };
+
+    const updateGuidance = (text) => {
+        if (guidance) {
+            guidance.textContent = text;
+            guidance.style.animation = 'none';
+            guidance.offsetHeight; 
+            guidance.style.animation = 'pulse-guidance 2s infinite ease-in-out';
+        }
+    };
+
+    // PANEL SWITCHING
+    const btnShowJoin = document.getElementById('btn-show-join');
+    const btnBackToCreate = document.getElementById('btn-back-to-create');
+
+    if (btnShowJoin) {
+        btnShowJoin.addEventListener('click', () => {
+            createPanel.classList.add('hidden');
+            joinPanel.classList.remove('hidden');
+            if (window.gameSounds) window.gameSounds.play('click');
+        });
     }
 
-    function updateRoleLocks(data) {
-       var players = data.players || [];
-       var counts = { SOC: 0, APT: 0, GM: 0, CYREM: 0, SPECTATOR: 0 };
-       players.forEach(p => { counts[p.role] = (counts[p.role] || 0) + 1; });
+    if (btnBackToCreate) {
+        btnBackToCreate.addEventListener('click', () => {
+            joinPanel.classList.add('hidden');
+            createPanel.classList.remove('hidden');
+            if (window.gameSounds) window.gameSounds.play('click');
+        });
+    }
 
-       var socFull = counts.SOC >= 4;
-       var aptFull = counts.APT >= 1;
-       var gmTaken = counts.GM >= 1;
-       var cyremTaken = counts.CYREM >= 1;
-       var spectatorFull = counts.SPECTATOR >= 10;
+    // STEP 1: Name Input
+    if (nameInput) {
+        const okBtn = document.getElementById('btn-name-ok');
+        
+        const confirmName = () => {
+            const name = nameInput.value.trim();
+            if (name.length >= 2) {
+                markStepComplete(1);
+                scrollToStep('step-2');
+                updateGuidance("Willkommen, " + name + "! Wähle jetzt deine Seite.");
+                if (window.gameSounds) window.gameSounds.play('ready');
+                // Lock name input
+                nameInput.disabled = true;
+                okBtn.style.display = 'none';
+            } else {
+                alert("Bitte gib einen Namen mit mindestens 2 Zeichen ein.");
+            }
+        };
 
-       // Use actual presence (>= 1) for auto-select, not max-limit thresholds
-       var hasSoc = counts.SOC >= 1;
-       var hasApt = counts.APT >= 1;
-
-       var roles = [
-          { key: 'SOC', el: document.querySelector('.role-card--soc'), taken: socFull },
-          { key: 'APT', el: document.querySelector('.role-card--apt'), taken: aptFull },
-          { key: 'GM', el: document.getElementById('role-gm'), taken: gmTaken },
-          { key: 'CYREM', el: document.getElementById('role-cyrem'), taken: cyremTaken },
-          { key: 'SPECTATOR', el: document.getElementById('role-spectator'), taken: spectatorFull }
-       ];
-
-        roles.forEach(r => {
-          if (!r.el) return;
-          if (r.taken) {
-             r.el.classList.add('locked');
-             if (selectedRole === r.key) {
-                selectedRole = null;
-                r.el.classList.remove('selected');
-             }
-          } else {
-             r.el.classList.remove('locked');
-          }
+        if (okBtn) {
+            okBtn.addEventListener('click', confirmName);
+        }
+        
+        nameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                confirmName();
+            }
         });
 
-        // Auto-selection for joiners: if one side has players, auto-select the other
-        if (hasSoc && !hasApt) {
-           selectedRole = 'APT';
-           var aptCard = document.querySelector('.role-card--apt');
-           var socCard = document.querySelector('.role-card--soc');
-           if (aptCard) {
-              aptCard.classList.add('selected');
-              aptCard.classList.remove('locked');
-           }
-           if (socCard) socCard.classList.add('locked');
-           setTimeout(() => {
-              document.querySelectorAll('.role-card').forEach(c => c.classList.add('locked'));
-           }, 100);
-        } else if (hasApt && !hasSoc) {
-           selectedRole = 'SOC';
-           var socCard = document.querySelector('.role-card--soc');
-           var aptCard = document.querySelector('.role-card--apt');
-           if (socCard) {
-              socCard.classList.add('selected');
-              socCard.classList.remove('locked');
-           }
-           if (aptCard) aptCard.classList.add('locked');
-           setTimeout(() => {
-              document.querySelectorAll('.role-card').forEach(c => c.classList.add('locked'));
-           }, 100);
-        }
+        // Set focus initially
+        setTimeout(() => nameInput.focus(), 500);
     }
 
-    function resetRoleLocks() {
-       document.querySelectorAll('.role-card').forEach(card => {
-          // Keep GM/CYREM locked if not marco
-          if (card.id === 'role-gm' || card.id === 'role-cyrem') {
-             if (!isMarco) return;
+    // STEP 2: Role Picker
+    roleOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            roleOptions.forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            selectedRole = opt.dataset.role;
+            if (window.gameSounds) window.gameSounds.play('click');
+
+            markStepComplete(2);
+            scrollToStep('step-3');
+            updateGuidance("Hervorragend. Wie möchtest du die Mission starten?");
+            // Lock role selection
+            roleOptions.forEach(o => o.style.pointerEvents = 'none');
+        });
+    });
+
+    const showWaitingRoom = (code) => {
+        // Hide Wizard
+        if (createPanel) createPanel.classList.add('hidden');
+        if (joinPanel) joinPanel.classList.add('hidden');
+        
+        // Show Code View as "New Page"
+        const codeDisplay = document.getElementById('lobby-code-display');
+        if (codeDisplay) {
+            codeDisplay.classList.remove('hidden');
+            const codeVal = document.getElementById('val-lobby-code');
+            if (codeVal) codeVal.textContent = code;
+            
+            // Scroll to top of the new "page"
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    // STEP 3: Opponent Selection
+    const btnOpenLobby = document.getElementById('btn-open-lobby');
+    const btnChooseBot = document.getElementById('btn-choose-bot');
+
+    if (btnOpenLobby) {
+        btnOpenLobby.addEventListener('click', async () => {
+            const name = nameInput.value.trim();
+            if (!name || !selectedRole) return;
+            
+            updateGuidance("Erstelle Lobby... Bitte warten.");
+            try {
+                const roomData = await api.createRoom(name, selectedRole, null);
+                showWaitingRoom(roomData.code);
+                api.connect();
+            } catch (err) {
+                alert("Fehler: " + err.message);
+                updateGuidance("Da lief was schief. Bitte nochmal versuchen.");
+            }
+        });
+    }
+
+    if (btnChooseBot) {
+        btnChooseBot.addEventListener('click', () => {
+            markStepComplete(3);
+            
+            // Hide previous steps to make it feel like a "new page"
+            document.getElementById('step-1').style.display = 'none';
+            document.getElementById('step-2').style.display = 'none';
+            document.getElementById('step-3').style.display = 'none';
+            
+            scrollToStep('step-4');
+            updateGuidance("Gute Wahl. Wie stark soll der BOT sein?");
+            if (window.gameSounds) window.gameSounds.play('click');
+        });
+    }
+
+    // STEP 4: Bot Difficulty & Start
+    difficultyOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            difficultyOptions.forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            selectedDifficulty = opt.dataset.difficulty;
+            if (window.gameSounds) window.gameSounds.play('click');
+        });
+    });
+
+    const btnStartBot = document.getElementById('btn-start-bot');
+    if (btnStartBot) {
+        btnStartBot.addEventListener('click', async () => {
+            const name = nameInput.value.trim();
+            if (!name || !selectedRole) return;
+
+            updateGuidance("Bot wird initialisiert... Mission startet!");
+            try {
+                await api.createRoom(name, selectedRole, selectedDifficulty);
+                // Hide Wizard completely
+                if (createPanel) createPanel.classList.add('hidden');
+                
+                api.connect();
+                // For BOT games, we trigger ready immediately to start the action
+                setTimeout(() => {
+                    api.ready();
+                }, 500); 
+            } catch (err) {
+                alert("Fehler: " + err.message);
+                updateGuidance("Bot-Fehler. Bitte nochmal versuchen.");
+            }
+        });
+    }
+
+    // JOIN LOGIC
+    const btnJoinSubmit = document.getElementById('btn-join-submit');
+    const joinCodeInput = document.getElementById('join-code-input');
+
+    if (btnJoinSubmit && joinCodeInput) {
+        btnJoinSubmit.addEventListener('click', async () => {
+            const name = nameInput.value.trim() || "Gast";
+            const code = joinCodeInput.value.trim().toUpperCase();
+            if (code.length === 6) {
+                try {
+                    await api.joinRoom(code, name);
+                    api.connect();
+                } catch (err) {
+                    alert("Beitreten fehlgeschlagen: " + err.message);
+                }
+            } else {
+                alert("Bitte gib einen 6-stelligen Code ein.");
+            }
+        });
+    }
+
+    const btnLobbyStart = document.getElementById('btn-lobby-start-game');
+    if (btnLobbyStart) {
+        btnLobbyStart.addEventListener('click', () => {
+            if (window.gameSounds) window.gameSounds.play('click');
+            console.log("Lobby: Triggering Ready/Start...");
+            api.ready();
+            btnLobbyStart.disabled = true;
+            btnLobbyStart.textContent = "Warte auf andere...";
+        });
+    }
+
+    initInvitationLogic();
+  }
+
+  function initFullscreenLogic() {
+    var fsBtn = document.getElementById('fullscreen-toggle');
+    if (!fsBtn) return;
+    
+    // Auto-hide if already in standalone mode (Added to Home Screen)
+    var isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+    if (isStandalone) {
+      fsBtn.style.display = 'none';
+      return;
+    }
+    
+    fsBtn.addEventListener('click', function() {
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      
+      if (isIOS) {
+        alert("Tipp: Für echtes Fullscreen auf dem iPhone, tippe unten auf das 'Teilen'-Icon (Quadrat mit Pfeil) und wähle 'Zum Home-Bildschirm hinzufügen'. Dann startet das Spiel wie eine App! 📱✨");
+      } else {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function(e) {
+            console.error("Fullscreen error:", e);
+          });
+          fsBtn.innerText = "✖";
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
           }
-          // Keep AI locked (still not implemented)
-          if (card.id === 'role-ai') return;
-          card.classList.remove('locked');
-       });
-    }
-
-    if (joinSubmitBtn) {
-      joinSubmitBtn.addEventListener('click', async function () {
-        var nameInput = document.querySelector('.lobby-form .lobby-input');
-        var codeInput = joinPanel.querySelector('.lobby-input');
-        var name = nameInput ? nameInput.value.trim() : '';
-        var code = codeInput ? codeInput.value.trim().toUpperCase() : '';
-        if (!name) { showError('Bitte Namen eingeben'); return; }
-        if (!code) { showError('Bitte Spielcode eingeben'); return; }
-        if (!selectedRole) { showError('Bitte Rolle wählen'); return; }
-
-        try {
-          joinSubmitBtn.disabled = true;
-          await api.joinRoom(code, name, selectedRole);
-          api.connect();
-        } catch (e) {
-          joinSubmitBtn.disabled = false;
-          showError(e.message);
+          fsBtn.innerText = "⛶";
         }
-      });
-    }
+      }
+    });
   }
 
   function initInvitationLogic() {
@@ -675,7 +742,7 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
             btn.disabled = false;
             setTimeout(function () { btn.textContent = 'Wurfel'; }, 3000);
           }
-        }, 80);
+        }, 150);
       });
     });
   }

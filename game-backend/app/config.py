@@ -8,9 +8,10 @@ class Settings(BaseSettings):
 
     MAX_ROUNDS: int = 8
     HAND_LIMIT: int = 7
+    MAX_BUYS_PER_ROUND: int = 3
     SOC_INCOME: int = 8
     APT_INCOME: int = 6
-    SOC_STARTING_POINTS: int = 50
+    SOC_STARTING_POINTS: int = 100
     APT_STARTING_POINTS: int = 20
     APT_INITIAL_HAND: int = 5
     SOC_LEAD_TOOLS: int = 3

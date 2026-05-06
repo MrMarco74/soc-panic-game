@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 class RoomCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=20)
     role: str
+    ai_difficulty: Optional[str] = None
 
 
 class RoomJoin(BaseModel):
@@ -16,11 +17,17 @@ class RoomJoin(BaseModel):
     role: str
 
 
+class BotAdd(BaseModel):
+    role: str
+    difficulty: str = "standard"
+
+
 class PlayerResponse(BaseModel):
     id: str
     name: str
     role: str
     connected: bool
+    is_bot: bool = False
 
 
 class RoomResponse(BaseModel):

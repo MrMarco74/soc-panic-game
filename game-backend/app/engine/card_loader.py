@@ -17,6 +17,8 @@ CATEGORY_FILE_MAP = {
     "insider.json": "INSIDER",
     "tool.json": "TOOL",
     "placeholder.json": "PLACEHOLDER",
+    "expansion_set_1.json": "EXPANSION",
+    "expansion_set_ai_50.json": "EXPANSION",
 }
 
 
