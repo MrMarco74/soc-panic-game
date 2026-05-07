@@ -4,9 +4,9 @@ set -e
 # ==============================================================================
 # Configuration
 # ==============================================================================
-REMOTE_HOST="root@prod.example.org"
+REMOTE_HOST="root@prod.yads-security.com"
 PROJECT_NAME="soc-panic"
-REMOTE_DEPLOY_DIR="~/deploy/soc-panic"
+REMOTE_DEPLOY_DIR="/opt/soc-panic"
 DOCKER_COMPOSE_FILE="docker-compose.yml"
 IMAGE_ARCHIVE="soc-panic_deploy.tgz"
 
@@ -94,7 +94,7 @@ echo ">> Deploying containers on remote host..."
 ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE up -d --wait --remove-orphans"
 
 echo ">> Running database migrations..."
-ssh "$REMOTE_HOST" "docker exec soc-panic-backend-1 env PYTHONPATH=/app python /app/scripts/migrate_db.py"
+ssh "$REMOTE_HOST" "docker exec soc-panic-backend env PYTHONPATH=/app python /app/scripts/migrate_db.py"
 
 echo ">> Restarting services to ensure fresh volume state..."
 ssh "$REMOTE_HOST" "cd $REMOTE_DEPLOY_DIR && docker compose -f $DOCKER_COMPOSE_FILE restart nginx backend"

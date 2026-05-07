@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: socpanic
       POSTGRES_USER: socpanic
@@ -12,36 +13,49 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    ports:
-      - "5433:5432"
+    networks:
+      - soc-panic-net
 
   backend:
     build: ./game-backend
     image: soc-panic_digital-backend:latest
+    restart: unless-stopped
+    container_name: soc-panic-backend
     environment:
       DATABASE_URL: postgresql+asyncpg://socpanic:${DB_PASSWORD:-socpanic_secret}@db/socpanic
       CARD_DATA_DIR: /app/seed_data
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
-      ENV: ${ENV:-dev}
+      ENV: ${ENV:-production}
     volumes:
       - ./Scripts/soc-panic-script/data:/app/seed_data:ro
       - ./Scripts/soc-panic-script/cyrem_trainings.json:/app/seed_data/../cyrem_trainings.json:ro
-      - ./recordings:/app/recordings
+      - recordings:/app/recordings
     depends_on:
       db:
         condition: service_healthy
-    # ports:
-    #   - "8000:8000"  # Not needed — nginx proxies to backend internally
+    networks:
+      - soc-panic-net
 
   nginx:
     build: ./nginx
     image: soc-panic_digital-nginx:latest
-    ports:
-      - "8001:80"
+    restart: unless-stopped
+    container_name: soc-panic-nginx
     volumes:
       - ./mockups:/usr/share/nginx/html:ro
     depends_on:
       - backend
+    networks:
+      - soc-panic-net
+      - proxy-net
 
 volumes:
   pgdata:
+  recordings:
+
+networks:
+  soc-panic-net:
+    driver: bridge
+  proxy-net:
+    external: true
+    name: proxy-net
