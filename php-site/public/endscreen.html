@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC-PANIC – Endscreen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/game.css">
+</head>
+<body>
+  <!-- Preview Toggles -->
+  <div class="preview-toggles">
+    <button class="preview-toggle active" data-show="endscreen-apt">APT Wins</button>
+    <button class="preview-toggle" data-show="endscreen-soc">SOC Wins</button>
+  </div>
+
+  <!-- APT WINS -->
+  <div class="page-wrapper" id="endscreen-apt">
+    <div class="endscreen endscreen--apt">
+      <div class="endscreen-icon">&#128128;</div>
+      <div class="endscreen-title">MAJOR BREACH</div>
+      <div class="endscreen-subtitle">Das APT-Team hat die Infrastruktur kompromittiert.</div>
+
+      <div class="endscreen-stats">
+        <h3>Spielstatistiken</h3>
+        <div class="stat-row">
+          <span>Runden gespielt</span>
+          <span class="stat-value">6</span>
+        </div>
+        <div class="stat-row">
+          <span>Karten gespielt (SOC)</span>
+          <span class="stat-value">14</span>
+        </div>
+        <div class="stat-row">
+          <span>Karten gespielt (APT)</span>
+          <span class="stat-value">12</span>
+        </div>
+        <div class="stat-row">
+          <span>SOC-Punkte (Ende)</span>
+          <span class="stat-value text-soc">0</span>
+        </div>
+        <div class="stat-row">
+          <span>APT-Punkte (Ende)</span>
+          <span class="stat-value text-apt">47</span>
+        </div>
+        <div class="stat-row">
+          <span>Hochste Stage erreicht</span>
+          <span class="stat-value">5 (Losegeld)</span>
+        </div>
+        <div class="stat-row">
+          <span>Konter eingesetzt</span>
+          <span class="stat-value">3</span>
+        </div>
+      </div>
+
+      <div class="endscreen-actions">
+        <button class="endscreen-btn">Neues Spiel</button>
+        <button class="endscreen-link">Zuruck zur Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOC WINS -->
+  <div class="page-wrapper hidden" id="endscreen-soc">
+    <div class="endscreen endscreen--soc">
+      <div class="endscreen-icon">&#128737;</div>
+      <div class="endscreen-title">CONTAINMENT</div>
+      <div class="endscreen-subtitle">Das SOC-Team hat den Angriff erfolgreich abgewehrt!</div>
+
+      <div class="endscreen-stats">
+        <h3>Spielstatistiken</h3>
+        <div class="stat-row">
+          <span>Runden gespielt</span>
+          <span class="stat-value">8</span>
+        </div>
+        <div class="stat-row">
+          <span>Karten gespielt (SOC)</span>
+          <span class="stat-value">18</span>
+        </div>
+        <div class="stat-row">
+          <span>Karten gespielt (APT)</span>
+          <span class="stat-value">15</span>
+        </div>
+        <div class="stat-row">
+          <span>SOC-Punkte (Ende)</span>
+          <span class="stat-value text-soc">22</span>
+        </div>
+        <div class="stat-row">
+          <span>APT-Punkte (Ende)</span>
+          <span class="stat-value text-apt">31</span>
+        </div>
+        <div class="stat-row">
+          <span>Hochste Stage erreicht</span>
+          <span class="stat-value">3 (Exfil)</span>
+        </div>
+        <div class="stat-row">
+          <span>Konter eingesetzt</span>
+          <span class="stat-value">5</span>
+        </div>
+      </div>
+
+      <div class="endscreen-actions">
+        <button class="endscreen-btn">Neues Spiel</button>
+        <button class="endscreen-link">Zuruck zur Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/renderer.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?php
+// Copy to config.test.php and point at a DISPOSABLE local test database —
+// tests/bootstrap_db.php drops and recreates all tables on every run.
+
+return [
+    'db_driver'   => 'pgsql',
+    'db_dsn'      => 'pgsql:host=127.0.0.1;port=5432;dbname=socpanic_test',
+    'db_user'     => 'socpanic_test',
+    'db_password' => 'socpanic_test',
+    'card_data_dir' => __DIR__ . '/../data',
+    'env' => 'dev',
+];

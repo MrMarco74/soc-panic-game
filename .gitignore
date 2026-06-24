@@ -16,3 +16,7 @@ venv/
 .DS_Store
 Thumbs.db
 .dual-graph/
+
+# php-site: real DB credentials, never commit these (examples are tracked)
+php-site/config/config.php
+php-site/config/config.test.php

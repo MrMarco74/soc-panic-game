@@ -1,0 +1,17 @@
+<?php
+// Copy to config.php and fill in real credentials. config.php is gitignored.
+
+return [
+    // 'pgsql' or 'mysql'
+    'db_driver'   => 'pgsql',
+
+    // pgsql example: 'pgsql:host=localhost;port=5432;dbname=socpanic'
+    // mysql example: 'mysql:host=localhost;port=3306;dbname=socpanic;charset=utf8mb4'
+    'db_dsn'      => 'pgsql:host=localhost;port=5432;dbname=socpanic',
+    'db_user'     => 'socpanic',
+    'db_password' => 'change-me',
+
+    'card_data_dir' => __DIR__ . '/../data',
+
+    'env' => 'prod', // 'prod' or 'dev'
+];

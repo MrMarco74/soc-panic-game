@@ -1,0 +1,264 @@
+[
+  {
+    "id": "mgmt_redteam",
+    "category": "MANAGEMENT",
+    "title": "RedTeam",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Bundesbank liegt viel daran, mal so richtig auf den Putz zu hauen …",
+      "Du sorgst für Chaos und Ablenkung im gesamten SOC."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "skip_turn",
+        "target": "SOC"
+      }
+    ]
+  },
+  {
+    "id": "mgmt_kpi_terror",
+    "category": "MANAGEMENT",
+    "title": "KPI Terror",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das obere Management verlangt neue KPIs.",
+      "Das SOC-Team analysiert nun Daten, die für den Vorfall völlig nutzlos sind."
+    ],
+    "footer": "Konter: Hinter dir, ein dreiköpfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "skip_turn",
+        "target": "SOC"
+      }
+    ]
+  },
+  {
+    "id": "mgmt_reorg",
+    "category": "MANAGEMENT",
+    "title": "ReOrg",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Nach der ReOrg ist vor der ReOrg.",
+      "Eine Beratungsbude ruft 'Heureka' und plötzlich ist alles ganz wichtig.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Keine",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "mgmt_golfplatzaquise",
+    "category": "MANAGEMENT",
+    "title": "Golfplatz Aquise",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das Management verlangt, dass ihr euch das 'ultra gute' Tool des Golfplatzfreundes anseht.",
+      "Alles andere bleibt liegen.",
+      "Die Kosten der aktuellen Runde verdoppeln sich."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "mgmt_budget_kuerzung",
+    "category": "MANAGEMENT",
+    "title": "Budget Kürzung",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der Vorstand streicht kurzfristig das Budget für ein wichtiges Monitoring-Projekt.",
+      "Nun muss das SOC improvisieren oder riskante Lösungen wählen."
+    ],
+    "footer": "Konter: Emergency-Fund (falls vorhanden)",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "mgmt_compliance_blitz",
+    "category": "MANAGEMENT",
+    "title": "Compliance Blitz",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Revision kündigt eine unangekündigte Prüfung an.",
+      "Das SOC muss Logs sichern, Berichte erstellen und Nachweise liefern."
+    ],
+    "footer": "Konter: Data & Backup Integrity",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "skip_turn",
+        "target": "SOC"
+      }
+    ]
+  },
+  {
+    "id": "mgmt_lieferanten_review",
+    "category": "MANAGEMENT",
+    "title": "Lieferanten Review",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Alle Drittanbieter sollen neu bewertet werden.",
+      "Meetings, Formulare und Access-Reviews kosten wertvolle SOC-Zeit."
+    ],
+    "footer": "Konter: Infrastructure Hardening",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "skip_turn",
+        "target": "SOC"
+      }
+    ]
+  },
+  {
+    "id": "mgmt_executive_training",
+    "category": "MANAGEMENT",
+    "title": "Executive Training",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Die Geschäftsführung will ein Security-Awareness-Training inklusive Live-Phishing.",
+      "Nebenwirkung: plötzlich haben ganz viele ihr Passwort 'vergessen'."
+    ],
+    "footer": "Konter: Hinter dir, ein dreiköpfiger Affe",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "point_change",
+        "target": "SOC",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "id": "mgmt_kuchenmeister",
+    "category": "MANAGEMENT",
+    "title": "Der Kuchenmeister",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Der für die gute Stimmung zuständige Kollege hat in seinem Backlog festgestellt, dass heute Kuchentag ist und somit jeder vom ultraleckeren Kuchen abgelenkt wird, was die Kosten der nächsten Karte verdoppeln wird."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 2.0
+      }
+    ]
+  },
+  {
+    "id": "mgmt_offsite",
+    "category": "MANAGEMENT",
+    "title": "Offsite",
+    "icon": "management.png",
+    "cost": 0,
+    "text": [
+      "Das gesamte Team schließt sich für zwei Tage in einem Offsite ein und verbringt eine gute Zeit mit Planung des nächsten Jahres. Dadurch ist der aktuelle Zug erschwert und die Kosten verdreifacht."
+    ],
+    "footer": "Konter: Incident Response & Forensics",
+    "card_type": "MANAGEMENT",
+    "effect_type": null,
+    "effect_value": null,
+    "requires_target": false,
+    "counter_type": null,
+    "play_phase": null,
+    "rarity": null,
+    "is_free_card": true,
+    "effects": [
+      {
+        "type": "cost_multiplier",
+        "factor": 3.0
+      }
+    ]
+  }
+]
