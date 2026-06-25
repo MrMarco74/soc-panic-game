@@ -1,0 +1,1 @@
+Error communicating with Ollama: HTTP Error 404: Not Found
