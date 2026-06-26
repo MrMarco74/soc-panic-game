@@ -19,7 +19,7 @@ class Deployer:
         # Default prod config if none provided (matching manual_deploy.sh)
         if 'prod' not in self.config:
             self.config['prod'] = {
-                'host': 'prod.example.org',
+                'host': 'pi-host',
                 'user': 'root',
                 'path': '~/deploy/soc-panic',
                 'docker_compose': self.DEFAULT_COMPOSE

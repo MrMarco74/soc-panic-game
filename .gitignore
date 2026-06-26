@@ -20,3 +20,4 @@ Thumbs.db
 # php-site: real DB credentials, never commit these (examples are tracked)
 php-site/config/config.php
 php-site/config/config.test.php
+.aider*
