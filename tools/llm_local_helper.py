@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 import sys
+import os
 import json
 import httpx
 
 # Local LLM Proxy Configuration
-LLM_API = "http://localhost:11435/v1/chat/completions"
+LLM_API = "https://llmproxy.internal.example.org:11435/v1/chat/completions"
 DEFAULT_MODEL = "qwen2.5:14b"
+LLM_TOKEN = os.environ.get("LLMPROXY_TOKEN", "")
 
 def query_local_llm(prompt, system_prompt="You are a helpful coding assistant.", model=DEFAULT_MODEL):
     """Query the local Ollama proxy for offloading tasks."""
@@ -18,9 +20,10 @@ def query_local_llm(prompt, system_prompt="You are a helpful coding assistant.",
         "temperature": 0.2
     }
     
+    headers = {"Authorization": f"Bearer {LLM_TOKEN}"} if LLM_TOKEN else {}
     try:
         with httpx.Client(timeout=120) as client:
-            response = client.post(LLM_API, json=payload)
+            response = client.post(LLM_API, json=payload, headers=headers)
             response.raise_for_status()
             data = response.json()
             return data["choices"][0]["message"]["content"]

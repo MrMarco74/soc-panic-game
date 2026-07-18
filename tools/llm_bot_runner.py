@@ -31,8 +31,9 @@ from llm_prompts_advanced import (
 
 BACKEND_HTTP = "http://localhost:8001/api"
 BACKEND_WS   = "ws://localhost:8001"
-LLM_API      = "http://localhost:11435/v1/chat/completions"
+LLM_API      = "https://llmproxy.internal.example.org:11435/v1/chat/completions"
 LLM_MODEL    = "qwen2.5:14b"
+LLM_TOKEN    = os.environ.get("LLMPROXY_TOKEN", "")
 LLM_TEMP     = 0.3
 LLM_TIMEOUT  = 120
 
@@ -63,9 +64,10 @@ async def query_llm(system_prompt: str, user_prompt: str) -> dict | None:
             {"role": "user",   "content": user_prompt},
         ],
     }
+    headers = {"Authorization": f"Bearer {LLM_TOKEN}"} if LLM_TOKEN else {}
     try:
         async with httpx.AsyncClient(timeout=LLM_TIMEOUT) as client:
-            resp = await client.post(LLM_API, json=payload)
+            resp = await client.post(LLM_API, json=payload, headers=headers)
             resp.raise_for_status()
             raw = resp.json()["choices"][0]["message"]["content"]
             log.debug("[%s] LLM raw response: %s", LLM_MODEL, raw[:200] + "..." if len(raw) > 200 else raw)
