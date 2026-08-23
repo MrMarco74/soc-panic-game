@@ -1277,6 +1277,26 @@ final class GameEngine
                 $resultEffects[] = ['type' => 'discard', 'target' => $effect['target'], 'card_type' => $effect['card_type']];
                 $this->applyForcedDiscard($gs, $effect);
                 return true;
+            case 'point_steal':
+                $this->applyPointSteal($gs, $pgs, $effect['amount']);
+                $resultEffects[] = ['type' => 'point_steal', 'amount' => $effect['amount']];
+                return true;
+            case 'insurance':
+                $this->applyInsurance($gs, $pgs, $effect['recovery_amount'], $stats);
+                $resultEffects[] = ['type' => 'insurance', 'recovery_amount' => $effect['recovery_amount']];
+                return true;
+            case 'steal_card':
+                $this->applyStealCard($gs, $pgs);
+                $resultEffects[] = ['type' => 'steal_card'];
+                return true;
+            case 'stage_advance':
+                $this->applyStageAdvance($gs, $pgs, $effect['amount'], $stats);
+                $resultEffects[] = ['type' => 'stage_advance', 'amount' => $effect['amount']];
+                return true;
+            case 'win_game':
+                $this->applyWinGame($gs, $pgs, $player);
+                $resultEffects[] = ['type' => 'win_game'];
+                return true;
             default:
                 return false;
         }
@@ -2170,6 +2190,81 @@ final class GameEngine
         $player = PlayerRepository::find($this->pdo, $triggeringPgs['player_id']);
         $oppRole = (self::baseRole($player['role']) === 'SOC' && !$triggeringPgs['switched_to_apt']) ? 'APT' : 'SOC';
         $this->applyPointsToRole($gs, $oppRole, $amount);
+    }
+
+    /** Steals `amount` points from the opponent role and credits them to the playing player. */
+    private function applyPointSteal(array &$gs, array &$pgs, int $amount): void
+    {
+        $this->applyPointsToOpponent($gs, $pgs, -$amount);
+        $pgs['points'] += $amount;
+        PlayerGameStateRepository::save($this->pdo, $pgs);
+    }
+
+    /** Heals the playing player up to `recoveryAmount` points, once per game. */
+    private function applyInsurance(array $gs, array &$pgs, int $recoveryAmount, array &$stats): void
+    {
+        if (!empty($stats['insurance_used'])) {
+            return;
+        }
+        $stats['insurance_used'] = true;
+        if ($pgs['points'] < $recoveryAmount) {
+            $pgs['points'] = $recoveryAmount;
+            PlayerGameStateRepository::save($this->pdo, $pgs);
+            $this->addLog($gs['id'], 'system', "{$pgs['name']} aktiviert Cyber-Versicherung – Punkte auf {$recoveryAmount} geheilt", ['SOC', 'GM', 'CYREM']);
+        }
+    }
+
+    /** Moves one card from a SOC player's played-cards pile into the playing (APT) player's hand. */
+    private function applyStealCard(array $gs, array &$pgs): void
+    {
+        $socStates = PlayerGameStateRepository::findSocStates($this->pdo, $gs['id']);
+        foreach ($socStates as $socPgs) {
+            if (empty($socPgs['played_cards'])) {
+                continue;
+            }
+            $stolen = array_pop($socPgs['played_cards']);
+            PlayerGameStateRepository::save($this->pdo, $socPgs);
+            $pgs['hand'][] = $stolen;
+            PlayerGameStateRepository::save($this->pdo, $pgs);
+            $this->addLog($gs['id'], 'apt', "{$pgs['name']} stiehlt \"{$stolen['title']}\" aus dem SOC-Abwurfstapel", ['APT', 'GM', 'CYREM']);
+            return;
+        }
+    }
+
+    /** Advances the current APT target's stage by `amount`, capped at the target's max stage. */
+    private function applyStageAdvance(array &$gs, array $pgs, int $amount, array &$stats): void
+    {
+        if (empty($gs['apt_target_card_id'])) {
+            return;
+        }
+        $targetCard = CardRepository::find($this->pdo, $gs['apt_target_card_id']);
+        $stages = WinChecker::parseStagesFromCard($targetCard['text'] ?? []);
+        $maxStage = $stages ? max(array_column($stages, 'index')) : 0;
+        $newStage = min($gs['apt_target_stage'] + $amount, $maxStage);
+        if ($newStage <= $gs['apt_target_stage']) {
+            return;
+        }
+        $gs['apt_target_stage'] = $newStage;
+        $stats['stage_advanced_this_round'] = true;
+
+        $stageName = "Stage {$newStage}";
+        foreach ($stages as $s) {
+            if ($s['index'] === $newStage) {
+                $stageName = $s['name'];
+                break;
+            }
+        }
+        $this->addLog($gs['id'], 'system', "APT erreicht {$stageName} durch Karteneffekt!", ['SOC', 'APT', 'GM', 'CYREM']);
+    }
+
+    /** Ends the game immediately in favor of the playing player's side. */
+    private function applyWinGame(array &$gs, array $pgs, array $player): void
+    {
+        $winnerRole = (self::baseRole($player['role']) === 'SOC' && !$pgs['switched_to_apt']) ? 'SOC' : 'APT';
+        $gs['phase'] = 'GAME_OVER';
+        $gs['winner'] = $winnerRole;
+        $gs['win_reason'] = 'instant_win_card';
+        $this->addLog($gs['id'], 'system', "Spiel beendet! {$winnerRole} gewinnt (Sofort-Sieg-Karte)", ['SOC', 'APT', 'GM', 'CYREM']);
     }
 
     public function refillHand(string $gameStateId, string $playerId, int $targetCount = 7): array
