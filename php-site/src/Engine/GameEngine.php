@@ -1777,7 +1777,7 @@ final class GameEngine
         PendingActionRepository::markResolved($this->pdo, $pa['id']);
 
         if (!empty($pa['data']['is_event_phase'])) {
-            $this->applyDiceEventBaseEffects($gs, $card);
+            $this->applyDiceEventBaseEffects($gs, $pa, $card);
         } else {
             $this->applyDiceBaseCost($gs, $pa['data']['base_cost'] ?? 0);
         }
@@ -1804,27 +1804,53 @@ final class GameEngine
         return $pa;
     }
 
-    private function applyDiceEventBaseEffects(array &$gs, array $card): void
+    private function applyDiceEventBaseEffects(array &$gs, array $pa, array $card): void
     {
         $effectsParsed = EffectParser::parseCardEffects($card['text'] ?? [], $card['cost'] ?? null, $card['effects'] ?? null);
         foreach ($effectsParsed as $effect) {
             if ($effect['type'] === 'point_change') {
-                $this->applyDicePointChangeEffect($gs, $effect);
+                $this->applyDicePointChangeEffect($gs, $pa, $effect);
             } elseif ($effect['type'] === 'skip_turn') {
                 $stats = $gs['stats'];
                 $stats['skip_turn'] = $effect['target'];
                 $gs['stats'] = $stats;
+            } elseif ($effect['type'] === 'draw_card') {
+                $this->applyDiceDrawCardEffect($gs, $pa, $effect);
             }
         }
     }
 
-    private function applyDicePointChangeEffect(array &$gs, array $effect): void
+    private function applyDiceDrawCardEffect(array &$gs, array $pa, array $effect): void
+    {
+        $playedById = $pa['data']['played_by'] ?? null;
+        $targetPgs = $playedById ? PlayerGameStateRepository::findByGameAndPlayer($this->pdo, $gs['id'], $playedById) : null;
+        if (!$targetPgs) {
+            $allStates = PlayerGameStateRepository::findAllByGameState($this->pdo, $gs['id']);
+            $eligible = array_values(array_filter($allStates, fn($p) => in_array(self::baseRole($p['role']), ['SOC', 'APT'], true)));
+            if ($eligible) {
+                $targetPgs = $eligible[array_rand($eligible)];
+            }
+        }
+        if ($targetPgs) {
+            $this->applyDrawCard($gs, $targetPgs, $effect['count'], $effect['from_category']);
+        }
+    }
+
+    private function applyDicePointChangeEffect(array &$gs, array $pa, array $effect): void
     {
         $targetStates = [];
         if ($effect['target'] === 'SOC') {
             $targetStates = PlayerGameStateRepository::findSocStates($this->pdo, $gs['id']);
         } elseif ($effect['target'] === 'APT') {
             $targetStates = PlayerGameStateRepository::findAptStates($this->pdo, $gs['id']);
+        } elseif ($effect['target'] === 'ACTIVE') {
+            $playedById = $pa['data']['played_by'] ?? null;
+            if ($playedById) {
+                $pgs = PlayerGameStateRepository::findByGameAndPlayer($this->pdo, $gs['id'], $playedById);
+                if ($pgs) {
+                    $targetStates = [$pgs];
+                }
+            }
         }
 
         foreach ($targetStates as $pgs) {

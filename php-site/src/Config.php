@@ -25,6 +25,8 @@ final class Config
     public const MAX_CYREM_PLAYERS = 1;
     public const MAX_SPECTATOR_PLAYERS = 10;
     public const MAX_LLM_PLAYERS = 1;
+    public const MAX_SOC_LLM_PLAYERS = 1;
+    public const MAX_APT_LLM_PLAYERS = 1;
 
     public const SHOP_COSTS = [
         'DEFENSE' => 0,

@@ -237,6 +237,8 @@ final class RoomManager
             'SOC' => [Config::MAX_SOC_PLAYERS, 'Maximal ' . Config::MAX_SOC_PLAYERS . ' SOC-Spieler'],
             'SPECTATOR' => [Config::MAX_SPECTATOR_PLAYERS, 'Maximal ' . Config::MAX_SPECTATOR_PLAYERS . ' Zuschauer'],
             'LLM' => [Config::MAX_LLM_PLAYERS, 'Es gibt bereits einen LLM-Spieler'],
+            'SOC_LLM' => [Config::MAX_SOC_LLM_PLAYERS, 'Es gibt bereits einen SOC-LLM-Spieler'],
+            'APT_LLM' => [Config::MAX_APT_LLM_PLAYERS, 'Es gibt bereits einen APT-LLM-Spieler'],
         ];
 
         if (isset($limits[$newRole])) {

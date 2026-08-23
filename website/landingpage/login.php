@@ -190,7 +190,7 @@ http_response_code($status);
           <span>YADS Security Hub</span>
         </a>
 
-        <a href="https://security-geraffel.de/games/index.php?token=<?php echo $token; ?>" class="tile tile-llm"
+        <a href="https://security-geraffel.de/games/index.php?token=<?php echo $_SESSION['token'] ?? $token; ?>" class="tile tile-llm"
           target="_blank">
           <img src="/images/buttons/bullshit_buzzword_bingo_logo.png" alt="Icon">
           <span>LLM Deep Dive</span>
