@@ -1,0 +1,11 @@
+# Blocks direct access to everything outside public/ when this tree is
+# reachable through a parent vhost's docroot (e.g. soc-panic.de/game/...).
+# game.soc-panic.de's own docroot is public/ itself, above this file, so
+# it's unaffected.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>
