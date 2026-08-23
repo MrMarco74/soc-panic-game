@@ -17,6 +17,9 @@ venv/
 Thumbs.db
 .dual-graph/
 
+# Local LLM GUI tool state (vector DB cache)
+.llmgui_db/
+
 # php-site: real DB credentials, never commit these (examples are tracked)
 php-site/config/config.php
 php-site/config/config.test.php
