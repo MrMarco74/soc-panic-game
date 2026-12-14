@@ -24,3 +24,16 @@ Thumbs.db
 php-site/config/config.php
 php-site/config/config.test.php
 .aider*
+
+# Vom Dev-Server-Skript generierter Router fuer PHPs Built-in-Webserver
+php-site/public/dev-router.php
+
+
+# Druckfertige Karten-PDFs (generiert)
+Scripts/soc-panic-script/dist/
+
+# NFC-Login-Token (Klarnamen + Zugangsdaten) — gehoeren nicht ins Repo
+Scripts/tokens.csv
+Scripts/tokens.ods
+website/landingpage/tokens.php
+website/soc-panic/tokens.php

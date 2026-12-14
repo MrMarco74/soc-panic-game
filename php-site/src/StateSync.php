@@ -125,6 +125,7 @@ final class StateSync
             'current_event_card' => $stats['current_event_card'] ?? null,
             'sub_phase' => $stats['sub_phase'] ?? null,
             'facedown_cards' => $stats['facedown_cards'] ?? [],
+            'buys_this_round' => $stats['buys_this_round'] ?? [],
             'apt_stalled_rounds' => $stats['apt_stalled_rounds'] ?? 0,
             'cards_played_soc' => $stats['cards_played_soc'] ?? 0,
             'cards_played_apt' => $stats['cards_played_apt'] ?? 0,

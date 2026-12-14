@@ -6,7 +6,7 @@ import httpx
 
 # Local LLM Proxy Configuration
 LLM_API = "https://llmproxy.internal.example.org:11435/v1/chat/completions"
-DEFAULT_MODEL = "qwen2.5:14b"
+DEFAULT_MODEL = "gemma4:12b-it-qat"
 LLM_TOKEN = os.environ.get("LLMPROXY_TOKEN", "")
 
 def query_local_llm(prompt, system_prompt="You are a helpful coding assistant.", model=DEFAULT_MODEL):

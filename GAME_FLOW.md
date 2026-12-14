@@ -56,8 +56,11 @@ round starts at `BUDGET`.
    - Switched SOC (insider traitors): **+6 points** (APT income rate)
 2. Per-round counters reset: `stage_advanced_this_round = false`,
    `free_cards_played_soc = 0`, `free_cards_played_apt = 0`.
-3. Players may buy cards from the shop (currently all purchases cost 0 points;
-   hand limit of 7 is the only constraint).
+3. Players may buy cards from the shop. Purchases cost points
+   (DEFENSE 10, TOOL 15, MANAGEMENT 20, APT_TOOLS 10, INSIDER 20, each
+   multiplied by `cost_multiplier`). Two limits apply to everyone, human and
+   bot alike: a hand limit of 7 cards and at most
+   `Config::MAX_BUYS_PER_ROUND` (3) purchases per round.
    - SOC can buy: `DEFENSE`, `TOOL`
    - APT can buy: `APT_TOOLS`, `INSIDER`
 

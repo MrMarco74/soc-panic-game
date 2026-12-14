@@ -2,6 +2,11 @@
    SOC-PANIC Digital Game – Dynamic UI Renderer
    =================================================== */
 
+// Muss zu Config::MAX_BUYS_PER_ROUND passen (php-site/src/Config.php).
+const MAX_KAEUFE_PRO_RUNDE = 3;
+// Muss zu Config::HAND_LIMIT passen.
+const HANDLIMIT = 7;
+
 const STRINGS = {
   phases: {
     BUDGET: { icon: '&#128176;', text: 'Punkte erhalten! Handblatt auf 5 Karten aufgefüllt. Nutze den Shop für weitere Karten.', title: 'Einkommen' },
@@ -58,8 +63,6 @@ const STRINGS = {
     stats: 'Spielstatistiken',
     rounds: 'Runden gespielt',
     new_game: 'Neues Spiel',
-    back_lobby: 'Zurück zur Lobby',
-    leave_game: 'Spiel verlassen',
   },
   log_keywords: {
     buy: ['kauft', 'gekauft'],
@@ -207,6 +210,10 @@ class GameRenderer {
     this.panelStates = {
       'shop-panel': true // default collapsed
     };
+    // Kopfbereich (Infokarte + Statuskarte) eingeklappt? Auf kleinen Schirmen
+    // fressen beide zusammen ueber die halbe Hoehe, bevor die erste Karte
+    // sichtbar wird. Die Wahl gilt pro Geraet und ueberlebt den Reload.
+    this.headerCollapsed = localStorage.getItem('soc_panic_header_collapsed') === 'true';
     this._currentView = null;
     this.autoFollow = false;
     // Timer State (persistent)
@@ -215,6 +222,9 @@ class GameRenderer {
     this.timerInterval = null;
     this.drawQueue = [];
     this.isDrawing = false;
+    this._forceHandRerender = false;
+    this._initModalScrollLock();
+    this._initEscapeToClose();
     this.introShown = false;
     this.isIntroActive = false;
     this.isIncomeActive = false;
@@ -232,7 +242,9 @@ class GameRenderer {
 
   renderState(state) {
     if (!state) return;
-    
+
+    this._updateDocumentTitle(state);
+
     // Initialize sound manager on first state update (user interaction)
     gameSounds.init();
 
@@ -603,7 +615,13 @@ class GameRenderer {
     const isFirstRender = !this.prevState;
     const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
     const isPerspectiveChange = this.prevState && (this.prevState.spectator_follow !== state.spectator_follow);
-    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange;
+    // Der Wechsel der ACTION-Unterphase (a/b/c) aendert, wer am Zug ist. Das
+    // .wait-overlay steckt im Status-Header und wird von _incrementalUpdate
+    // nicht angefasst — ohne Voll-Render bliebe ein veraltetes, unscharfes
+    // Overlay ueber dem "Weiter"-Button haengen.
+    const isSubPhaseChange = this.prevState &&
+      ((this.prevState.stats || {}).sub_phase !== (state.stats || {}).sub_phase);
+    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange || isSubPhaseChange;
 
     if (isBigChange) {
       // SETUP phase: SOC waits while APT chooses target
@@ -644,17 +662,14 @@ class GameRenderer {
         <div id="income-container">${this._renderIncomeBreakdown(state, 'soc')}</div>
         <div id="facedown-container">${this._renderFacedownCards(state)}</div>
         <div id="played-cards-container">${this._renderPlayedCards(state)}</div>
-        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase)}</div>` : ''}
+        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('SOC', my.points, state.cost_multiplier, state.phase, this._kaeufeUebrig(state), this._kaufBlockGrund(state))}</div>` : ''}
         <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
         <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
         <div id="effects-container">${this.renderEffectsList(my.active_effects, 'soc', STRINGS.panels.active_effects)}</div>
         <div id="defenses-container">${this._renderActiveDefenses(state, 'soc')}</div>
         <div id="action-buttons-container">${this._renderActionButtons(state, 'soc')}</div>
         <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
-        <div id="full-cards" style="display:none;">
-          ${my.hand.map(c => this.renderFullCard(c)).join('')}
-          ${(state.players || []).flatMap(p => p.played_cards || []).map(c => this.renderFullCard(c)).join('')}
-        </div>
+        <div id="full-cards" style="display:none;">${this._fullCardTemplates(state)}</div>
       `;
     } else {
       // Small/Incremental update - just update values if containers exist
@@ -699,7 +714,13 @@ class GameRenderer {
     const isFirstRender = !this.prevState;
     const isPhaseChange = this.prevState && this.prevState.phase !== state.phase;
     const isPerspectiveChange = this.prevState && (this.prevState.spectator_follow !== state.spectator_follow);
-    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange;
+    // Der Wechsel der ACTION-Unterphase (a/b/c) aendert, wer am Zug ist. Das
+    // .wait-overlay steckt im Status-Header und wird von _incrementalUpdate
+    // nicht angefasst — ohne Voll-Render bliebe ein veraltetes, unscharfes
+    // Overlay ueber dem "Weiter"-Button haengen.
+    const isSubPhaseChange = this.prevState &&
+      ((this.prevState.stats || {}).sub_phase !== (state.stats || {}).sub_phase);
+    const isBigChange = isFirstRender || isPhaseChange || isPerspectiveChange || isSubPhaseChange;
 
     if (isBigChange) {
       // EVENT phase: show only the event card prominently
@@ -718,16 +739,13 @@ class GameRenderer {
         ${this.renderStatusHeader(state, 'apt')}
         <div id="income-container">${this._renderIncomeBreakdown(state, 'apt')}</div>
         <div id="played-cards-container">${this._renderPlayedCards(state)}</div>
-        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('APT', my.points, state.cost_multiplier, state.phase)}</div>` : ''}
+        ${(state.phase === 'SHOP' || state.phase === 'BUDGET') ? `<div id="shop-container">${this.renderShop('APT', my.points, state.cost_multiplier, state.phase, this._kaeufeUebrig(state), this._kaufBlockGrund(state))}</div>` : ''}
         <h2 class="section-title">${STRINGS.panels.hand}${my.hand.length > 7 ? ' <span style="color:#ff4444;">' + STRINGS.panels.discard_warning + '</span>' : ''}</h2>
         <div id="hand-container">${this._renderHandWithDiscard(my.hand, my.hand.length > 7)}</div>
         <div id="effects-container">${this.renderEffectsList(my.active_effects, 'apt', STRINGS.panels.active_effects)}</div>
         <div id="defenses-container">${this._renderActiveDefenses(state, 'apt')}</div>
         <div id="advance-button-container">${this._renderAdvanceButton(state)}</div>
-        <div id="full-cards" style="display:none;">
-          ${my.hand.map(c => this.renderFullCard(c)).join('')}
-          ${(state.players || []).flatMap(p => p.played_cards || []).map(c => this.renderFullCard(c)).join('')}
-        </div>
+        <div id="full-cards" style="display:none;">${this._fullCardTemplates(state)}</div>
       `;
     } else {
       // Small/Incremental update
@@ -739,6 +757,38 @@ class GameRenderer {
     this.checkTurnNotification(state);
     this.checkDefenseNotification(state);
     this._triggerRoundSummary(state, (state.my_player && state.my_player.role === 'APT') ? 'apt' : 'soc');
+  }
+
+  /** Haelt Warte-Overlay, Zug-Anzeige und "Weiter"-Button im inkrementellen
+   *  Render-Pfad mit dem tatsaechlichen Zugstatus in Sync. */
+  _syncTurnChrome(state, team) {
+    const { turnText, isMyTurn } = this._computeTurnView(state, team);
+
+    const indicator = document.querySelector('.turn-indicator');
+    if (indicator) {
+      if (indicator.textContent !== turnText) indicator.textContent = turnText;
+      indicator.classList.toggle('turn-indicator--active', isMyTurn);
+    }
+
+    const banner = document.querySelector('.phase-guidance-card');
+    if (banner) banner.classList.toggle('phase-guidance-card--wait', !isMyTurn);
+
+    const inner = document.querySelector('.inner');
+    let overlay = document.querySelector('.wait-overlay');
+    if (isMyTurn) {
+      if (overlay) overlay.remove();
+    } else if (inner) {
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'wait-overlay';
+        overlay.innerHTML = '<div class="wait-overlay-msg"></div>';
+        inner.insertBefore(overlay, inner.firstChild);
+      }
+      const msg = overlay.querySelector('.wait-overlay-msg');
+      if (msg && msg.textContent !== turnText) msg.textContent = turnText;
+    }
+
+    this._updHtml('advance-button-container', this._renderAdvanceButton(state));
   }
 
   _incrementalUpdate(state, team) {
@@ -765,6 +815,13 @@ class GameRenderer {
     this._upd('val-my-points', my.points);
     this._upd('val-enemy-points', enemyPoints);
 
+    // 1b. Zug-Anzeige abgleichen.
+    // Das .wait-overlay (fixed, blur) und der "Weiter"-Button stecken im
+    // Status-Header, der hier NICHT neu gebaut wird. Ohne diesen Abgleich
+    // bleibt ein veraltetes Overlay ueber dem Button liegen — oder es fehlt,
+    // obwohl der Gegner am Zug ist.
+    this._syncTurnChrome(state, team);
+
     // 2. Update Sub-Containers if they changed
     const phaseInfoHtml = this._renderPhaseInfoRow(state.phase, team, state);
     this._updHtml('phase-info-container', phaseInfoHtml);
@@ -773,13 +830,22 @@ class GameRenderer {
     if (this.prevState && this.prevState.my_player) {
        const prevHandIds = this.prevState.my_player.hand.map(c => c.instance_id).join(',');
        const currHandIds = my.hand.map(c => c.instance_id).join(',');
-       if (prevHandIds !== currHandIds || my.hand.length !== this.prevState.my_player.hand.length) {
+       // _forceHandRerender: die Handkarten werden zusaetzlich nach
+       // pendingRevelation gefiltert. Wird eine Karte enthuellt, aendern sich
+       // die IDs im State NICHT — ohne dieses Flag bliebe die gekaufte Karte
+       // im DOM unsichtbar, bis irgendwann eine andere Aenderung kommt.
+       if (this._forceHandRerender || prevHandIds !== currHandIds || my.hand.length !== this.prevState.my_player.hand.length) {
+          this._forceHandRerender = false;
           this._updHtml('hand-container', this._renderHandWithDiscard(my.hand, my.hand.length > 7));
-          this._updHtml('full-cards', my.hand.map(c => this.renderFullCard(c)).join(''));
+          this._updHtml('full-cards', this._fullCardTemplates(state));
        }
 
-       if (this.prevState.my_player.points !== my.points || this.prevState.cost_multiplier !== state.cost_multiplier) {
-          const shopHtml = this.renderShop(isSOC ? 'SOC' : 'APT', my.points, state.cost_multiplier, state.phase);
+       // Auch der Kaufzaehler muss den Shop neu zeichnen — sonst bliebe die
+       // Restanzeige stehen, wenn eine Karte nichts kostet.
+       if (this.prevState.my_player.points !== my.points
+           || this.prevState.cost_multiplier !== state.cost_multiplier
+           || this._kaeufeUebrig(this.prevState) !== this._kaeufeUebrig(state)) {
+          const shopHtml = this.renderShop(isSOC ? 'SOC' : 'APT', my.points, state.cost_multiplier, state.phase, this._kaeufeUebrig(state), this._kaufBlockGrund(state));
           this._updHtml('shop-container', shopHtml);
        }
 
@@ -791,6 +857,27 @@ class GameRenderer {
 
        if (prevMyFD.length !== currMyFD.length || JSON.stringify(prevMyFD) !== JSON.stringify(currMyFD)) {
           this._updHtml('facedown-container', this._renderFacedownCards(state));
+       }
+
+       // Gespielte Karten, aktive Effekte und Verteidigungen wurden hier bisher
+       // gar nicht aktualisiert — eine gerade aktivierte Karte tauchte erst beim
+       // naechsten Vollrender (Phasenwechsel) im Aktionsbereich auf.
+       const alsTitel = (liste) => (liste || []).map(c => c.instance_id || c.title || c.card_id).join(',');
+       const prevGespielt = alsTitel((this.prevState.players || []).flatMap(pl => pl.played_cards || []));
+       const currGespielt = alsTitel((state.players || []).flatMap(pl => pl.played_cards || []));
+       if (prevGespielt !== currGespielt) {
+          this._updHtml('played-cards-container', this._renderPlayedCards(state));
+       }
+
+       const team = isSOC ? 'soc' : 'apt';
+       if (alsTitel(this.prevState.my_player.active_effects) !== alsTitel(my.active_effects)) {
+          this._updHtml('effects-container', this.renderEffectsList(my.active_effects, team, STRINGS.panels.active_effects));
+       }
+
+       const prevDef = JSON.stringify(this._activeDefenseSignatur(this.prevState));
+       const currDef = JSON.stringify(this._activeDefenseSignatur(state));
+       if (prevDef !== currDef) {
+          this._updHtml('defenses-container', this._renderActiveDefenses(state, team));
        }
     }
 
@@ -821,6 +908,12 @@ class GameRenderer {
   _upd(id, val) {
     const el = document.getElementById(id);
     if (el && el.textContent !== String(val)) el.textContent = val;
+    // Die eingeklappte Kopfleiste zeigt dieselben Werte noch einmal. IDs sind
+    // eindeutig, deshalb spiegelt sie ueber data-mirror mit — so bleibt jeder
+    // bestehende _upd-Aufruf unveraendert gueltig.
+    document.querySelectorAll(`[data-mirror="${id}"]`).forEach(m => {
+      if (m.textContent !== String(val)) m.textContent = val;
+    });
   }
 
   _updHtml(id, html) {
@@ -981,7 +1074,7 @@ class GameRenderer {
       </section>
       <h2 class="section-title">Notizen</h2>
       <textarea class="notes-area" placeholder="Beobachtungen..." id="cyrem-notes">${this._esc(state.cyrem_notes || '')}</textarea>
-      <div class="game-footer">${typeof VERSION !== 'undefined' ? (VERSION + ' (Build ' + (typeof BUILD !== 'undefined' ? BUILD : '') + ')') : 'game.soc-panic.de'}</div>
+      <div class="game-footer">${(typeof deployStand === 'function' && deployStand()) ? 'SOC-PANIC \u00b7 ' + deployStand() : 'game.soc-panic.de'}</div>
     `;
 
     // Load scenarios into grid
@@ -1004,15 +1097,33 @@ class GameRenderer {
     const wrapper = document.querySelector('.page-wrapper');
     if (!wrapper) return;
 
-    // Play win/lose sound once on transition to GAME_OVER
-    if (!this.prevState || this.prevState.phase !== 'GAME_OVER') {
-      const myRole = state.my_player ? state.my_player.role : '';
+    this._updateDocumentTitle(state);
+
+    // Die Overlays (Rundenbericht, Kartenansicht, Wartehinweis) haengen als
+    // position:fixed neben der .page-wrapper und ueberleben deshalb deren
+    // innerHTML-Austausch. Ein beim Spielende offener Rundenbericht legte sich
+    // mit z-index 999 komplett ueber den Endscreen — er war da, nur unsichtbar.
+    document.querySelectorAll('.card-overlay.active').forEach(o => {
+      o.classList.remove('active');
+      o.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('.wait-overlay').forEach(o => o.remove());
+
+    // Der Endscreen wird pro Spielende mehrfach gezeichnet (gemessen: 4x) —
+    // aus renderState() ueber das state_update und aus dem game_over-Handler
+    // in game.js, beides ueber mehrere Polls. prevState taugt deshalb nicht
+    // als Waechter: alle Aufrufe sehen denselben Vorzustand, und der Jingle
+    // lief entsprechend oft uebereinander.
+    if (!this._endscreenSoundPlayed) {
+      this._endscreenSoundPlayed = true;
+      const my = state.my_player;
+      const myRole = my ? my.role : '';
       const isSpectator = myRole === 'SPECTATOR' || myRole === 'GM' || myRole === 'CYREM';
       if (!isSpectator) {
-        const iWon = state.winner === myRole ||
-          (state.winner === 'SOC' && myRole === 'SOC') ||
-          (state.winner === 'APT' && myRole === 'APT');
-        gameSounds.play(iWon ? 'game_won' : 'game_lost');
+        // Wie im Backend (WinChecker::baseRole): APT_LLM/SOC_LLM zaehlen zu
+        // ihrer Basisseite, und ein uebergelaufener SOC gewinnt mit dem APT.
+        const myTeam = (my && my.switched_to_apt) ? 'APT' : myRole.replace(/_LLM$/, '');
+        gameSounds.play(state.winner === myTeam ? 'game_won' : 'game_lost');
       }
     }
 
@@ -1036,7 +1147,6 @@ class GameRenderer {
         </div>
         <div class="endscreen-actions">
           <button class="endscreen-btn" onclick="window.gameAPI.clear(); location.href='index.html'">${STRINGS.endscreen.new_game}</button>
-          <button class="endscreen-link" onclick="window.gameAPI.clear(); location.href='index.html'">${STRINGS.endscreen.back_lobby}</button>
         </div>
       </div>
     `;
@@ -1059,6 +1169,48 @@ class GameRenderer {
 
   // ── COMPONENT RENDERERS ────────────────────────
 
+  /**
+   * Einzige Quelle der Wahrheit dafuer, wer gerade am Zug ist.
+   * Wird sowohl vom Voll-Render (renderStatusHeader) als auch vom
+   * inkrementellen Update benutzt, damit beide Pfade nie auseinanderlaufen.
+   */
+  _computeTurnView(state, team) {
+    const isSOC = team === 'soc';
+    const my = state.my_player;
+    const subPhase = (state.stats || {}).sub_phase;
+
+    const pendingDiceAction = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
+    const hasPendingDice = !!pendingDiceAction;
+    const iMustRoll = hasPendingDice && (pendingDiceAction.data.played_by === my.id);
+
+    let turnText = 'Gleichzeitig';
+    if (hasPendingDice) {
+      turnText = iMustRoll ? 'Du musst w\u00fcrfeln!' : 'Gegner w\u00fcrfelt...';
+    } else if (state.phase === 'ACTION') {
+      if (subPhase === 'a') turnText = 'Am Zug: SOC Team (Verdeckt)';
+      else if (subPhase === 'b') turnText = 'Am Zug: APT Team (Angriff)';
+      else if (subPhase === 'c') turnText = 'Am Zug: SOC Team (Reaktion)';
+      else if (subPhase === 'd') turnText = 'Aufl\u00f6sung';
+    } else if (state.phase === 'SHOP') {
+      turnText = 'Shop Phase (Alle)';
+    }
+
+    let isMyTurn = false;
+    if (iMustRoll) {
+      isMyTurn = true;
+    } else if (!hasPendingDice) {
+      if (state.phase === 'ACTION') {
+        if (subPhase === 'a' && isSOC) isMyTurn = true;
+        if (subPhase === 'b' && !isSOC) isMyTurn = true;
+        if (subPhase === 'c' && isSOC) isMyTurn = true;
+      } else if (['SHOP', 'BUDGET', 'SETUP', 'EVENT', 'CLEANUP'].includes(state.phase)) {
+        isMyTurn = !my.phase_ready;
+      }
+    }
+
+    return { turnText, isMyTurn, hasPendingDice, iMustRoll };
+  }
+
   renderStatusHeader(state, team) {
     const my = state.my_player;
     const isSOC = team === 'soc';
@@ -1076,38 +1228,8 @@ class GameRenderer {
 
     const clickHandler = !isSOC && target ? `onclick="gameSounds.play('click'); window.gameRenderer._showTargetCard('${target.card_id}')" style="cursor:pointer;"` : '';
 
-    const subPhase = (state.stats || {}).sub_phase;
     const phaseText = STRINGS.phases[state.phase] ? STRINGS.phases[state.phase].title : state.phase;
-
-    const pendingDiceAction = (state.pending_actions || []).find(a => a.action_type === 'dice_roll' && !a.resolved);
-    const hasPendingDice = !!pendingDiceAction;
-    const iMustRoll = hasPendingDice && (pendingDiceAction.data.played_by === my.id);
-
-    let turnText = 'Gleichzeitig';
-    if (hasPendingDice) {
-      turnText = iMustRoll ? 'Du musst würfeln!' : 'Gegner würfelt...';
-    } else if (state.phase === 'ACTION') {
-      if (subPhase === 'a') turnText = 'Am Zug: SOC Team (Verdeckt)';
-      else if (subPhase === 'b') turnText = 'Am Zug: APT Team (Angriff)';
-      else if (subPhase === 'c') turnText = 'Am Zug: SOC Team (Reaktion)';
-      else if (subPhase === 'd') turnText = 'Auflösung';
-    } else if (state.phase === 'SHOP') {
-      turnText = 'Shop Phase (Alle)';
-    }
-
-    // Determine if it is this team's turn based on sub-phase or dice roll
-    let isMyTurn = false;
-    if (iMustRoll) {
-        isMyTurn = true;
-    } else if (!hasPendingDice) {
-        if (state.phase === 'ACTION') {
-            if (subPhase === 'a' && isSOC) isMyTurn = true;
-            if (subPhase === 'b' && !isSOC) isMyTurn = true;
-            if (subPhase === 'c' && isSOC) isMyTurn = true;
-        } else if (['SHOP', 'BUDGET', 'SETUP', 'EVENT', 'CLEANUP'].includes(state.phase)) {
-            isMyTurn = !my.phase_ready;
-        }
-    }
+    const { turnText, isMyTurn } = this._computeTurnView(state, team);
 
     const muteIcon = gameSounds.muted ? '🔇' : '🔊';
 
@@ -1115,16 +1237,36 @@ class GameRenderer {
     const bannerClass = isMyTurn ? 'phase-guidance-card' : 'phase-guidance-card phase-guidance-card--wait';
     const bannerHtml = guidanceContent ? `<div style="display:flex; justify-content:center; margin-bottom:15px;">${guidanceContent}</div>` : '';
 
+    // Das .wait-overlay bleibt bewusst ausserhalb der Kopfzone: es liegt fixed
+    // ueber der ganzen Seite und darf vom Einklappen nicht mitversteckt werden.
     return `
-      ${bannerHtml}
-      
       ${!isMyTurn ? `
         <div class="wait-overlay">
            <div class="wait-overlay-msg">${turnText}</div>
         </div>
       ` : ''}
 
+      <div class="header-zone ${this.headerCollapsed ? 'header-zone--collapsed' : ''}" id="header-zone">
+        <div class="header-bar" id="header-bar" onclick="window.gameRenderer.toggleHeader()"
+             role="button" tabindex="0" aria-expanded="false" aria-label="Kopfbereich aufklappen">
+          <span class="header-bar-item"><span class="header-bar-label">R</span><span class="header-bar-value" data-mirror="val-round">${state.round_number}</span></span>
+          <span class="header-bar-item header-bar-item--phase"><span class="header-bar-value" data-mirror="val-phase">${phaseText}</span></span>
+          <span class="header-bar-spacer"></span>
+          <span class="header-bar-item"><span class="header-bar-label header-bar-label--${team}">${isSOC ? 'SOC' : 'APT'}</span><span class="header-bar-value header-bar-value--${team}" data-mirror="val-my-points">${myPoints}</span></span>
+          <span class="header-bar-item"><span class="header-bar-label header-bar-label--${isSOC ? 'apt' : 'soc'}">${isSOC ? 'APT' : 'SOC'}</span><span class="header-bar-value header-bar-value--${isSOC ? 'apt' : 'soc'}" data-mirror="val-enemy-points">${enemyPoints}</span></span>
+          <button class="header-bar-help" type="button" onclick="event.stopPropagation(); window.gameRenderer.openHilfe()"
+                  aria-label="Anleitung zu dieser Phase" title="Anleitung zu dieser Phase">?</button>
+          <span class="header-bar-chevron">&#9662;</span>
+        </div>
+
+        <div class="header-full">
+          ${bannerHtml}
+
       <section class="status-header status-header--${team}">
+        <button class="header-help-btn" type="button" onclick="event.stopPropagation(); window.gameRenderer.openHilfe()"
+                aria-label="Anleitung zu dieser Phase" title="Anleitung zu dieser Phase">?</button>
+        <button class="header-collapse-btn" type="button" onclick="window.gameRenderer.toggleHeader()"
+                aria-label="Kopfbereich einklappen" title="Kopfbereich einklappen">&#9652;</button>
         <div class="turn-indicator ${isMyTurn ? 'turn-indicator--active' : ''}">${turnText}</div>
         <div class="status-header-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 6px;">
           <div class="status-header-target" ${clickHandler} style="flex: 1; margin: 0;">
@@ -1172,7 +1314,63 @@ class GameRenderer {
           <div class="pill pill--enemy-${isSOC ? 'apt' : 'soc'}"><span class="pill-label">${enemyLabel}</span><span class="pill-value" id="val-enemy-points">${enemyPoints}</span></div>
         </div>
       </section>
+        </div>
+      </div>
     `;
+  }
+
+  /**
+   * Sprungmarke in der Anleitung, die zur aktuellen Spielsituation passt —
+   * damit der Hilfe-Knopf nicht auf einer Uebersicht landet, sondern genau
+   * bei dem Kapitel, das gerade dran ist.
+   */
+  _hilfeAnker(state) {
+    const phase = state ? state.phase : null;
+    if (phase === 'ACTION') {
+      const sub = (state.stats || {}).sub_phase || 'a';
+      return { a: 'aktion-a', b: 'aktion-b', c: 'aktion-c' }[sub] || 'aktion';
+    }
+    return {
+      BUDGET: 'budget',
+      SHOP: 'shop',
+      EVENT: 'event',
+      CLEANUP: 'cleanup',
+      GAME_OVER: 'sieg',
+      LOBBY: 'worum-gehts',
+      LOADING: 'worum-gehts',
+    }[phase] || 'worum-gehts';
+  }
+
+  /** Oeffnet die Anleitung beim Kapitel der aktuellen Phase. */
+  openHilfe() {
+    gameSounds.play('click');
+    const anker = this._hilfeAnker(this.lastState || this.currentState);
+    window.open('/hilfe.html#' + anker, '_blank', 'noopener');
+  }
+
+  /** Klappt Infokarte und Statuskarte gemeinsam ein und aus. */
+  toggleHeader() {
+    gameSounds.play('click');
+    this.headerCollapsed = !this.headerCollapsed;
+    try {
+      localStorage.setItem('soc_panic_header_collapsed', String(this.headerCollapsed));
+    } catch (e) { /* Privatmodus: dann gilt die Wahl nur fuer diese Sitzung */ }
+    this._applyHeaderCollapsed();
+  }
+
+  /**
+   * Setzt den Einklapp-Zustand am DOM, ohne den Kopfbereich neu zu bauen —
+   * ein Neuaufbau wuerde laufende Timer-Anzeigen und Fokus verlieren.
+   */
+  _applyHeaderCollapsed() {
+    const zone = document.getElementById('header-zone');
+    if (!zone) return;
+    zone.classList.toggle('header-zone--collapsed', this.headerCollapsed);
+    const bar = document.getElementById('header-bar');
+    if (bar) {
+      bar.setAttribute('aria-expanded', String(!this.headerCollapsed));
+      bar.setAttribute('aria-label', this.headerCollapsed ? 'Kopfbereich aufklappen' : 'Kopfbereich einklappen');
+    }
   }
   
   _renderPhaseInfoRow(phase, team, state) {
@@ -1372,9 +1570,41 @@ class GameRenderer {
     `;
   }
 
-  renderShop(role, points, multiplier, phase) {
+  /**
+   * Wie viele Karten der Spieler jetzt noch kaufen kann. Es binden zwei
+   * Grenzen, und in der Praxis fast immer die zweite: das Rundenlimit
+   * (MAX_KAEUFE_PRO_RUNDE) und der Platz im Handblatt. Da zu Rundenbeginn auf
+   * 5 Karten aufgefuellt wird und HANDLIMIT bei 7 liegt, sind es meist zwei.
+   * Angezeigt wird deshalb der tatsaechlich kleinere Wert — alles andere
+   * verspricht Kaeufe, die gar nicht moeglich sind.
+   */
+  _kaeufeUebrig(state) {
+    const proSpieler = (state.stats || {}).buys_this_round || {};
+    const bereits = proSpieler[String(state.my_player && state.my_player.id)] || 0;
+    const ausRundenlimit = Math.max(0, MAX_KAEUFE_PRO_RUNDE - bereits);
+    const handGroesse = ((state.my_player || {}).hand || []).length;
+    const ausHandplatz = Math.max(0, HANDLIMIT - handGroesse);
+    return Math.min(ausRundenlimit, ausHandplatz);
+  }
+
+  /** Welche der beiden Grenzen gerade greift — fuer die Erklaerung im Tooltip. */
+  _kaufBlockGrund(state) {
+    const proSpieler = (state.stats || {}).buys_this_round || {};
+    const bereits = proSpieler[String(state.my_player && state.my_player.id)] || 0;
+    if (bereits >= MAX_KAEUFE_PRO_RUNDE) {
+      return `Kauflimit erreicht (${MAX_KAEUFE_PRO_RUNDE} pro Runde)`;
+    }
+    const handGroesse = ((state.my_player || {}).hand || []).length;
+    if (handGroesse >= HANDLIMIT) {
+      return `Handblatt voll (${handGroesse}/${HANDLIMIT}) – spiele oder wirf Karten ab`;
+    }
+    return '';
+  }
+
+  renderShop(role, points, multiplier, phase, kaeufeUebrig = null, blockGrund = '') {
     const isSOC = role === 'SOC';
     const isShopPhase = phase === 'SHOP' || phase === 'BUDGET';
+    const limitErreicht = kaeufeUebrig !== null && kaeufeUebrig <= 0;
 
     // Only show shop during shopping-eligible phases
     if (!isShopPhase) return '';
@@ -1392,18 +1622,21 @@ class GameRenderer {
 
     return `
       <section class="panel panel--${isSOC ? 'soc' : 'apt'}" id="shop-panel">
-        <div class="panel-title">${STRINGS.shop.title}</div>
+        <div class="panel-title">${STRINGS.shop.title}${kaeufeUebrig !== null ? ` <span style="opacity:0.7; font-weight:400;">(noch ${kaeufeUebrig} ${kaeufeUebrig === 1 ? 'Kauf' : 'Käufe'})</span>` : ''}</div>
         <div class="panel-body" style="padding-top:8px;">
           ${ `
             <div class="shop-grid">
               ${items.map(item => {
                 const actualCost = Math.round(item.cost * (multiplier || 1));
                 const canAfford = points >= actualCost;
-                const enabled = isShopPhase && canAfford;
+                const enabled = isShopPhase && canAfford && !limitErreicht;
+                const grund = limitErreicht
+                  ? (blockGrund || 'Keine weiteren Kaeufe moeglich')
+                  : (!canAfford ? `Nicht genug Punkte (${points}/${actualCost})` : '');
                 return `
                 <div class="shop-item ${!enabled ? 'shop-item--disabled' : ''}"
                      ${enabled ? `onclick="gameSounds.play('buy'); window.gameAPI.buyCard('${item.category}')" style="cursor:pointer;"` : ''}
-                     ${!canAfford && isShopPhase ? `title="Nicht genug Punkte (${points}/${actualCost})"` : ''}>
+                     ${grund && isShopPhase ? `title="${grund}"` : ''}>
                   <img src="icons/${item.icon}" class="shop-item-icon" alt="${item.name}">
                   <span class="shop-item-name">${item.name}</span>
                   <span class="shop-item-cost">${actualCost}</span>
@@ -1565,88 +1798,6 @@ class GameRenderer {
 
   // ── CARD PLAYED NOTIFICATION ──────────────────
 
-  renderCardPlayedNotification(state, data) {
-    gameSounds.play('notification');
-    const isAPT = data.role === 'APT';
-    // Show notification for everyone to ensure combat/block info is visible
-    // const myId = state && state.my_player ? state.my_player.id : null;
-    // const myRole = state && state.my_player ? state.my_player.role : null;
-    // if (data.player_role === myRole) return;
-
-    const container = document.getElementById('notification-container');
-    const card = data.card || {};
-    const effects = data.effects || [];
-    const team = isAPT ? 'apt' : 'soc';
-
-    // Build effect summary
-    let effectLines = [];
-    for (const e of effects) {
-      if (e.type === 'soc_damage') effectLines.push(this._fmt(STRINGS.effects.soc_damage, { amount: e.amount }));
-      else if (e.type === 'soc_gain') effectLines.push(this._fmt(STRINGS.effects.soc_gain, { amount: e.amount }));
-      else if (e.type === 'point_change') effectLines.push(this._fmt(STRINGS.effects.point_change, { target: e.target || '', sign: e.amount > 0 ? '+' : '', amount: e.amount }));
-      else if (e.type === 'synergy_bonus') effectLines.push(this._fmt(STRINGS.effects.synergy_bonus, { amount: e.amount }));
-      else if (e.type === 'cost_multiplier') effectLines.push(this._fmt(STRINGS.effects.cost_mod, { factor: e.factor }));
-      else if (e.type === 'dice_needed') effectLines.push(STRINGS.effects.dice_req);
-      else if (e.type === 'negated') effectLines.push(STRINGS.effects.negated);
-      else if (e.type === 'prevented') effectLines.push(STRINGS.effects.prevented);
-      else if (e.type === 'negate_next') effectLines.push(this._fmt(STRINGS.effects.negate_next, { card_type: e.card_type || '' }));
-      else if (e.type === 'damage_reduction') effectLines.push(this._fmt(STRINGS.effects.damage_red, { value: e.percent ? e.percent + '%' : '-' + e.amount }));
-      else if (e.type === 'damage_immunity') effectLines.push(STRINGS.effects.damage_imm);
-      else if (e.type === 'prevent_card') effectLines.push(this._fmt(STRINGS.effects.prevent_card, { card_type: e.card_type || '' }));
-      else if (e.type === 'reveal') effectLines.push(STRINGS.effects.reveal);
-      else if (e.type === 'extra_play') effectLines.push(STRINGS.effects.extra_play);
-      else if (e.type === 'skip_turn') effectLines.push(this._fmt(STRINGS.effects.skip_turn, { target: e.target || 'SOC' }));
-      else if (e.type === 'discard') effectLines.push(this._fmt(STRINGS.effects.discard, { target: e.target || '', card_type: e.card_type || '' }));
-      else if (e.type === 'draw_card') effectLines.push(this._fmt(STRINGS.effects.draw, { count: e.count || 1 }));
-      else if (e.type === 'peek') effectLines.push(this._fmt(STRINGS.effects.peek, { deck: e.deck || '' }));
-      else if (e.type === 'remove_card') effectLines.push(this._fmt(STRINGS.effects.remove, { count: e.removed || 0, card_type: e.card_type || '' }));
-      else if (e.type === 'damage_bonus') effectLines.push(this._fmt(STRINGS.effects.damage_bonus, { amount: e.amount }));
-      else if (e.type === 'potential_stage_advance') effectLines.push(this._fmt(STRINGS.effects.stage_advance, { stage: e.stage }));
-    }
-
-    const effectHtml = effectLines.length > 0
-      ? `<div class="cpn-effects">${effectLines.join(' &bull; ')}</div>`
-      : '';
-
-    const textHtml = (card.text || []).join('<br>');
-
-    // Determine if this is hostile to the current player
-    const myRole = state && state.my_player ? state.my_player.role : null;
-    const isHostileToMe = data.is_hostile && data.player_role !== myRole;
-
-    // Create notification element
-    const notif = document.createElement('div');
-    notif.className = `card-played-notif card-played-notif--${team}`;
-    if (isHostileToMe) notif.classList.add('card-played-notif--hostile');
-
-    notif.innerHTML = `
-      <div class="cpn-header">
-        <span class="cpn-icon">${isHostileToMe ? '⚠️' : (isAPT ? '&#128128;' : '&#128737;')}</span>
-        <span class="cpn-title">${isHostileToMe ? 'GEFAHR: ' : ''}${this._esc(data.player_name)} ${STRINGS.notifications.play_card}</span>
-      </div>
-      <div class="cpn-card">
-        <div class="cpn-card-category">${this._esc(card.category || '')}</div>
-        <div class="cpn-card-name">${this._esc(card.title || '')}</div>
-        ${textHtml ? `<div class="cpn-card-text">${textHtml}</div>` : ''}
-      </div>
-      ${effectHtml}
-      <div class="cpn-actions">
-        <button class="cpn-dismiss cpn-dismiss--${team}">${STRINGS.notifications.dismiss}</button>
-        ${isHostileToMe ? `<button class="cpn-counter-btn" onclick="window._selectCounterCard()">🛡️ Konter jetzt!</button>` : ''}
-      </div>
-    `;
-    document.body.appendChild(notif);
-
-    // Animate in
-    requestAnimationFrame(() => notif.classList.add('active'));
-
-    // Dismiss only on button click
-    notif.querySelector('.cpn-dismiss').addEventListener('click', () => {
-      notif.classList.remove('active');
-      setTimeout(() => notif.remove(), 400);
-    });
-  }
-
   renderCardDrawnNotification(card) {
     if (!card) return;
     if (card.instance_id) {
@@ -1705,9 +1856,18 @@ class GameRenderer {
         overlay.remove();
         if (card.instance_id) {
           this.pendingRevelation.delete(card.instance_id);
-          // Re-render state to show card in hand
-          if (this.currentState) this.renderState(this.currentState);
         }
+        // Sicherheitsnetz: was nicht mehr in der Warteschlange steht, darf
+        // auch nicht mehr versteckt sein. Ohne das blieb eine gekaufte Karte
+        // bis zum Reload unsichtbar, obwohl sie serverseitig laengst im
+        // Handblatt lag.
+        if (this.drawQueue.length === 0) {
+          this.pendingRevelation.clear();
+        }
+        // Der Filter aendert die Karten-IDs nicht, deshalb muss der
+        // Neuaufbau des Handblatts erzwungen werden.
+        this._forceHandRerender = true;
+        if (this.currentState) this.renderState(this.currentState);
         this._processDrawQueue();
       }, 400);
     };
@@ -1716,20 +1876,23 @@ class GameRenderer {
   renderInitialHandNotification() {
     console.log('[INTRO] renderInitialHandNotification START | isIntroActive=' + this.isIntroActive + ' pendingIncomeState=' + !!this.pendingIncomeState);
     this.isIntroActive = true;
-    this._showPhaseOverlay("PHASENWECHSEL", "Runde 1 – BUDGET-PHASE\n\nWillkommen bei SOC-PANIC! Deine ersten Karten werden jetzt ausgeteilt.", 4500);
-    
-    // Show income after intro, if pending
-    setTimeout(() => {
-        console.log('[INTRO] renderInitialHandNotification TIMEOUT FIRED | pendingIncomeState=' + !!this.pendingIncomeState + ' drawQueue=' + this.drawQueue.length);
+    // Der Einkommens-Dialog haengt jetzt am Schliessen des Intros, nicht mehr
+    // an einem gleich langen Parallel-Timer. Tippt jemand das Intro frueher
+    // weg (oder laedt die Seite mitten in Runde 1 neu), lagen sonst beide
+    // Overlays uebereinander und waren unlesbar.
+    this._showPhaseOverlay(
+      "PHASENWECHSEL",
+      "Runde 1 – BUDGET-PHASE\n\nWillkommen bei SOC-PANIC! Deine ersten Karten werden jetzt ausgeteilt.",
+      4500,
+      () => {
         this.isIntroActive = false;
         if (this.pendingIncomeState) {
-            console.log('[INTRO] --> calling renderIncomeOverlay');
             this.renderIncomeOverlay(this.pendingIncomeState);
-        } else {
-            console.log('[INTRO] --> no pendingIncomeState, calling _processDrawQueue');
-            if (!this.isDrawing) this._processDrawQueue();
+        } else if (!this.isDrawing) {
+            this._processDrawQueue();
         }
-    }, 4500);
+      }
+    );
   }
 
   renderCardPlayedNotification(state, data) {
@@ -1748,7 +1911,7 @@ class GameRenderer {
                     ${this.renderFullCard(data.card)}
                 </div>
                 <div style="background:rgba(0,0,0,0.5); padding:15px; border-radius:10px; margin-bottom:20px; border:1px solid #555;">
-                    ${data.player_name} spielt <strong>${this._esc(data.card.title)}</strong>!
+                    ${this._esc(data.player_name || 'Gegner')} spielt <strong>${this._esc(data.card.title)}</strong>!
                 </div>
                 <button class="phase-btn phase-btn--primary" style="width:100%; padding:16px;" onclick="document.getElementById('card-overlay').classList.remove('active')">Verstanden</button>
             </div>
@@ -1758,7 +1921,7 @@ class GameRenderer {
     } else {
         const toast = document.createElement('div');
         toast.className = 'card-played-toast';
-        toast.innerHTML = `<strong>${this._esc(data.player_name)}</strong> spielt <strong>${this._esc(data.card.title)}</strong>`;
+        toast.innerHTML = `<strong>${this._esc(data.player_name || 'Spieler')}</strong> spielt <strong>${this._esc(data.card.title)}</strong>`;
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 4000);
         gameSounds.play('play');
@@ -1772,25 +1935,23 @@ class GameRenderer {
     if (!slot) return;
 
     const isFirstRound = state.round_number === 1;
-    const breakdown = (state.stats || {}).income_breakdown || { "Basis-Einkommen": 8 };
-    const total = isFirstRound ? 0 : Object.values(breakdown).reduce((a, b) => a + b, 0);
 
-    let tableHtml = '';
-    if (isFirstRound) {
-        tableHtml = `
-            <table class="income-table">
-                <tr><td>Startphase</td><td>+0</td></tr>
-                <tr style="border-top: 2px solid #f28c28;">
-                    <td style="font-weight:800; font-size:1.4rem; padding-top:15px;">GESAMT</td>
-                    <td class="income-total" style="padding-top:15px;">+0</td>
-                </tr>
-            </table>`;
-    } else {
-        let rowsHtml = '';
-        for (const [label, val] of Object.entries(breakdown)) {
-            rowsHtml += `<tr><td>${this._esc(label)}</td><td>+${val}</td></tr>`;
-        }
-        tableHtml = `
+    // state.income_breakdown ist die echte Quelle (Liste aus {label, amount}) —
+    // dieselbe, die auch das Einkommens-Panel nutzt. Vorher stand hier
+    // state.stats.income_breakdown, das der Server gar nicht liefert; der
+    // Dialog zeigte deshalb immer den fest verdrahteten Rueckfallwert von +8
+    // (fuer den APT mit +6 schlicht falsch) und in Runde 1 sogar "+0",
+    // obwohl das Einkommen laut GAME_FLOW.md auch in Runde 1 ausgezahlt wird.
+    const sources = state.income_breakdown || [];
+    const total = sources.reduce((sum, s) => sum + (s.amount || 0), 0);
+
+    let rowsHtml = sources
+      .map(s => `<tr><td>${this._esc(s.label || '')}</td><td>+${s.amount || 0}</td></tr>`)
+      .join('');
+    if (!rowsHtml) {
+      rowsHtml = `<tr><td>Kein Einkommen</td><td>+0</td></tr>`;
+    }
+    const tableHtml = `
             <table class="income-table">
                 ${rowsHtml}
                 <tr style="border-top: 2px solid #f28c28;">
@@ -1798,10 +1959,9 @@ class GameRenderer {
                     <td class="income-total" style="padding-top:15px;">+${total}</td>
                 </tr>
             </table>`;
-    }
 
     const infoText = isFirstRound
-        ? `In Runde 1 gibt es noch kein Einkommen.<br>Du erhältst jetzt deine 5 Startkarten.<br>Anschlie\u00dfend kannst du im Shop weitere Karten kaufen!`
+        ? `Du erh\u00e4ltst jetzt deine 5 Startkarten.<br>Anschlie\u00dfend kannst du im Shop weitere Karten kaufen!`
         : `Hand auf 5 Karten aufgef\u00fcllt.<br>Nutze den Shop f\u00fcr bis zu 7 Karten!`;
 
     slot.innerHTML = `
@@ -1836,7 +1996,13 @@ class GameRenderer {
     }
   }
 
-  _showPhaseOverlay(title, msg, duration = 3500) {
+  /**
+   * @param {Function} [onDismiss] Wird genau einmal aufgerufen, wenn das
+   *   Overlay tatsaechlich geschlossen ist — egal ob durch Tippen oder durch
+   *   den Timer. Vorher lief der Folgedialog ueber einen parallelen Timer mit
+   *   derselben Dauer; beide Overlays lagen dann uebereinander.
+   */
+  _showPhaseOverlay(title, msg, duration = 3500, onDismiss = null) {
     const overlay = document.createElement('div');
     overlay.className = 'phase-overlay';
     overlay.innerHTML = `
@@ -1849,9 +2015,15 @@ class GameRenderer {
     document.body.appendChild(overlay);
     setTimeout(() => overlay.classList.add('active'), 10);
 
+    let erledigt = false;
     const dismiss = () => {
+      if (erledigt) return;
+      erledigt = true;
       overlay.classList.remove('active');
-      setTimeout(() => overlay.remove(), 500);
+      setTimeout(() => {
+        overlay.remove();
+        if (typeof onDismiss === 'function') onDismiss();
+      }, 500);
     };
 
     overlay.onclick = dismiss;
@@ -2229,8 +2401,44 @@ class GameRenderer {
 
 
 
+  /**
+   * index.html traegt statisch den Lobby-Titel. Seit dem Umbau auf die
+   * Single-Page-App gilt der fuer jeden Bildschirm — im Tab-Wechsel auf dem
+   * Handy sieht man dadurch nie, in welchem Spiel oder welcher Runde man ist.
+   */
+  _updateDocumentTitle(state) {
+    const marke = 'SOC-PANIC';
+    let titel = marke + ' – Lobby';
+
+    if (state.phase === 'GAME_OVER') {
+      const my = state.my_player;
+      const myRole = my ? my.role : '';
+      const isSpectator = myRole === 'SPECTATOR' || myRole === 'GM' || myRole === 'CYREM';
+      if (isSpectator || !myRole) {
+        titel = `${state.winner} gewinnt · ${marke}`;
+      } else {
+        const myTeam = my.switched_to_apt ? 'APT' : myRole.replace(/_LLM$/, '');
+        titel = `${state.winner === myTeam ? 'Sieg' : 'Niederlage'} · ${marke}`;
+      }
+    } else if (state.status !== 'LOBBY' && state.phase !== 'LOADING' && state.round_number) {
+      const my = state.my_player;
+      const myRole = my ? my.role.replace(/_LLM$/, '') : '';
+      const seite = myRole ? ` · ${myRole}` : '';
+      titel = `Runde ${state.round_number}${seite} · ${marke}`;
+    }
+
+    if (document.title !== titel) {
+      document.title = titel;
+    }
+  }
+
   _getTeamPoints(players, role) {
-    return (players || []).filter(p => p.role === role).reduce((sum, p) => sum + p.points, 0);
+    // Spiegelt WinChecker::baseRole(): APT_LLM/SOC_LLM gehoeren zu ihrer
+    // Basisseite, uebergelaufene SOC-Spieler zaehlen fuer das APT-Team.
+    return (players || []).filter(p => {
+      const team = p.switched_to_apt ? 'APT' : String(p.role || '').replace(/_LLM$/, '');
+      return team === role;
+    }).reduce((sum, p) => sum + p.points, 0);
   }
 
   _fmt(str, map) {
@@ -2414,12 +2622,51 @@ class GameRenderer {
       rollBtn.addEventListener('click', () => {
         rollBtn.disabled = true;
         rollBtn.textContent = STRINGS.buttons.rolling;
+        rollBtn.disabled = true;
         const cube = document.getElementById('dice-cube');
         gameSounds.play('dice_roll');
         if (cube) {
           cube.classList.add('dice-rolling');
         }
-        window.gameAPI.resolveDice();
+        // Ohne Fehlerbehandlung blieb der Button fuer immer auf "Wird
+        // geworfen..." stehen, sobald der Server den Wurf ablehnt (z. B.
+        // "Kein ausstehender Wuerfelwurf" nach einem bereits aufgeloesten
+        // Event). Das war eine harte Sackgasse, nur ein Reload half.
+        const restore = () => {
+          window.rollingDice = false;
+          if (cube) cube.classList.remove('dice-rolling');
+          if (document.body.contains(rollBtn)) {
+            rollBtn.textContent = STRINGS.buttons.roll_dice;
+            rollBtn.disabled = false;
+          }
+        };
+        let settled = false;
+        const settleOnce = () => {
+          if (settled) return;
+          settled = true;
+          restore();
+        };
+        // Fallback, falls die Antwort ganz ausbleibt.
+        const watchdog = setTimeout(settleOnce, 10000);
+        Promise.resolve(window.gameAPI.resolveDice())
+          .then((ok) => {
+            clearTimeout(watchdog);
+            if (ok === false) {
+              // Server hat den Wurf abgelehnt — Button zurueck in den
+              // bedienbaren Zustand, sonst haengt das Spiel.
+              settleOnce();
+              return;
+            }
+            // Bei Erfolg uebernimmt renderDiceResult die Anzeige; der Button
+            // wird ohnehin neu gerendert. Nur den Rolling-Zustand aufloesen.
+            settled = true;
+            window.rollingDice = false;
+          })
+          .catch((err) => {
+            clearTimeout(watchdog);
+            console.error('Wuerfelwurf fehlgeschlagen:', err);
+            settleOnce();
+          });
       });
     }
   }
@@ -2667,6 +2914,71 @@ class GameRenderer {
       });
       slot.appendChild(playBtn);
     }
+  }
+
+  /**
+   * Vorlagen fuer #full-cards. _showCardOverlay sucht die Vollkarte per
+   * document.getElementById(data-card-id) und bricht still ab, wenn sie fehlt.
+   * Verdeckte Karten standen hier nie drin — deshalb liess sich das Overlay
+   * fuer sie nicht oeffnen und der "Aktivieren"-Button war unerreichbar.
+   */
+  /**
+   * Sperrt das Scrollen der Seite, solange irgendein Overlay offen ist.
+   * Die Overlays werden an vielen Stellen ein- und ausgeschaltet, deshalb
+   * ein MutationObserver statt Aufrufe an jeder einzelnen Stelle.
+   */
+  /** Escape schliesst das Karten-Overlay. Vorher liess es sich nur durch
+   *  einen Klick daneben schliessen, was auf dem Desktop wie eine Sackgasse
+   *  wirkte. */
+  _initEscapeToClose() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const offen = document.querySelector('.card-overlay.active');
+      if (offen) {
+        offen.classList.remove('active');
+      }
+    });
+  }
+
+  _initModalScrollLock() {
+    const OFFEN = '.card-overlay.active, .draw-overlay.active, .phase-overlay.active, .turn-popup-overlay.active';
+    const pruefen = () => {
+      document.body.classList.toggle('modal-open', !!document.querySelector(OFFEN));
+    };
+    const start = () => {
+      pruefen();
+      new MutationObserver(pruefen).observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    };
+    if (document.body) {
+      start();
+    } else {
+      document.addEventListener('DOMContentLoaded', start, { once: true });
+    }
+  }
+
+  /** Vergleichswert fuer _renderActiveDefenses, damit der inkrementelle
+   *  Pfad erkennt, wann sich dort etwas geaendert hat. */
+  _activeDefenseSignatur(state) {
+    const st = state.stats || {};
+    return {
+      def: st.active_defenses || null,
+      mod: st.active_modifiers || null,
+      neg: st.negate_next || null,
+    };
+  }
+
+  _fullCardTemplates(state) {
+    const my = state.my_player || {};
+    const fd = ((state.stats || {}).facedown_cards || {})[String(my.id)] || [];
+    const played = (state.players || []).flatMap(p => p.played_cards || []);
+    return [...(my.hand || []), ...fd, ...played]
+      .map(c => this.renderFullCard(c))
+      .join('');
   }
 
   _renderFacedownCards(state) {

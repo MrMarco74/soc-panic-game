@@ -1,0 +1,224 @@
+/* =========================================================
+   SOC-PANIC — Druck-Stylesheet
+   Baut auf dem Web-Kartenlayout auf (cards.css) und passt es
+   auf Papier an. Die Seitengroesse setzt generate_for_print.py
+   pro Profil inline, weil sie sich zwischen PnP und Druckerei
+   unterscheidet.
+   ========================================================= */
+
+@import url("/css/cards.css");
+@import url("/css/cards_effects.css");
+
+@font-face {
+    font-family: "Coolvetica";
+    src: url("/fonts/Coolvetica Rg.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Ohne das druckt Chrome die dunklen Kartenhintergruende nicht aus. */
+* {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Bildschirm-Effekte haben auf Papier nichts verloren. */
+.card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* =========================================================
+   Karte: das Web-Layout ist auf WEB_CARD_PX Breite gebaut und
+   wird als Ganzes auf das Pokerformat herunterskaliert. So
+   bleiben alle Innenabstaende exakt wie auf der Website.
+   ========================================================= */
+
+.print-card {
+    position: relative;
+    overflow: hidden;
+    width: var(--trim-w);
+    height: var(--trim-h);
+}
+
+.print-card > .card {
+    width: var(--src-w);
+    height: var(--src-h);
+    max-width: none;
+    transform: scale(var(--card-scale));
+    transform-origin: top left;
+    border-radius: var(--card-radius);
+    box-shadow: none;
+    /* Der Originalrahmen wird unsichtbar, behaelt aber seinen Platz, damit
+       das Innenlayout exakt dem Web-Design entspricht. Gezeichnet wird er
+       weiter innen von .card::after. */
+    border-color: transparent;
+}
+
+/* Der farbige Rahmen rueckt von der Schnittkante ab: laege er darauf, wuerde
+   ihn die Schnitttoleranz von rund einem halben Millimeter ungleichmaessig
+   breit erscheinen lassen. Die Farbe kommt aus --meta-color, das cards.css
+   je Kategorie setzt. */
+.print-card > .card::after {
+    content: "";
+    position: absolute;
+    inset: var(--frame-inset);
+    z-index: 4;
+    border: var(--card-border) solid var(--meta-color, #f28c28);
+    border-radius: var(--card-radius);
+}
+
+/* Hinter der Karte liegt eine eckige Flaeche bis zur Schnittkante, sonst
+   blitzte an den runden Ecken das weisse Papier durch. Bewusst nur eine
+   Volltonfarbe statt der PCB-Textur: die Eckflaechen sind rund einen
+   Quadratmillimeter gross, ein zweites Hintergrundbild pro Karte wuerde den
+   Rendervorgang aber vervielfachen. Der Ton entspricht dem Grundton der
+   Karte inklusive ihrer Abdunklung. */
+.print-card:not(.is-empty) {
+    background: #0b4247;
+}
+
+/* Leerplatz auf einem angebrochenen Bogen. */
+.print-card.is-empty {
+    background: none;
+}
+
+/* Rueckseite: fertiges Artwork aus images/backs/, randabfallend. */
+.print-back {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* =========================================================
+   Profil 1 — Print-and-Play: 3x3 Karten auf A4
+   ========================================================= */
+
+.sheet {
+    position: relative;
+    width: var(--page-w);
+    height: var(--page-h);
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+}
+
+.sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}
+
+.sheet-grid {
+    position: absolute;
+    left: var(--grid-x);
+    top: var(--grid-y);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--trim-w));
+    grid-template-rows: repeat(var(--rows), var(--trim-h));
+}
+
+/* Schnittmarken liegen ausserhalb der Karten in den Seitenraendern,
+   damit sie nach dem Schneiden verschwinden. */
+.crop {
+    position: absolute;
+    background: #000000;
+}
+
+.crop-v {
+    width: 0.2mm;
+    height: var(--crop-len);
+}
+
+.crop-h {
+    height: 0.2mm;
+    width: var(--crop-len);
+}
+
+.sheet-label {
+    position: absolute;
+    left: var(--grid-x);
+    bottom: 4mm;
+    font-size: 7pt;
+    color: #666666;
+    letter-spacing: 0.4px;
+}
+
+/* =========================================================
+   Profil 2 — Druckerei: eine Karte pro Seite mit Beschnitt
+   Die Karte sitzt mittig im Bleed-Kasten; der Hintergrund
+   laeuft ueber die Schnittkante hinaus, damit beim Schneiden
+   keine Blitzer entstehen.
+   ========================================================= */
+
+.bleed-page {
+    position: relative;
+    width: var(--page-w);
+    height: var(--page-h);
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    background: #021015 url("/images/background01.png") center/cover no-repeat;
+}
+
+.bleed-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}
+
+/* Dieselbe leichte Abdunklung wie .card::before im Web-Layout,
+   damit Bleed und Kartenflaeche denselben Ton haben. */
+.bleed-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.14);
+}
+
+.bleed-page > .print-card,
+.bleed-page > .print-back-wrap {
+    position: absolute;
+    left: var(--bleed);
+    top: var(--bleed);
+}
+
+.print-back-wrap {
+    width: var(--trim-w);
+    height: var(--trim-h);
+}
+
+/* Ein durchgehender Hintergrund ueber Karte und Beschnitt: sonst entstuende
+   genau auf der Schnittkante eine sichtbare Naht zwischen beiden Texturen. */
+.bleed-page > .print-card,
+.bleed-page > .print-card > .card {
+    background: none;
+}
+
+.bleed-page > .print-card > .card::before {
+    content: none;
+}
+
+/* Rueckseiten randabfallend: das Artwork fuellt den ganzen Bleed-Kasten. */
+.bleed-page.is-back {
+    background: none;
+}
+
+.bleed-page.is-back::before {
+    content: none;
+}
+
+.bleed-page.is-back > .print-back-wrap {
+    left: 0;
+    top: 0;
+    width: var(--page-w);
+    height: var(--page-h);
+}

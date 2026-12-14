@@ -78,6 +78,70 @@ source venv/bin/activate
 python3 generate_for_web.py
 ```
 
+### Druckfertige Spielkarten erzeugen (PDF)
+```bash
+cd Scripts/soc-panic-script
+python3 generate_for_print.py                          # beide Profile, alle Kategorien
+python3 generate_for_print.py --profile pnp            # nur Print-and-Play
+python3 generate_for_print.py --category "APT TOOLS"   # eine Kategorie
+```
+Zwei Ausgabeprofile im Pokerformat 63x88 mm nach `dist/`:
+`soc-panic-pnp.pdf` (A4-Boegen mit 3x3 Karten, Schnittmarken, Rueckseiten fuer
+Duplexdruck gespiegelt) und `soc-panic-druckerei.pdf` (eine Karte pro Seite,
+69x94 mm inkl. 3 mm Beschnitt, fuer Druckdienstleister).
+
+Das Kartenlayout kommt unveraendert aus `generate_for_web.card_to_html()` plus
+`website/soc-panic/css/cards.css`; `print.css` skaliert es auf Pokerformat.
+Die Layout-Mathematik steht in `print_layout.py` (Tests: `python3 -m pytest tests/`).
+
+Gerendert wird mit Chrome Headless, und zwar blockweise: ein kompletter Satz in
+einem Dokument sprengt den Arbeitsspeicher, weil Chrome die Seiten in
+Druckaufloesung rasterisiert. Die Teil-PDFs fuegt `pdfunite` (Paket
+`poppler-utils`) zusammen. Ein voller Lauf ueber beide Profile dauert rund
+18 Minuten.
+
+`--chunk-size` steuert den Kompromiss: kleinere Bloecke brauchen weniger
+Speicher, blaehen die Datei aber auf, weil `pdfunite` die Hintergrundbilder pro
+Teil-PDF erneut einbettet. Gemessen ueber alle 301 Karten — 27 Karten pro Block
+(Voreinstellung, speicherschonend): 100 MB + 74 MB; 45 Karten pro Block:
+69 MB + 51 MB, scheitert auf einer Maschine mit 16 GB aber gelegentlich am
+Speicher.
+
+Icons kommen aus zwei Verzeichnissen, die der Generator uebereinanderlegt:
+`images/icons/` (Kartengrafiken, hat Vorrang) und `php-site/public/icons/`
+(Symbole der Erweiterungskarten: `skull.png`, `gear.png`, `lock.png` u.a.).
+INSIDER teilt sich die Rueckseite mit BUG — ein eigenes Artwork existiert nicht,
+`_Archive_/gfx/backsides/insider.png` ist byte-identisch mit `bug.png`.
+
+Der farbige Kartenrahmen sitzt 2 mm innerhalb der Schnittkante
+(`FRAME_INSET_MM`), damit die Schnitttoleranz von rund einem halben Millimeter
+ihn nicht ungleichmaessig breit erscheinen laesst. Gezeichnet wird er von
+`.card::after` in `--meta-color`; der Originalrahmen der Karte bleibt als
+transparenter Platzhalter stehen, damit das Innenlayout dem Web-Design
+entspricht.
+
+Offen: `chip.png` gibt es nirgends im Repo; die vier betroffenen Karten
+bekommen im Druck das Kategorie-Icon. Die generierten Website-Seiten sind davon
+nicht betroffen — `generate_for_web.py` laeuft auf
+`cards_enhanced_balanced_v3_minified.json`, das die Erweiterungskarten nicht
+enthaelt.
+
+### Deploy php-site auf den Hetzner-Webspace
+```bash
+./deploy.sh --dry-run      # zeigt, was sich aendert (Inhaltsvergleich, kein Zeitstempel)
+./deploy.sh                # rsync ueber SSH nach public_html/soc-panic/game/
+./deploy.sh --verify-only  # prueft nur die Live-URLs
+```
+Quelle ist `php-site/`, kein Build-Schritt. Docroot von game.soc-panic.de ist
+`<remote-path>/public/`; der App-Baum darueber ist per `.htaccess` gesperrt.
+`config/config.php` (produktive DB-Zugangsdaten, nur serverseitig) ist fest vom
+Upload ausgenommen — ebenso `tests/`, `testmanager/` und `dev-router.php`.
+
+Fuer einen eigenen FTP-User ohne SSH-Zugang:
+`HETZNER_FTP_USER=... HETZNER_FTP_PASS=... ./deploy.sh --method ftp --remote-path <dir>/`
+Ziel und Live-URL lassen sich per `SOCPANIC_REMOTE_PATH` / `SOCPANIC_LIVE_URL`
+oder den Argumenten umstellen.
+
 ### Generate NFC tokens
 ```bash
 ./Scripts/gen_nfc_tokens.sh <count> [hex|base64url] [output.csv]

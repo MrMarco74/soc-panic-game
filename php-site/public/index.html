@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="stylesheet" href="/css/game.css?v=UI-READY" />
+    <link rel="stylesheet" href="/css/game.css?v=20260910-11" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/images/socpanic_logo_small.png" />
     <link rel="manifest" href="/manifest.json" />
@@ -17,7 +17,7 @@
       <div class="inner inner--lobby">
         <!-- LOGO -->
         <div class="lobby-header" style="position: relative; padding-top: 10px;">
-          <a href="https://soc-panic.de/" class="phase-btn" style="position: absolute; top: 5px; left: 10px; padding: 8px 12px; font-size: 14px; margin: 0; opacity: 0.6; z-index: 100; text-decoration: none;">← Website</a>
+          <button id="btn-reload" class="phase-btn" title="Seite neu laden" aria-label="Seite neu laden" style="position: absolute; top: 5px; left: 10px; padding: 8px 12px; font-size: 16px; margin: 0; opacity: 0.6; z-index: 100;">⟳</button>
           <button id="fullscreen-toggle" class="phase-btn" style="position: absolute; top: 5px; right: 10px; padding: 8px 12px; font-size: 16px; margin: 0; opacity: 0.6; z-index: 100;">⛶</button>
           <div class="logo-container">
             <img
@@ -105,10 +105,11 @@
                     </div>
 
                     <div class="lobby-footer" style="margin-top: 30px; text-align: center;">
-                        <a href="#" id="btn-show-join" style="color: rgba(255,255,255,0.4); text-decoration: underline; font-size: 0.9rem;">Ich habe bereits einen Code</a>
+                        <a href="#" id="btn-show-join" style="display: inline-block; padding: 14px 18px; min-height: 44px; color: rgba(255,255,255,0.6); text-decoration: underline; font-size: 1rem;">Ich habe bereits einen Code</a>
                     </div>
                 </div><!-- /lobby-wizard -->
         </div>
+        </div><!-- /lobby-create -->
 
         <!-- JOIN PANEL (Hidden by default) -->
         <div id="lobby-join" class="lobby-panel hidden">
@@ -150,8 +151,14 @@
             </div>
         </div>
 
+        <!-- ANLEITUNG: steht ausserhalb der drei Lobby-Panels und ist deshalb
+             im Assistenten, beim Beitreten und im Warteraum gleichermassen da. -->
+        <div class="lobby-help-link">
+          <a href="/hilfe.html">&#128214; Spielanleitung</a>
+        </div>
+
         <!-- FOOTER -->
-        <div class="game-footer">v2.0.3-UI-READY (Build 20250214.1)</div>
+        <div class="game-footer" id="app-version">SOC-PANIC</div>
       </div>
     </div>
     <!-- OVERLAY (for card details + play button) -->
@@ -201,9 +208,9 @@
 
     <script src="/js/qrcode.min.js"></script>
 
-    <script src="/js/sounds.js?v=UI-READY"></script>
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/renderer_v4.js?v=UI-READY-2"></script>
-    <script src="/js/game.js?v=UI-READY"></script>
+    <script src="/js/sounds.js?v=20260910-11"></script>
+    <script src="/js/api.js?v=20260910-11"></script>
+    <script src="/js/renderer_v4.js?v=20260910-11"></script>
+    <script src="/js/game.js?v=20260910-11"></script>
   </body>
 </html>

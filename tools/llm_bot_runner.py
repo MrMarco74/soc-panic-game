@@ -32,7 +32,7 @@ from llm_prompts_advanced import (
 BACKEND_HTTP = "http://localhost:8001/api"
 BACKEND_WS   = "ws://localhost:8001"
 LLM_API      = "https://llmproxy.internal.example.org:11435/v1/chat/completions"
-LLM_MODEL    = "qwen2.5:14b"
+LLM_MODEL    = "gemma4:12b-it-qat"
 LLM_TOKEN    = os.environ.get("LLMPROXY_TOKEN", "")
 LLM_TEMP     = 0.3
 LLM_TIMEOUT  = 120

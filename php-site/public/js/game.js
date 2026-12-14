@@ -1,11 +1,43 @@
 /* ===================================================
    SOC-PANIC Digital Game – Main Entry Point
-   Wires api.js + renderer.js for live gameplay
+   Wires api.js + renderer_v4.js for live gameplay
    =================================================== */
 
-const VERSION = "v2.0.3-UI-READY";
-const BUILD = "20250214.1";
-console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + ")");
+/**
+ * Der ausgelieferte Stand, abgeleitet aus dem Cache-Parameter, mit dem
+ * index.html ihre Skripte laedt (…/game.js?v=20260910-10). Der wird bei jedem
+ * Deploy hochgezaehlt und ist damit die einzige Angabe, die den tatsaechlich
+ * im Browser liegenden Stand beschreibt. Er loeste die von Hand gepflegten
+ * Konstanten VERSION/BUILD ab, die zuletzt auf Februar 2025 standen und
+ * seit vielen Deploys falsch waren. Bei Rueckfragen zaehlt genau dieser Wert:
+ * er zeigt auch, ob jemand eine alte Fassung im Cache haelt.
+ */
+function deployStand() {
+  try {
+    var skript = document.querySelector('script[src*="game.js"]');
+    var treffer = skript && skript.getAttribute('src').match(/[?&]v=(\d{8})-(\d+)/);
+    if (!treffer) return null;
+    var d = treffer[1];
+    return 'Stand ' + d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8) + ' (' + treffer[2] + ')';
+  } catch (e) {
+    return null;
+  }
+}
+window.deployStand = deployStand;
+
+/** Traegt den Stand in die Fusszeile der Startseite ein, sobald sie da ist. */
+function zeigeVersionInFusszeile() {
+  var el = document.getElementById('app-version');
+  if (!el) return;
+  var stand = deployStand();
+  el.textContent = stand ? 'SOC-PANIC \u00b7 ' + stand : 'SOC-PANIC';
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', zeigeVersionInFusszeile);
+} else {
+  zeigeVersionInFusszeile();
+}
+console.log("SOC-PANIC Digital Game Client - " + (deployStand() || "Stand unbekannt"));
 
 (function () {
   'use strict';
@@ -108,7 +140,7 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
         break;
 
       case 'error':
-        showError(msg.data.message || 'Unbekannter Fehler');
+        showError(msg.data.error || msg.data.message || 'Unbekannter Fehler');
         break;
     }
   };
@@ -139,6 +171,11 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     // We're on the lobby page — set up lobby interactions
     initLobbyActions();
     initFullscreenLogic();
+
+    // Einladungslink: Code vorbefuellen und direkt den Join-Bereich zeigen
+    if (joinCodeIdx) {
+      applyInviteLink(joinCodeIdx, hostRoleIdx);
+    }
   });
 
   // ── ONBOARDING LOGIC ────────────────────────────
@@ -203,22 +240,35 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     const createPanel = document.getElementById('lobby-create');
     const joinPanel = document.getElementById('lobby-join');
 
-    let selectedRole = null;
+    // NOTE: bewusst KEIN lokales `selectedRole` — es wuerde die Modul-Variable
+    // verdecken, aus der initInvitationLogic den hostRole-Parameter baut.
+    selectedRole = null;
     let selectedDifficulty = 'standard';
 
     const scrollToStep = (stepId) => {
         console.log("Advancing to step:", stepId);
         const el = document.getElementById(stepId);
-        if (el) {
-            el.classList.add('is-visible');
-            el.classList.remove('lobby-step--disabled');
-            el.classList.add('lobby-step--active');
-            setTimeout(() => {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        } else {
+        if (!el) {
             console.error("Step element not found:", stepId);
+            return;
         }
+        el.classList.add('is-visible');
+        el.classList.remove('lobby-step--disabled');
+        el.classList.add('lobby-step--active');
+
+        // Waehrend das Layout unter dem Finger wegscrollt, darf kein Tap
+        // durchgehen — sonst trifft man eine andere Kachel als beabsichtigt.
+        // Der Wizard wird fuer die Dauer der Animation stillgelegt.
+        const wizard = document.getElementById('lobby-wizard');
+        if (wizard) {
+            wizard.classList.add('lobby-wizard--scrolling');
+        }
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+                if (wizard) wizard.classList.remove('lobby-wizard--scrolling');
+            }, 600);
+        }, 100);
     };
 
     const markStepComplete = (stepNum) => {
@@ -259,10 +309,27 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     const btnBackToCreate = document.getElementById('btn-back-to-create');
 
     if (btnShowJoin) {
-        btnShowJoin.addEventListener('click', () => {
+        btnShowJoin.addEventListener('click', (ev) => {
+            // href="#" wuerde die Seite an den Anfang springen lassen; im
+            // Scroll-Container der Lobby sieht das aus, als passiere nichts.
+            ev.preventDefault();
             createPanel.classList.add('hidden');
             joinPanel.classList.remove('hidden');
+            // Der Container scrollt selbst (.inner--lobby), nach dem Wechsel
+            // sonst weiterhin auf der alten Position stehen.
+            const scroller = document.querySelector('.inner--lobby');
+            if (scroller) scroller.scrollTop = 0;
+            window.scrollTo(0, 0);
+            const codeInput = document.getElementById('join-code-input');
+            if (codeInput) codeInput.focus();
             if (window.gameSounds) window.gameSounds.play('click');
+        });
+    }
+
+    const btnReload = document.getElementById('btn-reload');
+    if (btnReload) {
+        btnReload.addEventListener('click', () => {
+            window.location.reload();
         });
     }
 
@@ -318,8 +385,9 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
             markStepComplete(2);
             scrollToStep('step-3');
             updateGuidance("Hervorragend. Wie möchtest du die Mission starten?");
-            // Lock role selection
-            roleOptions.forEach(o => o.style.pointerEvents = 'none');
+            // Bewusst KEINE Sperre: die Rolle wird erst beim Start ausgelesen,
+            // und ein Fehltipp (auf dem Handy leicht, weil scrollToStep das
+            // Layout verschiebt) liess sich sonst nur per Reload korrigieren.
         });
     });
 
@@ -327,17 +395,18 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
         // Hide Wizard
         if (createPanel) createPanel.classList.add('hidden');
         if (joinPanel) joinPanel.classList.add('hidden');
-        
-        // Show Code View as "New Page"
-        const codeDisplay = document.getElementById('lobby-code-display');
-        if (codeDisplay) {
-            codeDisplay.classList.remove('hidden');
-            const codeVal = document.getElementById('val-lobby-code');
-            if (codeVal) codeVal.textContent = code;
-            
-            // Scroll to top of the new "page"
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Show waiting room immediately (renderLobby would otherwise only fill
+        // it in on the next poll, leaving the page blank in between).
+        const waiting = document.getElementById('lobby-waiting');
+        if (waiting) {
+            waiting.classList.remove('hidden');
+            waiting.style.display = 'block';
         }
+        const codeVal = document.getElementById('val-lobby-code');
+        if (codeVal && code) codeVal.textContent = code;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // STEP 3: Opponent Selection
@@ -352,7 +421,7 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
             updateGuidance("Erstelle Lobby... Bitte warten.");
             try {
                 const roomData = await api.createRoom(name, selectedRole, null);
-                showWaitingRoom(roomData.code);
+                showWaitingRoom(roomData.room_code);
                 api.connect();
             } catch (err) {
                 alert("Fehler: " + err.message);
@@ -419,8 +488,12 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
             const name = nameInput.value.trim() || "Gast";
             const code = joinCodeInput.value.trim().toUpperCase();
             if (code.length === 6) {
+                if (!selectedRole) {
+                    alert("Bitte w\u00e4hle zuerst deine Seite (SOC, APT oder Zuschauer).");
+                    return;
+                }
                 try {
-                    await api.joinRoom(code, name);
+                    await api.joinRoom(code, name, selectedRole);
                     api.connect();
                 } catch (err) {
                     alert("Beitreten fehlgeschlagen: " + err.message);
@@ -443,6 +516,28 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     }
 
     initInvitationLogic();
+  }
+
+  /** Bereitet die Lobby fuer einen per Einladungslink eintreffenden Gast vor. */
+  function applyInviteLink(joinCode, hostRole) {
+    var code = String(joinCode).trim().toUpperCase();
+    var codeInput = document.getElementById('join-code-input');
+    if (codeInput) codeInput.value = code;
+
+    // Der Gast spielt die Gegenseite des Gastgebers — vorauswaehlen, aber aenderbar lassen.
+    var opposite = hostRole === 'SOC' ? 'APT' : (hostRole === 'APT' ? 'SOC' : null);
+    if (opposite) {
+      var opt = document.querySelector('.role-option[data-role="' + opposite + '"]');
+      if (opt) opt.click();
+    }
+
+    var showJoin = document.getElementById('btn-show-join');
+    if (showJoin) showJoin.click();
+
+    var guidance = document.getElementById('lobby-guidance');
+    if (guidance) {
+      guidance.textContent = 'Einladung erkannt (' + code + '). Name eingeben, Seite waehlen, beitreten.';
+    }
   }
 
   function initFullscreenLogic() {
@@ -526,11 +621,28 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     // Copy to clipboard
     var copyBtn = document.getElementById('lobby-copy-btn');
     if (copyBtn) {
-      copyBtn.addEventListener('click', function() {
-        inviteLinkInput.select();
-        document.execCommand('copy');
-        copyBtn.textContent = '✅';
-        setTimeout(function() { copyBtn.textContent = '📋'; }, 2000);
+      copyBtn.addEventListener('click', async function() {
+        var ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(inviteLinkInput.value);
+            ok = true;
+          }
+        } catch (e) { ok = false; }
+        if (!ok) {
+          // Fallback fuer aeltere/unsichere Kontexte
+          try {
+            inviteLinkInput.removeAttribute('readonly');
+            inviteLinkInput.select();
+            inviteLinkInput.setSelectionRange(0, inviteLinkInput.value.length);
+            ok = document.execCommand('copy');
+          } catch (e) { ok = false; }
+          finally { inviteLinkInput.setAttribute('readonly', 'readonly'); }
+        }
+        // Nur bei echtem Erfolg Erfolg melden
+        copyBtn.textContent = ok ? '\u2705' : '\u274C';
+        if (!ok) inviteLinkInput.select();
+        setTimeout(function() { copyBtn.textContent = '\uD83D\uDCCB'; }, 2000);
       });
     }
 
@@ -539,7 +651,23 @@ console.log("SOC-PANIC Digital Game Client - " + VERSION + " (Build " + BUILD + 
     if (waBtn) {
       waBtn.addEventListener('click', function() {
         var text = encodeURIComponent("Tritt meiner SOC-PANIC Session bei! Hier ist dein Login-Link: " + inviteLinkInput.value);
-        window.open('https://wa.me/?text=' + text, '_blank');
+        var waUrl = 'https://wa.me/?text=' + text;
+
+        // Auf dem Telefon NICHT in einem neuen Tab oeffnen: wa.me leitet von
+        // dort in die WhatsApp-App weiter, und wer danach in den Browser
+        // zurueckkehrt, landet in genau diesem Tab — der nach der Weiterleitung
+        // leer ist und keinen Zurueck-Verlauf hat. Das Spiel steckt dann im
+        // anderen Tab und ist praktisch unerreichbar.
+        // Im selben Tab zu navigieren gibt dem Zurueck-Button etwas zu tun,
+        // und die Sitzung im sessionStorage ueberlebt das.
+        var istTouchGeraet = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (istTouchGeraet) {
+          window.location.href = waUrl;
+        } else {
+          // Am Rechner fuehrt der Link zu WhatsApp Web — dort ist ein eigener
+          // Tab richtig, weil das Spiel sichtbar geoeffnet bleibt.
+          window.open(waUrl, '_blank', 'noopener');
+        }
       });
     }
 

@@ -174,4 +174,18 @@ $router->add('GET', '#^/api/cyrem/scenarios/([a-zA-Z0-9_-]+)$#', function ($m) {
     Response::json($scenario);
 });
 
+// ── Frontend ──────────────────────────────────────────────────
+// Ohne diese Route liefert "/" ein {"error":"Not found"} — game.js leitet
+// aber genau dorthin um, wenn keine Session existiert.
+
+$router->add('GET', '#^/$#', function () {
+    $index = __DIR__ . '/index.html';
+    if (!is_file($index)) {
+        Response::error('Frontend not found', 404);
+        return;
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    readfile($index);
+});
+
 $router->dispatch($method, $path);

@@ -7,3 +7,13 @@ RewriteRule ^ - [L]
 
 # Everything else goes through the front controller
 RewriteRule ^ index.php [L]
+
+# HTML nie aus dem Browser-Cache bedienen: index.html referenziert CSS/JS mit
+# ?v=-Parametern. Wird die HTML selbst gecacht, bleiben Spieler auf alten
+# Versionsstrings haengen und bekommen Bugfixes erst nach einem harten Reload.
+# Die versionierten Dateien duerfen dagegen weiter lange gecacht werden.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|php)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

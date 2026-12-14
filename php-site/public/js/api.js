@@ -159,6 +159,10 @@ class GameAPI {
     if (this.onMessage) this.onMessage({ type: 'state_update', data: view });
 
     if (view.winner) {
+      // Nach dem Spielende aendert sich serverseitig nichts mehr — ohne Stopp
+      // pollt ein offen liegender Endscreen den Webspace bis zum Tab-Schluss
+      // weiter. Session bleibt erhalten, ein Reload zeigt den Endscreen erneut.
+      this.stopPolling();
       if (this.onMessage) {
         this.onMessage({ type: 'game_over', data: { winner: view.winner, reason: view.win_reason } });
       }
@@ -190,7 +194,7 @@ class GameAPI {
     console.log('API sending action:', { type, data });
     if (!this.roomCode || !this.playerId || !this.token) {
       console.error('Not connected — missing room/player/token');
-      return;
+      return false;
     }
     try {
       const res = await fetch(`${this.baseUrl}/api/rooms/${this.roomCode}/action`, {
@@ -206,7 +210,7 @@ class GameAPI {
       const view = await res.json();
       if (!res.ok) {
         if (this.onMessage) this.onMessage({ type: 'error', data: view });
-        return;
+        return false;
       }
 
       const result = view.action_result || {};
@@ -220,12 +224,19 @@ class GameAPI {
         this.onMessage({ type: 'card_drawn', data: { card: result.card } });
       }
       if (type === 'play_card' && result.card && this.onMessage) {
+        // send() laeuft ausschliesslich fuer eigene Aktionen. Ohne
+        // player_name/player_role stand in der Meldung "undefined spielt ..."
+        // und die eigene Karte wurde als gegnerischer Angriff angekuendigt,
+        // weil der Rollenvergleich gegen undefined lief.
+        const me = view.my_player || {};
         this.onMessage({
           type: 'card_played',
           data: {
             card: result.card,
             effects: result.effects || [],
             is_hostile: result.is_hostile || false,
+            player_name: me.name,
+            player_role: me.role,
           },
         });
       }
@@ -238,8 +249,12 @@ class GameAPI {
       if (type === 'resume' && this.onMessage) {
         this.onMessage({ type: 'game_resumed', data: {} });
       }
+      // Erfolgssignal fuer Aufrufer, die einen Button zuruecksetzen muessen
+      // (siehe Wuerfel-Handler in renderer_v4.js).
+      return true;
     } catch (e) {
       console.error('Action send failed', e);
+      return false;
     }
   }
 
@@ -267,7 +282,7 @@ class GameAPI {
 
   resolveDice() {
     window.rollingDice = true;
-    this.send('dice_roll', {});
+    return this.send('dice_roll', {});
   }
 
   advanceStage() {
@@ -357,6 +372,11 @@ class GameAPI {
       }
     } catch (e) { /* ignore */ }
     return false;
+  }
+
+  stopPolling() {
+    if (this._pollTimer) clearInterval(this._pollTimer);
+    this._pollTimer = null;
   }
 
   clear() {

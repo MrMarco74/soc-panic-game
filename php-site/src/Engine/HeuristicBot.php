@@ -95,7 +95,7 @@ final class HeuristicBot
 
         $playerId = (string)($playerState['player_id'] ?? '');
         $buysThisRound = $gameState['stats']['buys_this_round'][$playerId] ?? 0;
-        if ($buysThisRound >= 3) {
+        if ($buysThisRound >= Config::MAX_BUYS_PER_ROUND) {
             return ['type' => 'advance_phase', 'data' => []];
         }
 
@@ -191,7 +191,7 @@ final class HeuristicBot
                 return ['type' => 'advance_phase', 'data' => []];
             }
             $buysThisRound = $gameState['stats']['buys_this_round'][$playerId] ?? 0;
-            if ($buysThisRound >= 3) {
+            if ($buysThisRound >= Config::MAX_BUYS_PER_ROUND) {
                 return ['type' => 'advance_phase', 'data' => []];
             }
             if ($isSoc) {

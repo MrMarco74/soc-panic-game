@@ -185,7 +185,7 @@ http_response_code($status);
 
         <div class="section-title">ITDS Staff Member</div>
 
-        <a href="https://security-geraffel.de/marco/REDACTED/" class="tile tile-yads" target="_blank">
+        <a href="https://security-geraffel.de/marco/" class="tile tile-yads" target="_blank">
           <img src="/images/buttons/yads_logo.png" alt="Icon">
           <span>YADS Security Hub</span>
         </a>

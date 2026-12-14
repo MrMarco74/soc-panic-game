@@ -36,6 +36,12 @@
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Waehrend scrollToStep das Layout verschiebt, nimmt der Wizard keine Taps an
+   — sonst landet der Finger auf einer anderen Kachel als gezielt. */
+.lobby-wizard--scrolling {
+  pointer-events: none;
+}
+
 .lobby-step--disabled {
     opacity: 0.3;
     pointer-events: none;
@@ -510,7 +516,10 @@ body::after {
     font-weight: 900 !important;
     padding: 18px 30px !important;
     box-shadow: 0 0 25px rgba(0,255,255,0.5) !important;
-    transform: scale(1.05);
+    /* Kein transform:scale() — der Button ist width:100%, ein Hochskalieren
+       macht ihn 5% breiter als seinen Container und schob damit die ganze
+       Seite ueber den rechten Displayrand (393px Viewport -> 396px Button).
+       Die Glow-Animation traegt die Betonung allein. */
     animation: glow 1.5s infinite alternate;
 }
 
@@ -861,6 +870,33 @@ body::after {
   opacity: 0.9;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  /* Ohne min-width:0 weigern sich Flex-Kinder zu schrumpfen: Kategorie +
+     Stage-Badge waren auf schmalen Screens (z.B. iPhone, 393px) breiter als
+     die Karte und wurden von .mini-card{overflow:hidden} abgeschnitten. */
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Kategorie-Text darf kuerzen ... */
+.mini-card-header > span:not(.mini-card-stage) {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ... Icon bleibt immer voll sichtbar ... */
+.mini-card-icon {
+  flex: 0 0 auto;
+}
+
+/* Das Stage-Badge (RECON/LATERAL/IMPACT/SOCIAL) traegt die einzige
+   Information, die nicht schon aus Farbe und Icon hervorgeht — es wird
+   deshalb gar nicht mehr gekuerzt ("RE..." war unlesbar). Stattdessen
+   weicht die Kategorie-Beschriftung. */
+.mini-card-stage {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .mini-card-icon {
@@ -869,7 +905,11 @@ body::after {
 }
 
 .mini-card-title {
-  height: 28px;
+  /* 28px feste Hoehe bei 1.05rem Zeilenhoehe reicht rechnerisch nur fuer eine
+     Zeile — die zweite wurde mitten im Buchstaben abgeschnitten. Die Korrektur
+     dafuer stand bisher nur in @media (max-width: 440px), dazwischen (Tablets,
+     Splitscreen) blieb der Fehler sichtbar. */
+  min-height: 28px;
   line-height: 1.05rem;
   font-size: 0.78rem;
   font-weight: 700;
@@ -1166,11 +1206,25 @@ body::after {
   align-items: center;
   justify-content: center;
   z-index: 999;
-  background: rgba(0,0,0,0.55);
-  backdrop-filter: blur(10px);
+  /* Deckend, nicht gedaempft: das Spielbrett durch einen Schleier
+     durchscheinen zu lassen bringt keine Information und liest sich wie ein
+     Darstellungsfehler. Kein backdrop-filter noetig, wenn nichts durchscheint. */
+  background: #05080d;
+  overflow-y: auto;
+  padding: 20px 0;
 }
 
 .card-overlay.active { display: flex; }
+
+/* Solange ein Overlay offen ist, darf die Seite dahinter nicht mitscrollen —
+   sonst laufen Modal und Hintergrund unabhaengig voneinander. */
+body.modal-open {
+  overflow: hidden;
+}
+
+body.modal-open .inner--lobby {
+  overflow: hidden;
+}
 
 .card-overlay-inner {
   position: relative;
@@ -1178,8 +1232,49 @@ body::after {
   width: 94vw;
 }
 
+/* Ausgeblendet, weil die meisten Overlays einen eigenen Ausgang im Inhalt
+   tragen ("Verstanden", "Weiter zur naechsten Runde") und ein zusaetzliches
+   Kreuz dort nur doppelt waere. Beim card-overlay ist das Ausblenden sogar
+   Absicht: Wuerfelwurf und Konter-Fenster duerfen nicht weggetippt werden. */
 .overlay-close {
   display: none;
+}
+
+/* Das Einladungs-Overlay hat als einziges KEINEN Ausgang im Inhalt. Ohne
+   sichtbares Kreuz sass man dort am Telefon fest: der Klick auf den
+   Hintergrund schliesst nicht, und Escape gibt es auf dem Handy nicht.
+   Tippflaeche bewusst 44px — Apples Mindestmass fuer Beruehrungsziele. */
+#invite-overlay .overlay-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#invite-overlay .overlay-close:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Das Modal ist positioniert, damit das Kreuz daran haftet, und bekommt oben
+   Luft, damit es die Ueberschrift nicht ueberdeckt. */
+#invite-overlay .card-overlay-inner {
+  position: relative;
+  padding-top: 56px;
 }
 
 .overlay-card-slot .card {
@@ -3061,8 +3156,9 @@ body::after {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(8px);
+  /* Deckend wie die uebrigen Overlays — ein durchscheinendes Spielbrett
+     liest sich wie ein Darstellungsfehler. */
+  background: #05080d;
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -3361,6 +3457,46 @@ body::after {
 }
 
 /* MOBILE OPTIMIZATIONS (iPhone 16 / ~400px) */
+/* =========================
+   SCHMALE PHONES (iPhone 16 = 393px CSS-Breite)
+   3 Handkarten-Spalten lassen pro Karte nur ~116px — Kategorie und
+   Stage-Badge werden dort zu "APT_…"/"R…" verstuemmelt. Zwei Spalten
+   geben den Karten wieder lesbare Breite.
+   ========================= */
+@media (max-width: 440px) {
+  .mini-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .mini-card {
+    height: auto;
+    min-height: 92px;
+  }
+
+  .mini-card-header {
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+
+  .mini-card-title {
+    height: auto;
+    min-height: 28px;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  /* 40px Innenabstand fressen auf schmalen Phones ein Viertel der Breite */
+  .phase-overlay-content {
+    padding: 26px 18px;
+    width: 94%;
+  }
+
+  .phase-overlay-msg {
+    font-size: 1.05rem;
+  }
+}
+
 @media (max-width: 480px) {
     .inner--lobby {
         padding: 15px 25px !important;
@@ -3368,8 +3504,14 @@ body::after {
         padding-right: max(25px, env(safe-area-inset-right)) !important;
         display: flex;
         flex-direction: column;
+        /* 100vh ist auf iOS die *grosse* Viewporthoehe: mit eingeblendeter
+           Safari-Leiste ragt der Container unten hinter die Browser-Chrome,
+           das letzte Element (der Join-Link) ist dort nicht mehr antippbar.
+           dvh folgt der tatsaechlich sichtbaren Hoehe; vh bleibt Fallback. */
         height: 100vh;
+        height: 100dvh;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .lobby-stepper {
@@ -3473,8 +3615,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(0, 0, 0, 0.92);
-  backdrop-filter: blur(20px);
+  background: #05080d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3548,8 +3689,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: 3000; /* Higher than draw-overlay (2000) */
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(10px);
+  background: #05080d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3581,13 +3721,19 @@ body::after {
 }
 
 .phase-overlay-title {
-  font-size: 2.2rem;
+  /* Fixe 2.2rem + 6px letter-spacing ergeben fuer ein langes Einzelwort wie
+     "PHASENWECHSEL" ~390px. Auf einem 393px-Phone passt das nicht in den
+     Kasten, und ein Wort ohne Trennstellen kann nicht umbrechen — der Titel
+     lief rechts aus dem Overlay heraus. Daher fluide Skalierung. */
+  font-size: clamp(1rem, 5.2vw, 2.2rem);
+  letter-spacing: clamp(1px, 0.55vw, 6px);
   font-weight: 900;
   color: #f28c28;
   margin-bottom: 20px;
   text-transform: uppercase;
-  letter-spacing: 6px;
   text-shadow: 0 0 15px rgba(242, 140, 40, 0.6);
+  /* Notbremse, falls doch mal ein noch laengeres Wort gesetzt wird */
+  overflow-wrap: anywhere;
 }
 
 .phase-overlay-msg {
@@ -3603,4 +3749,197 @@ body::after {
   color: rgba(255, 255, 255, 0.4);
   text-transform: uppercase;
   letter-spacing: 2px;
+}
+
+/* =========================
+   KOPFBEREICH: EINKLAPPBAR
+   Infokarte und Statuskarte zusammen. Eingeklappt bleibt eine schmale,
+   fixierte Leiste mit Runde, Phase und beiden Punktestaenden stehen.
+   Bewusst position:fixed statt sticky — body traegt overflow-x:hidden und
+   ist damit selbst Scroll-Container, woran sticky auf iOS Safari scheitert.
+   ========================= */
+.header-bar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+  background: rgba(10, 12, 16, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.header-zone--collapsed .header-bar {
+  display: flex;
+}
+
+.header-zone--collapsed .header-full {
+  display: none;
+}
+
+/* Die fixierte Leiste liegt ausserhalb des Flusses — ohne Ausgleich rutscht
+   der Aktionsbereich darunter. */
+.header-zone--collapsed {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 44px);
+}
+
+.header-bar-item {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.header-bar-item--phase {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.header-bar-item--phase .header-bar-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.header-bar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header-bar-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+}
+
+.header-bar-label--soc { color: rgba(57, 255, 20, 0.75); }
+.header-bar-label--apt { color: rgba(255, 45, 120, 0.75); }
+
+.header-bar-value {
+  font-weight: 700;
+  color: #fff;
+}
+
+.header-bar-value--soc { color: #39ff14; }
+.header-bar-value--apt { color: #ff2d78; }
+
+.header-bar-chevron {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  flex: 0 0 auto;
+}
+
+/* Einklapp-Knopf in der aufgeklappten Statuskarte */
+.status-header {
+  position: relative;
+}
+
+.header-collapse-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.header-collapse-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Die GM- und CYREM-Ansichten bringen ihre eigenen Kopfbereiche mit und
+   werden vom Einklappen nicht erfasst. */
+.status-header--gm .header-collapse-btn,
+.status-header--cyrem .header-collapse-btn {
+  display: none;
+}
+
+/* Hilfe-Knopf: fuehrt in die Anleitung, zum Kapitel der aktuellen Phase */
+.header-help-btn {
+  position: absolute;
+  top: 6px;
+  right: 46px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(242, 140, 40, 0.4);
+  border-radius: 8px;
+  background: rgba(242, 140, 40, 0.12);
+  color: var(--accent, #f28c28);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.header-help-btn:hover {
+  background: rgba(242, 140, 40, 0.25);
+  border-color: rgba(242, 140, 40, 0.7);
+}
+
+.status-header--gm .header-help-btn,
+.status-header--cyrem .header-help-btn {
+  display: none;
+}
+
+.header-bar-help {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-right: 2px;
+  border: 1px solid rgba(242, 140, 40, 0.4);
+  border-radius: 6px;
+  background: rgba(242, 140, 40, 0.12);
+  color: #f28c28;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Anleitungs-Link auf der Startseite. Tippflaeche 44px wie bei den uebrigen
+   Textlinks der Lobby. */
+.lobby-help-link {
+  margin-top: 26px;
+  text-align: center;
+}
+
+.lobby-help-link a {
+  display: inline-block;
+  padding: 12px 18px;
+  min-height: 44px;
+  color: rgba(242, 140, 40, 0.9);
+  text-decoration: none;
+  border: 1px solid rgba(242, 140, 40, 0.35);
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.lobby-help-link a:hover {
+  color: #f28c28;
+  border-color: rgba(242, 140, 40, 0.7);
+  background: rgba(242, 140, 40, 0.08);
 }

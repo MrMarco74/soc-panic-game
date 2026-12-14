@@ -310,6 +310,36 @@ final class GameEngine
             }
         }
         if ($allReady) {
+            // Phase 3c wurde bisher nur nach einem APT-Kartenspiel erreicht
+            // (handleAptSubphaseAdvance). Passt der APT, ging es direkt nach
+            // CLEANUP — verdeckte Karten konnten nie aktiviert werden und
+            // wurden zu Beginn der naechsten ACTION-Phase geloescht. Deshalb
+            // bekommt das SOC hier einmal pro Runde ein Aktivierungsfenster.
+            $stats = $gs['stats'];
+            $hasFacedown = false;
+            foreach (($stats['facedown_cards'] ?? []) as $cards) {
+                if (!empty($cards)) {
+                    $hasFacedown = true;
+                    break;
+                }
+            }
+            if ($hasFacedown && empty($stats['final_activation_done'])) {
+                $stats['final_activation_done'] = true;
+                $stats['sub_phase'] = 'c';
+                $gs['stats'] = $stats;
+                foreach ($allPgs as $p) {
+                    $p['phase_ready'] = false;
+                    PlayerGameStateRepository::save($this->pdo, $p);
+                }
+                $this->addLog(
+                    $gs['id'], 'system',
+                    'Phase 3c: SOC kann verdeckte Karten aktivieren.',
+                    ['SOC', 'APT', 'GM', 'CYREM']
+                );
+                GameStateRepository::save($this->pdo, $gs);
+                return ['phase' => $gs['phase'], 'sub_phase' => 'c', 'advanced' => true];
+            }
+
             foreach ($allPgs as $p) {
                 $p['phase_ready'] = false;
                 PlayerGameStateRepository::save($this->pdo, $p);
@@ -407,6 +437,7 @@ final class GameEngine
             $stats = $gs['stats'];
             $stats['sub_phase'] = 'a';
             $stats['facedown_cards'] = [];
+            $stats['final_activation_done'] = false;
             $gs['stats'] = $stats;
             $this->addLog($gs['id'], 'system', 'Phase 3a: SOC bereitet sich vor (Karten verdeckt legen)', ['SOC', 'APT', 'GM', 'CYREM']);
         } elseif ($gs['phase'] === 'CLEANUP') {
@@ -668,6 +699,15 @@ final class GameEngine
 
         if (count($pgs['hand']) >= Config::HAND_LIMIT) {
             throw new RuntimeException('Hand voll! Du hast bereits ' . count($pgs['hand']) . ' Karten (Max: ' . Config::HAND_LIMIT . '). Spiele oder wirf Karten ab.');
+        }
+
+        // Das Kauflimit galt bisher nur fuer den Bot, der sich selbst
+        // beschraenkte — menschliche Spieler konnten unbegrenzt kaufen.
+        $bereitsGekauft = $gs['stats']['buys_this_round'][$playerId] ?? 0;
+        if ($bereitsGekauft >= Config::MAX_BUYS_PER_ROUND) {
+            throw new RuntimeException(
+                'Kauflimit erreicht! Maximal ' . Config::MAX_BUYS_PER_ROUND . ' Karten pro Runde.'
+            );
         }
 
         $costs = ['DEFENSE' => 10, 'TOOL' => 15, 'MANAGEMENT' => 20, 'APT_TOOLS' => 10, 'INSIDER' => 20];
@@ -1380,7 +1420,15 @@ final class GameEngine
         return ['card' => $card, 'effects' => $resultEffects];
     }
 
-    private function playDefense(array &$gs, array &$pgs, array $player, array $card): array
+    /**
+     * @param bool $costSettled Ob der Punktebetrag der Karte beim Ausspielen
+     *                          bereits verrechnet wurde. Bei verdeckt gelegten
+     *                          Punktegewinn-Karten ist das NICHT der Fall — dort
+     *                          faellt der Gewinn erst bei der Aktivierung an,
+     *                          sonst koennte der Gegner am Punktestand ablesen,
+     *                          was verdeckt liegt.
+     */
+    private function playDefense(array &$gs, array &$pgs, array $player, array $card, bool $costSettled = true, bool $logPlay = true): array
     {
         $effectsParsed = EffectParser::parseCardEffects($card['text'] ?? [], $card['cost'] ?? null, $card['effects'] ?? null);
 
@@ -1389,7 +1437,8 @@ final class GameEngine
         $filteredEffects = [];
         foreach ($effectsParsed as $effect) {
             if (
-                !$costEffectSkipped
+                $costSettled
+                && !$costEffectSkipped
                 && $effect['type'] === 'point_change'
                 && $effect['target'] === 'SOC'
                 && $effect['amount'] === $cardCost
@@ -1403,7 +1452,12 @@ final class GameEngine
 
         $resultEffects = $this->applyParsedEffects($gs, $pgs, $player, $filteredEffects);
 
-        $this->addLog($gs['id'], 'soc', "{$player['name']} spielt \"{$card['title']}\"", ['SOC', 'GM', 'CYREM']);
+        // Beim Aktivieren einer verdeckten Karte protokolliert
+        // activateFacedownCard bereits — sonst stuende dieselbe Karte zweimal
+        // im Rundenbericht.
+        if ($logPlay) {
+            $this->addLog($gs['id'], 'soc', "{$player['name']} spielt \"{$card['title']}\"", ['SOC', 'GM', 'CYREM']);
+        }
         return ['card' => $card, 'effects' => $resultEffects];
     }
 
@@ -1464,7 +1518,7 @@ final class GameEngine
         return ['card' => $card, 'effects' => $resultEffects, 'insider_triggered' => $isSoc];
     }
 
-    private function playTool(array &$gs, array &$pgs, array $player, array $card): array
+    private function playTool(array &$gs, array &$pgs, array $player, array $card, bool $logPlay = true): array
     {
         $activeEffects = $pgs['active_effects'];
         $activeEffects[] = ['card_id' => $card['id'], 'title' => $card['title'], 'text' => $card['text'] ?? []];
@@ -1473,7 +1527,9 @@ final class GameEngine
         $effectsParsed = EffectParser::parseCardEffects($card['text'] ?? [], null, $card['effects'] ?? null);
         $resultEffects = $this->applyParsedEffects($gs, $pgs, $player, $effectsParsed);
 
-        $this->addLog($gs['id'], 'soc', "{$player['name']} setzt \"{$card['title']}\" ein", ['SOC', 'GM']);
+        if ($logPlay) {
+            $this->addLog($gs['id'], 'soc', "{$player['name']} setzt \"{$card['title']}\" ein", ['SOC', 'GM']);
+        }
         return ['card' => $card, 'effects' => $resultEffects];
     }
 
@@ -1516,9 +1572,13 @@ final class GameEngine
         $cat = $cardToActivate['category'] ?? null;
         $result = ['card' => $cardToActivate, 'effects' => []];
         if ($cat === 'DEFENSE') {
-            $result = $this->playDefense($gs, $pgs, $player, $cardToActivate);
+            // Beim verdeckten Ablegen wurden nur echte Kosten (> 0) abgezogen.
+            // Punktegewinn-Karten (negative Kosten) sind dort unberuehrt
+            // geblieben und muessen ihren Effekt jetzt bekommen.
+            $costSettled = ($cardToActivate['cost'] ?? 0) > 0;
+            $result = $this->playDefense($gs, $pgs, $player, $cardToActivate, $costSettled, false);
         } elseif ($cat === 'TOOL') {
-            $result = $this->playTool($gs, $pgs, $player, $cardToActivate);
+            $result = $this->playTool($gs, $pgs, $player, $cardToActivate, false);
         }
 
         $this->addLog($gs['id'], 'soc', "SOC aktiviert verdeckte Karte: {$cardToActivate['title']}", ['SOC', 'APT', 'GM', 'CYREM']);
@@ -1552,8 +1612,12 @@ final class GameEngine
             throw new RuntimeException('Nur TOOL- oder DEFENSE-Karten dürfen verdeckt gelegt werden!');
         }
 
+        // Negative Kosten sind bei diesen Karten der Punktegewinn. Der darf beim
+        // verdeckten Ablegen NICHT gutgeschrieben werden — sonst verraet der
+        // Punktestand sofort, welche Karte dort liegt. Er faellt erst bei der
+        // Aktivierung in Phase 3c an (siehe activateFacedownCard/playDefense).
         $baseCost = $cardInHand['cost'] ?? 0;
-        $cost = (int)($baseCost * $gs['cost_multiplier']);
+        $cost = $baseCost > 0 ? (int)($baseCost * $gs['cost_multiplier']) : 0;
 
         if ($pgs['points'] < $cost) {
             throw new RuntimeException("Nicht genug Punkte ({$pgs['points']}/{$cost})");
@@ -1928,11 +1992,12 @@ final class GameEngine
         $decks = DeckRepository::counts($this->pdo, $gs['id']);
         $win = WinChecker::checkWin($gs, $allStates, $targetCard, null, $decks);
 
-        if (!empty($pa['data']['is_event_phase'])) {
-            $stats = $gs['stats'];
-            unset($stats['current_event_card']);
-            $gs['stats'] = $stats;
-        }
+        // Die Ereigniskarte wird BEWUSST nicht hier geloescht. Sie verschwand
+        // sonst in dem Moment, in dem der Wuerfelwurf aufgeloest ist — faellt
+        // der Wurf dem Gegner zu (beim Bot binnen Sekunden), bekam der eigene
+        // Spieler die Karte nie zu sehen und musste im Log nachlesen, was
+        // passiert ist. Das Aufraeumen passiert beim Verlassen der
+        // EVENT-Phase (siehe advancePhase).
 
         if ($win) {
             $gs['phase'] = 'GAME_OVER';

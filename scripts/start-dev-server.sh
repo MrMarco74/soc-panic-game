@@ -208,7 +208,6 @@ ok "PostgreSQL bereit auf Port ${DB_PORT}"
 # ── 5. SQL-Migrations ausführen (falls vorhanden) ─────────────────────────────
 SQL_DIR="${PHP_SITE}/sql"
 if [[ "$AUTO_MIGRATE" == "true" && -d "$SQL_DIR" ]]; then
-    MIGRATION_FILES=("${SQL_DIR}"/schema*.sql "${SQL_DIR}"/migrations*.sql 2>/dev/null || true)
     # Alle .sql-Dateien sortiert ausführen
     SQL_FILES=()
     while IFS= read -r -d '' f; do

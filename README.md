@@ -1,7 +1,5 @@
 # SOC-PANIC
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Language](https://img.shields.io/badge/language-HTML-informational.svg) ![AI generated](https://img.shields.io/badge/AI-generated-8A2BE2.svg)
-
 SOC-PANIC is an educational/recreational card game simulating cybersecurity
 battles between a Security Operations Center (SOC) team and an Advanced
 Persistent Threat (APT) team. Content is primarily in German.
